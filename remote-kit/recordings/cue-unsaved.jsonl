@@ -1,6 +1,6 @@
 {"dir":"app","ms":0,"msg":{"args":{"id":"prj_4"},"id":"c9","name":"cue","seen":14,"t":"cmd"}}
 {"dir":"mac","ms":0,"msg":{"id":"c9","say":"The open project has unsaved changes.","t":"no","why":"unsaved"}}
-{"dir":"app","ms":1,"msg":{"args":{"id":"prj_4","unsaved":"save"},"id":"c10","name":"cue","seen":14,"t":"cmd"}}
-{"dir":"mac","ms":12,"msg":{"id":"c10","seq":15,"t":"done"}}
-{"dir":"mac","ms":101,"msg":{"parts":{"performance":{"fps":60.4},"project":{"loading":{"id":"prj_4","name":"Paper Birds"},"unsaved":false}},"seq":15,"t":"state"}}
-{"dir":"mac","ms":301,"msg":{"parts":{"controls":{"ctl_1":null,"ctl_2":null,"ctl_21":{"digits":2,"kind":"slider","label":"Wind","max":1,"min":0,"pos":0,"value":0.4},"ctl_22":{"kind":"button","label":"Flock","pos":1,"value":0},"ctl_3":null,"ctl_4":null,"ctl_5":null,"ctl_6":null,"ctl_7":null},"project":{"id":"prj_4","loading":null,"name":"Paper Birds","presets":[],"scene":"Sky","states":[]},"set_list":{"current":"prj_4"},"transport":{"clock":2768}},"seq":17,"t":"state"}}
+{"dir":"app","ms":0,"msg":{"args":{"id":"prj_4","unsaved":"save"},"id":"c10","name":"cue","seen":14,"t":"cmd"}}
+{"dir":"mac","ms":1,"msg":{"id":"c10","seq":16,"t":"done"}}
+{"dir":"mac","ms":101,"msg":{"parts":{"performance":{"fps":60.4},"project":{"loading":{"id":"prj_4","name":"Paper Birds"},"unsaved":false}},"seq":16,"t":"state"}}
+{"dir":"mac","ms":201,"msg":{"parts":{"controls":{"ctl_1":null,"ctl_2":null,"ctl_21":{"digits":2,"kind":"slider","label":"Wind","max":1,"min":0,"pos":0,"value":0.4},"ctl_22":{"kind":"button","label":"Flock","pos":1,"value":0},"ctl_3":null,"ctl_4":null,"ctl_5":null,"ctl_6":null,"ctl_7":null},"project":{"id":"prj_4","loading":null,"name":"Paper Birds","presets":[],"scene":"Sky","states":[]},"set_list":{"current":"prj_4"},"transport":{"clock":2656}},"seq":18,"t":"state"}}

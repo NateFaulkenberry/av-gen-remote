@@ -244,7 +244,7 @@ import Testing
             try await until { model.readOut.loading?.name == "Glass Garden" }
             model.cancelOpening()
             try await until { model.readOut.loading == nil }
-            #expect(model.readOut.project == "Night Harbour")
+            #expect(model.readOut.project == "Night Harbor")
             try await mac.type("unsaved on")
             try await until { model.readOut.isUnsaved }
             model.cue("prj_4")

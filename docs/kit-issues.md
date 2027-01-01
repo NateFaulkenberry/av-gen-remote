@@ -77,6 +77,12 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 | K31 | 4 | §6.3 (`project.load_error`), `screens/4` | A project that fails to open isn't drawn, and the stand-in never sends it. | **Decided by the owner, 1 January 2027:** the Notice part on the Set list page: "Tidal didn't open." and the Mac's own sentence. Tested only in the core, with a made-up message. |
 | K32 | 4 | §6.3 (`set_list.items[].first_time`) | What it means and what the app shows for it isn't said. | It is ignored. |
 
+## Edition 5 against the answers
+
+Compared on 1 January 2027, `CHANGES.md` first. Nothing in it goes against an answer of the owner, so it was taken in. It settles K17 (American spelling). It doesn't have the owner's later decisions yet: K22 (no VPN), K23 (the icon), K27 (only the letters on the first page); those stay as decided. §2.7 still says to show nothing of states and presets; the owner has approved the drawing (K6).
+
+What it changes for the app is the start of a show (§7.5), which is built with step 8.
+
 ## Edition 4 against the answers
 
 | Where | The answer | Edition 4 | State |

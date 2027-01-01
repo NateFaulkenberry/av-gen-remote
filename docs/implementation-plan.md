@@ -1,6 +1,6 @@
 # Implementation plan
 
-Follows handoff §12, edition 4. Each step is a branch and a pull request; `main` always builds.
+Follows handoff §12, edition 5. Each step is a branch and a pull request; `main` always builds.
 
 | # | Step | Done when | Waits for |
 |---|---|---|---|

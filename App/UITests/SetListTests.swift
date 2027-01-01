@@ -6,7 +6,7 @@ final class SetListTests: AppTest {
     private func openSetList(_ mac: StandIn) {
         pair(mac)
         app.buttons["Set list"].firstMatch.tap()
-        see("1, Night Harbour")
+        see("1, Night Harbor")
     }
 
     func testFromOneProjectToTheNext() async throws {
@@ -23,7 +23,7 @@ final class SetListTests: AppTest {
         picture("Loading")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons["Cue Glass Garden"].waitForExistence(timeout: 10))
-        see("Night Harbour is open")
+        see("Night Harbor is open")
 
         try await mac.type("loadtime 1")
         app.buttons["Next"].tap()
@@ -43,16 +43,16 @@ final class SetListTests: AppTest {
         let mac = try await StandIn("--allow")
         openSetList(mac)
         try await mac.type("unsaved on")
-        see("Night Harbour, unsaved changes")
+        see("Night Harbor, unsaved changes")
         app.buttons["Cue Glass Garden"].tap()
-        see("Night Harbour has unsaved changes")
+        see("Night Harbor has unsaved changes")
         see("Glass Garden opens next.")
         picture("Unsaved changes, dark")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.staticTexts["Glass Garden opens next."].waitForNonExistence(timeout: 5))
-        see("Night Harbour is open")
+        see("Night Harbor is open")
         app.buttons["Cue Glass Garden"].tap()
-        see("Night Harbour has unsaved changes")
+        see("Night Harbor has unsaved changes")
         app.buttons["Save and switch"].tap()
         see("Glass Garden is open")
         try await mac.stop()

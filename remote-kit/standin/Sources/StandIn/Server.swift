@@ -16,7 +16,8 @@ final class Server {
     var fails: [Double] = [], pause = 0.0, pausedUntil = -1e9
     var listener: NWListener!, port: UInt16 = 0
     var inbox: [Waiting] = []
-    struct Waiting { let session: Session, device: Device, id: String, name: String, args: JSON, ends: Double, seen: Int?, quiet: Bool }
+    struct Waiting { let session: Session, device: Device, id: String, name: String, args: JSON, came: Double, ends: Double, seen: Int?, quiet: Bool }
+    private var saving: (ends: Double, w: Waiting, then: () -> Result)? // a save on its way; its command gets its answer after it
 
     init(_ s: Settings) { settings = s; identity = Identity(); loadKept() }
 
@@ -123,7 +124,7 @@ final class Server {
         let ttl = Double(m["ttl"]?.int ?? rule.defaultTTL) - Double(m["age"]?.int ?? 0)
         if ttl <= 0 { answer(s, d, id, no: "expired"); return }
         if inbox.count >= 256 { answer(s, d, id, no: "busy"); return }
-        let w = Waiting(session: s, device: d, id: id, name: name, args: args, ends: n + ttl / 1000, seen: seen, quiet: m["quiet"]?.bool ?? false)
+        let w = Waiting(session: s, device: d, id: id, name: name, args: args, came: n, ends: n + ttl / 1000, seen: seen, quiet: m["quiet"]?.bool ?? false)
         if name == "control.set", let i = inbox.firstIndex(where: { $0.name == name && $0.device === d && $0.args["id"] == args["id"] }) {
             let old = inbox[i]; inbox[i] = w // a newer value takes the waiting one's place
             answer(s, d, old.id, done: nil, quiet: old.quiet, replaced: true)
@@ -131,19 +132,39 @@ final class Server {
         if !busy { drain() }
     }
     private func drain() {
+        if let x = saving, world.now >= x.ends { saving = nil; reply(x.w, x.then()) }
         while !inbox.isEmpty {
             let w = inbox.removeFirst(), d = w.device
             let s = sessions.first { $0.device === d && !$0.ended } ?? w.session
             if world.now > w.ends { answer(s, d, w.id, no: "expired"); continue }
             guard commandRules[w.name]!.permissions.contains(where: d.can.contains) else { answer(s, d, w.id, no: "not_allowed"); continue }
-            switch run(w, s) {
-            case .done(let x): answer(s, d, w.id, done: x, quiet: w.quiet)
-            case .no(let y, let name, let retry): answer(s, d, w.id, no: y, name: name, retry: retry)
-            }
+            reply(w, run(w, s))
         }
     }
-    private func answer(_ s: Session, _ d: Device, _ id: String, no why: String, name: String? = nil, retry: Int? = nil) {
-        let m = Session.refusal(id, why, name: name, retry: retry); d.answers[id]?.answer = m; s.send(m)
+    private func reply(_ w: Waiting, _ r: Result) {
+        let d = w.device, s = sessions.first { $0.device === d && !$0.ended } ?? w.session
+        switch r {
+        case .done(let x): answer(s, d, w.id, done: x, quiet: w.quiet)
+        case .no(let y, let name, let retry): answer(s, d, w.id, no: y, name: name, retry: retry)
+        case .failed(let say): answer(s, d, w.id, no: "failed", say: say)
+        case .later: break
+        }
+    }
+    /// Saves the open project, which may take a while, and goes on only if that worked.
+    private func save(_ w: Waiting, _ then: @escaping () -> Result) -> Result {
+        let v = world
+        if v.neverSaved { return .failed("This project was never saved. Save it at the Mac first.") }
+        let end: () -> Result = {
+            if v.saveFails { return .failed("The project could not be saved.") }
+            v.unsaved = false; v.touch("project")
+            guard commandRules[w.name]!.permissions.contains(where: w.device.can.contains) else { return .no("not_allowed") }
+            return then()
+        }
+        if v.saveSeconds <= 0 { return end() }
+        saving = (v.now + v.saveSeconds, w, end); return .later
+    }
+    private func answer(_ s: Session, _ d: Device, _ id: String, no why: String, name: String? = nil, retry: Int? = nil, say: String? = nil) {
+        let m = Session.refusal(id, why, name: name, retry: retry, say: say); d.answers[id]?.answer = m; s.send(m)
     }
     private func answer(_ s: Session, _ d: Device, _ id: String, done x: JSON?, quiet: Bool, replaced: Bool = false) {
         var o: Obj = ["t": "done", "id": .string(id), "seq": .number(Double(world.seq))]
@@ -151,12 +172,13 @@ final class Server {
         d.answers[id]?.answer = .object(o); if !quiet { s.send(.object(o)) }
     }
 
-    enum Result { case done(JSON?), no(String, String?, Int?); static func no(_ w: String) -> Result { .no(w, nil, nil) }; static var ok: Result { .done(nil) } }
+    enum Result { case done(JSON?), no(String, String?, Int?), failed(String), later; static func no(_ w: String) -> Result { .no(w, nil, nil) }; static var ok: Result { .done(nil) } }
 
     private func run(_ w: Waiting, _ s: Session) -> Result {
         let d = w.device, a = w.args, me = Mover(device: d.id, name: d.name), v = world
         func changed(_ parts: String...) -> Bool { parts.contains { v.changedByAnother($0, since: w.seen ?? 0, than: d.id) } }
         if v.loading != nil && w.name != "open.cancel" && w.name != "show.stop" && w.name != "projection.stop" { return .no("loading") }
+        if saving != nil && ["cue", "cue.next", "cue.previous", "show.prepare", "show.start"].contains(w.name) { return .no("busy") }
         let held = ["play", "pause", "stop", "seek", "control.set", "control.press", "scene_state.go", "preset.recall", "cue", "cue.next", "cue.previous"]
         if held.contains(w.name) { if v.agentWorking { return .no("agent_working") }; if v.takePlaying { return .no("take_playing") } }
         switch w.name {
@@ -200,12 +222,13 @@ final class Server {
             if w.name == "cue" { guard let i = v.projects.firstIndex(where: { $0.id == a["id"]?.string }) else { return .no("unknown_id") }; to = i }
             else { to = v.current + (w.name == "cue.next" ? 1 : -1); guard v.projects.indices.contains(to) else { return .no("end_of_list") } }
             if v.projects[to].missing { return .no("missing_file") }
+            func load() -> Result { v.loadError = nil; v.loading = (to, v.now + v.loadSeconds); v.touch("project", by: d.id); return .ok }
             if v.unsaved {
                 if v.showSince != nil { return .no("unsaved_in_show") }
                 guard a["unsaved"]?.string == "save" else { return .no("unsaved") }
-                v.unsaved = false
+                return save(w) { load() }
             }
-            v.loadError = nil; v.loading = (to, v.now + v.loadSeconds); v.touch("project", by: d.id); return .ok
+            return load()
         case "open.cancel": if v.loading != nil { v.loading = nil; v.touch("project", by: d.id) }; return .ok
         case "show.prepare":
             if v.showSince != nil { return .no("show_on") }
@@ -213,17 +236,23 @@ final class Server {
             let song = v.projects[v.current].song, input = a["sound"]?.string.map { $0 == "input" } ?? (v.soundIsInput || !song)
             let l = v.look(input: input || !song), id = "tkt_" + Data.random(6).base64url
             v.ticket = (id, v.now + 15, l.facts, l.blocked, input || !song)
-            return .done(["ticket": .string(id), "ready": .bool(!l.blocked), "ends_ms": 15000, "sound": input || !song ? "input" : "song", "can_use_song": .bool(song), "unsaved": .bool(v.unsaved), "checks": .array(l.checks)])
+            return .done(["ticket": .string(id), "ready": .bool(!l.blocked), "ends_ms": 15000, "sound": input || !song ? "input" : "song", "can_use_song": .bool(song), "unsaved": .bool(v.unsaved), "can_save": .bool(!v.neverSaved), "checks": .array(l.checks)])
         case "show.start":
             if v.showSince != nil { return .no("show_on") }
-            guard let t = v.ticket, t.id == a["ticket"]?.string, v.now < t.ends else { return .no("ticket_over") }
+            guard let t = v.ticket, t.id == a["ticket"]?.string, w.came < t.ends else { return .no("ticket_over") }
             v.ticket = nil
             if changed("show") { return .no("changed") }
             let l = v.look(input: t.input)
             if l.facts != t.facts { return .no("changed") }
             if l.blocked { return .no("not_ready") }
-            if a["save"]?.bool == true { v.unsaved = false; v.touch("project") }
-            v.showSince = v.clock; v.soundIsInput = t.input; v.movedInShow = false; v.macAsks = nil; v.touch("show", "audio", by: d.id); return .ok
+            func start() -> Result {
+                if v.look(input: t.input).blocked { return .no("not_ready") } // a save may have taken a while
+                if v.viewFails { return .failed("The view can't change to Full.") }
+                v.showSince = v.clock; v.soundIsInput = t.input; v.movedInShow = false; v.macAsks = nil; v.touch("show", "audio", by: d.id); return .ok
+            }
+            if !v.unsaved { return start() }
+            guard let wish = a["save"]?.bool else { return .no("unsaved") } // never a silent start with unsaved work
+            return wish ? save(w, start) : start()
         case "show.stop":
             if v.showSince == nil { return .no("show_off") }
             v.showSince = nil; v.playing = "stopped"; v.at = 0; if v.movedInShow { v.macAsks = "Keep the values?" }; v.touch("show", "transport", by: d.id); return .ok

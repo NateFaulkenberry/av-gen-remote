@@ -178,8 +178,8 @@ final class Session {
     private var sentSeq = 0
 
     // MARK: sending
-    static func refusal(_ id: String, _ why: String, name: String? = nil, retry: Int? = nil) -> JSON {
-        var o: Obj = ["t": "no", "id": .string(id), "why": .string(why), "say": .string(refusalText[why]!)]
+    static func refusal(_ id: String, _ why: String, name: String? = nil, retry: Int? = nil, say: String? = nil) -> JSON {
+        var o: Obj = ["t": "no", "id": .string(id), "why": .string(why), "say": .string(say ?? refusalText[why]!)]
         if let name { o["name"] = .string(name) }; if let retry { o["retry_ms"] = .number(Double(retry)) }
         return .object(o)
     }

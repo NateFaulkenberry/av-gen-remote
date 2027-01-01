@@ -1,6 +1,6 @@
 Written for: the agent that builds AV Gen for iPhone and iPad, in its own repository.
 
-# AV Gen for iPhone and iPad: hand-off, edition 4
+# AV Gen for iPhone and iPad: hand-off, edition 5
 
 AV Gen is a Mac app that draws pictures to music, live on a display or as a video. This kit describes its iPhone and iPad app, which controls it from across the room. **Both are called "AV Gen".** Where that could confuse, this kit writes "AV Gen on the Mac" and "the iPhone and iPad app"; "the app" alone is always the one you build. You need nothing else: no AV Gen code, no account, no cloud service.
 
@@ -18,7 +18,7 @@ The screens, the app icon and the app's name are settled: the owner of AV Gen ap
 
 **Not possible to test until the Mac's side exists:** a real show, real projects, real timing and load, and anything between the app and the real AV Gen on the Mac. Section 13 has the whole list.
 
-**Editions.** This is edition 4 of the kit. It describes protocol version 1, draft 1. Every change to the kit gets a new edition number and an entry in `CHANGES.md`, under Added, Changed, Removed or Clarified. The draft number moves only when the protocol itself changes, and then it becomes that edition's number. So it is still 1: edition 2 changed only the app's name, edition 3 three sentences, edition 4 the rules for the screens and a fault in `Link`. The Mac sends its draft number as `draft` in `hello`; when the contract is final, `draft` goes away. If `draft` is there and isn't 1, log it and go on. If you find something wrong or missing, write it down with the section number and send it back; don't work around it silently.
+**Editions.** This is edition 5 of the kit. It describes protocol version 1, draft 5. Every change to the kit gets a new edition number and an entry in `CHANGES.md`, under Added, Changed, Removed or Clarified. The draft number moves only when the protocol itself changes, and then it becomes that edition's number. So it is 5 now: edition 5 changed the start of a show (7.5). Editions 2 to 4 changed words, screens and a fault in `Link`, and their draft was 1. Words that people read have American spelling; names in the protocol stay as they are, also `minimised`. The Mac sends its draft number as `draft` in `hello`; when the contract is final, `draft` goes away. If `draft` is there and isn't 5, log it and go on. If you find something wrong or missing, write it down with the section number and send it back; don't work around it silently.
 
 **In the kit.** The files below come in `remote-kit.zip`, handed over together with this page. If you only have the page, ask for the zip before you start.
 
@@ -31,7 +31,7 @@ The screens, the app icon and the app's name are settled: the owner of AV Gen ap
 | `vectors/` | right and wrong examples of every calculation. **Test keys only** |
 | `recordings/` | whole conversations between the test client and the stand-in |
 | `standin/` | the stand-in, a test client, and `RemoteContract`, a Swift library you may use as it is |
-| `style/` | colours and type as Swift files, and `STYLE.md` |
+| `style/` | colors and type as Swift files, and `STYLE.md` |
 | `brand/` | logo, icon layers, fonts, and how they may be used |
 | `screens/` | the approved screens, dark and light |
 
@@ -68,8 +68,8 @@ There is no lock that stops all devices, and no "always allow" for messages. Don
 | Screen | Needs | States it must have |
 |---|---|---|
 | Macs and pairing | — | no Mac yet; the device's name; scanning; waiting for Allow at the Mac; code expired; another Mac answers; not allowed at the Mac; the other failures (2.3); the list of Macs |
-| Show (read-out) | `watch` | connected by Wi-Fi, cable, Bluetooth or VPN; reconnecting, with old values greyed; the Mac is busy; AV Gen minimised; AV Gen closed; this device removed |
-| Show (start and stop) | `show` | no show, with the projection row (2.1); what is ready and what is not; hold to start; running; hold to stop; a question at the Mac (2.5); permission off |
+| Show (read-out) | `watch` | connected by Wi-Fi, cable, Bluetooth or VPN; reconnecting, with old values grayed; the Mac is busy; AV Gen minimized; AV Gen closed; this device removed |
+| Show (start and stop) | `show` | no show, with the projection row (2.1); what is ready and what is not; hold to start; saving (7.5); running; hold to stop; a question at the Mac (2.5); permission off |
 | Controls | `control` | free; held at the Mac; another device is moving it; an agent is working; a take is playing; no controls in this project; permission off |
 | Set list | `control` | the open project; loading; unsaved changes, with Save and switch; refused during a show; a file that is missing |
 | Orchestrator (planned) | `prompt` | permission off; locked until Face ID; open, with the time left; working; a question; a question that only the Mac can answer |
@@ -79,7 +79,7 @@ There is no lock that stops all devices, and no "always allow" for messages. Don
 - A permission that is off: the tab stays, and its page says which one is off and where to turn it on, as drawn: **"Control" is off**, and under it "Turn it on for this iPhone at the Mac, in Settings, Remote access." On the Show page the same words stand in the Show card, in place of the buttons, and the read-out stays. On an iPad say "this iPad". Never an empty page.
 - **The Messages tab shows a dot when something waits, never a number**, on phone and iPad. The dot doesn't change the tab's width. Inside the page "1 of 3" is fine.
 - The transport (play or pause, stop, position) stays above the tabs on Show, Controls and Set list.
-- The connection's name and a coloured dot are always in view.
+- The connection's name and a colored dot are always in view.
 - Keep the screen awake while a show runs and the app is open.
 
 ### 2.1 The projection, also without a show
@@ -92,7 +92,7 @@ The projection can be on with no show running, for example after a show was stop
 | a show is running | as drawn | as drawn, above "Hold to stop show" |
 
 - Hold 1 second to start, 2 seconds to stop. Use the parts of the screen "The show is on, no projection".
-- Greyed while it can't be used: the connection is lost or the Mac is busy; for starting also while a project loads or when `projection.found` is false. Then the row says "Studio Display not found".
+- Grayed while it can't be used: the connection is lost or the Mac is busy; for starting also while a project loads or when `projection.found` is false. Then the row says "Studio Display not found".
 - `show` is off: the row stays, without buttons, as drawn.
 
 ### 2.2 The name of this device
@@ -118,7 +118,7 @@ The layout is that of the drawn failure screens: mark, one sentence, one button.
 | Nobody answered | `no_answer` | clock | Nobody chose Allow on Studio Mac | Scan a new code |
 | The Mac is full | `devices_full` | warning | Studio Mac has 8 devices already, so one must be removed there first | Scan a new code |
 | Too many connected | `too_many_connected` | warning | Four devices are connected to Studio Mac already | Try again |
-| Too many tries | `too_many_tries` | clock | Too many tries, so wait 12 seconds | Try again, greyed until `retry_ms` is over; the seconds count down |
+| Too many tries | `too_many_tries` | clock | Too many tries, so wait 12 seconds | Try again, grayed until `retry_ms` is over; the seconds count down |
 | Turned off | `off` | unplugged | Remote access was turned off on Studio Mac | Connect |
 | The app is too old | 4.4, step 2 | warning | Update AV Gen on this iPhone | Open App Store |
 | The Mac is too old | 4.4, step 2 | warning | Update AV Gen on Studio Mac | Try again |
@@ -139,7 +139,7 @@ The layout is that of the drawn failure screens: mark, one sentence, one button.
 
 - Tapping the Mac's name in the header opens the list. Give it a 44-point target and the VoiceOver name "Studio Mac, show all Macs". The connection stays until another Mac is chosen.
 - During a show the header has the show's time where the name was, as drawn, so there is no way to the list then.
-- Swipe a Mac to forget it. Then ask. Title: "Forget Studio Mac?" Text: "This iPhone must also be removed at the Mac, in Settings, Remote access." Buttons: **Forget**, in the system's colour for deleting, and Cancel.
+- Swipe a Mac to forget it. Then ask. Title: "Forget Studio Mac?" Text: "This iPhone must also be removed at the Mac, in Settings, Remote access." Buttons: **Forget**, in the system's color for deleting, and Cancel.
 - Forget closes the connection and deletes the Mac, its two keys and the device id from this iPhone. There is no command that removes the device at the Mac; until somebody does, it counts as one of the 8.
 
 ### 2.5 A question that waits at the Mac
@@ -152,10 +152,10 @@ From `recordings/mac-asks.jsonl`:
 
 ```
 app → {"args": {}, "id": "c15", "name": "show.stop", "t": "cmd"}
-Mac → {"id": "c15", "seq": 16, "t": "done"}
-Mac → {"parts": {"controls": {"ctl_1": {"by": {"who": "you"}, "held": {"who": "you"}, "value": 0.4}}, "show": {"mac_asks": "Keep the values?", "on": false, "since": null}, "transport": {"clock": 767}}, "seq": 17, "t": "state"}
-Mac → {"parts": {"controls": {"ctl_1": {"held": null}}}, "seq": 18, "t": "state"}
-Mac → {"parts": {"performance": {"fps": 60.3}, "show": {"mac_asks": null}}, "seq": 20, "t": "state"}
+Mac → {"id": "c15", "seq": 17, "t": "done"}
+Mac → {"parts": {"controls": {"ctl_1": {"by": {"who": "you"}, "held": {"who": "you"}, "value": 0.4}}, "show": {"mac_asks": "Keep the values?", "on": false, "since": null}, "transport": {"clock": 657}}, "seq": 18, "t": "state"}
+Mac → {"parts": {"controls": {"ctl_1": {"held": null}}}, "seq": 19, "t": "state"}
+Mac → {"parts": {"show": {"mac_asks": null}}, "seq": 21, "t": "state"}
 ```
 
 ### 2.6 Sizes and turning
@@ -297,11 +297,11 @@ Ignore fields you don't know. A field that stands twice (except `h`) is a fault.
 From `recordings/pairing.jsonl`:
 
 ```
-Mac → {"draft": 1, "mac": "k2YP3NRzQgk", "nonce": "gTKT8kf6cM_Gk_w1pCq7O0dclRz8axBqD7u9hGX80ms", "t": "hello", "v": [1]}
-app → {"face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc", "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q", "kind": "iphone", "name": "Ana's iPhone", "proof": "0EsfgPqC_moRf497cjfeF5ey3oI1bIgPnmKSbEHqh34", "t": "pair", "v": 1}
+Mac → {"draft": 5, "mac": "hebC_XttJXM", "nonce": "aRdVgG_yMkcJMdF-WgC2Vr0v0o_GJy35Cc27xRYjeuQ", "t": "hello", "v": [1]}
+app → {"face_key": "BEVp-GfLXYQMu_u4KL-VzoqUAb0py-Jl5h61Nb7OV3N2K0hqylFxwRTrX-fa1_FFByP3VfYnFWreY0DBn-Wg3lY", "key": "BHwzMEtFRvn3aGK_mRiu23DvjgI6I0ooFs2ogXF7Dq_KExLbXrjAmuh5M7LOTwKh9M6NyY69DSOwwqIrxUFs8p0", "kind": "iphone", "name": "Ana's iPhone", "proof": "2mYWiFFoXbg_P400EBslwXkLDMs71ItZxEUdwSUzqyU", "t": "pair", "v": 1}
 Mac → {"say": "Choose Allow on Studio Mac", "t": "pairing"}
-Mac → {"device": "d_JelnGF3EDewUpbQMYrOTrw", "mac_name": "Studio Mac", "nonce": "Bf_Y98bd5IthS439xvYP_7co6SEao8QkiNevUtxZEYA", "t": "paired"}
-app → {"device": "d_JelnGF3EDewUpbQMYrOTrw", "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz", "t": "login", "v": 1}
+Mac → {"device": "d_MCQJgs5kqemi4rA94Ga-lQ", "mac_name": "Studio Mac", "nonce": "eURSY7VQOxAgqPBFz9SpHCePPeeX4HdDZKseEOg5oXU", "t": "paired"}
+app → {"device": "d_MCQJgs5kqemi4rA94Ga-lQ", "sig": "MEYCIQDcLLroYdeb32FNyYY_iEAEe3e7WccwaBPdT7_zp-i0kQIhAOqwPsflMu23Nv9pIHPDhczIKRsBKU6LHO8admQqDc_v", "t": "login", "v": 1}
 ```
 
 ### 4.5 Login
@@ -311,9 +311,9 @@ app → {"device": "d_JelnGF3EDewUpbQMYrOTrw", "sig": "MEYCIQCHR1EPmu6sGMo98tpRN
 From `recordings/login.jsonl`:
 
 ```
-Mac → {"draft": 1, "mac": "k2YP3NRzQgk", "nonce": "N_4apQG2jwoYxaAy2id57yiZ2N6wdpOcSegkuvBtkG4", "t": "hello", "v": [1]}
-app → {"device": "d_JelnGF3EDewUpbQMYrOTrw", "sig": "MEQCIBLrTetPXgKeCZnHhWTM2EBWyOtnofYDnj2jnkxjs-maAiBuhYy0xJI7Id38raeInGApnQHfseX772JhUS8i7MyXyQ", "t": "login", "v": 1}
-Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 591, "epoch": "e_AtiRjMdeOtI", "link": "local", "mac_name": "Studio Mac", "name": "Ana's iPhone", "resumed": false, "seq": 5, "t": "welcome", "v": 1}
+Mac → {"draft": 5, "mac": "hebC_XttJXM", "nonce": "_1WuGhvNwYLt8N_x-2A4TWHfS95jf_Ybjx96TNYJF_o", "t": "hello", "v": [1]}
+app → {"device": "d_MCQJgs5kqemi4rA94Ga-lQ", "sig": "MEUCIQDzOC3rE5aPByPQTPV99-pMTnXQE07B9ZqASs6c6j8K8QIgKBt9r3MsrnZKPHoia3q3V7-TRH0abz3AuI71L3pdONQ", "t": "login", "v": 1}
+Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 578, "epoch": "e_QAwtZMLhXx8", "link": "local", "mac_name": "Studio Mac", "name": "Ana's iPhone", "resumed": false, "seq": 5, "t": "welcome", "v": 1}
 ```
 
 `epoch` changes when AV Gen on the Mac starts again. `clock` is the Mac's clock: milliseconds since this epoch began. `link` says how the Mac sees this connection.
@@ -358,18 +358,18 @@ Binary messages are used only for pictures (5.4).
 ### 5.3 Each kind, once, from a run
 
 ```
-app → {"face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc", "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q", "kind": "iphone", "name": "Ana's iPhone", "proof": "0EsfgPqC_moRf497cjfeF5ey3oI1bIgPnmKSbEHqh34", "t": "pair", "v": 1}
-app → {"device": "d_JelnGF3EDewUpbQMYrOTrw", "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz", "t": "login", "v": 1}
+app → {"face_key": "BEVp-GfLXYQMu_u4KL-VzoqUAb0py-Jl5h61Nb7OV3N2K0hqylFxwRTrX-fa1_FFByP3VfYnFWreY0DBn-Wg3lY", "key": "BHwzMEtFRvn3aGK_mRiu23DvjgI6I0ooFs2ogXF7Dq_KExLbXrjAmuh5M7LOTwKh9M6NyY69DSOwwqIrxUFs8p0", "kind": "iphone", "name": "Ana's iPhone", "proof": "2mYWiFFoXbg_P400EBslwXkLDMs71ItZxEUdwSUzqyU", "t": "pair", "v": 1}
+app → {"device": "d_MCQJgs5kqemi4rA94Ga-lQ", "sig": "MEYCIQDcLLroYdeb32FNyYY_iEAEe3e7WccwaBPdT7_zp-i0kQIhAOqwPsflMu23Nv9pIHPDhczIKRsBKU6LHO8admQqDc_v", "t": "login", "v": 1}
 app → {"id": "s1", "meters": 10, "parts": ["transport", "nonsense"], "rate": 5, "t": "sub"}
 app → {"id": "p1", "t": "ping"}
 app → {"args": {"id": "ctl_1", "value": 0.8}, "id": "c1", "name": "control.set", "t": "cmd"}
-Mac → {"draft": 1, "mac": "k2YP3NRzQgk", "nonce": "gTKT8kf6cM_Gk_w1pCq7O0dclRz8axBqD7u9hGX80ms", "t": "hello", "v": [1]}
+Mac → {"draft": 5, "mac": "hebC_XttJXM", "nonce": "aRdVgG_yMkcJMdF-WgC2Vr0v0o_GJy35Cc27xRYjeuQ", "t": "hello", "v": [1]}
 Mac → {"say": "Choose Allow on Studio Mac", "t": "pairing"}
-Mac → {"device": "d_JelnGF3EDewUpbQMYrOTrw", "mac_name": "Studio Mac", "nonce": "Bf_Y98bd5IthS439xvYP_7co6SEao8QkiNevUtxZEYA", "t": "paired"}
-Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 570, "epoch": "e_AtiRjMdeOtI", "link": "local", "mac_name": "Studio Mac", "name": "Ana's iPhone", "resumed": false, "seq": 3, "t": "welcome", "v": 1}
+Mac → {"device": "d_MCQJgs5kqemi4rA94Ga-lQ", "mac_name": "Studio Mac", "nonce": "eURSY7VQOxAgqPBFz9SpHCePPeeX4HdDZKseEOg5oXU", "t": "paired"}
+Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 561, "epoch": "e_QAwtZMLhXx8", "link": "local", "mac_name": "Studio Mac", "name": "Ana's iPhone", "resumed": false, "seq": 3, "t": "welcome", "v": 1}
 Mac → {"full": true, "parts": {"access": {"can": ["watch", "control"]}, "app": {"version": "1.2.0", "window": "open"}, "audio": {"channels": 2, "input": "Studio interface", "input_open": false, "latency_ms": 18, "source": "song", "tempo": 118}, "camera": {"fov": 42, "name": "Main", "position": [0, 2.5, 14]}, "controls": {"ctl_1": {"digits": 2, "kind": "slider", "label": "Glow", "max": 1, "min": 0, "pos": 0, "value": 0.62}, "ctl_2": {"digits": 2, "kind": "slider", "label": "Fog", "max": 1, "min": 0, "pos": 1, "value": 0.3}, "ctl_3": {"digits": 2, "kind": "slider", "label": "Camera …
 Mac → {"beat": false, "channels": [{"level": -90, "peak": -90}, {"level": -90, "peak": -90}], "high": 0, "low": 0, "mid": 0, "t": "meters"}
-Mac → {"busy_ms": 0, "clock": 2024, "t": "pong"}
+Mac → {"busy_ms": 0, "clock": 2016, "t": "pong"}
 Mac → {"id": "c1", "seq": 3, "t": "done"}
 Mac → {"id": "c3", "say": "This value is not possible.", "t": "no", "why": "bad_value"}
 Mac → {"say": "The login was not right.", "t": "bye", "why": "bad_signature"}
@@ -397,7 +397,7 @@ After `welcome` the Mac sends everything this device may see, and after that onl
 
 ### 6.2 Choosing parts and rates
 
-`sub` replaces the whole choice: `parts`, `rate` (state messages a second, 0.2 to 20), `meters` (a second, 0 to 10). Without `sub`: all allowed parts, 10 a second, no meters. Ask for meters only while they are on the screen. Ask for a low rate when the app goes to the background, then close.
+`sub` replaces the whole choice: `parts`, `rate` (state messages a second, 0.2 to 20), `meters` (a second, 0 to 10). **These rates are the most you get.** The Mac sends less when nothing changes, and it may send less during a show, because the picture comes first. Few or late messages are no fault: only silence means that the connection is lost (section 9). Without `sub`: all allowed parts, at most 10 a second, no meters. Ask for meters only while they are on the screen. Ask for a low rate when the app goes to the background, then close.
 
 ### 6.3 The parts
 
@@ -414,7 +414,7 @@ After `welcome` the Mac sends everything this device may see, and after that onl
 | `audio` | `watch` | proposed | What the picture listens to. | `source`: `song` or `input` or `none`, `input`?: text, `input_open`?: true or false, `channels`?: whole number, `tempo`?: number, `latency_ms`?: number |
 | `midi` | `watch` | proposed | MIDI devices, the last activity, and whether a clock comes in. | `devices`?: list of { `name`: text, `on`: true or false }, `last`?: whole number, `clock_in`?: true or false |
 | `camera` | `watch` | proposed | Where the camera is. Shown only; nothing moves it from here. | `name`?: text, `position`?: list of number, `fov`?: number |
-| `performance` | `watch` | proposed | The numbers of the Perform page, once a second. | `fps`?: number, `frame_ms`?: number, `gpu_ms`?: number, `dropped`?: whole number, `even`?: number, `longest_ms`?: number, `memory_mb`?: number, `cpu`?: number, `width`?: whole number, `height`?: whole number, `quality`?: text |
+| `performance` | `watch` | proposed | The numbers of the Perform page, at most once a second. | `fps`?: number, `frame_ms`?: number, `gpu_ms`?: number, `dropped`?: whole number, `even`?: number, `longest_ms`?: number, `memory_mb`?: number, `cpu`?: number, `width`?: whole number, `height`?: whole number, `quality`?: text |
 | `devices` | `watch` | proposed | Who is connected. | `items`: list of { `name`: text, `kind`: `iphone` or `ipad`, `link`: `wifi` or `cable` or `bluetooth` or `vpn` or `local`, `you`?: true or false } |
 | `conversation` | `prompt` | planned | The last entries, and a question if there is one. Only while writing is open. | `working`?: true or false, `entries`?: object by id: { `n`: whole number, `who`: `you` or `orchestrator` or `agent` or `program`, `name`?: text, `text`: text, `time`?: whole number, `cut`?: true or false, `pictures`?: list of id }, `question`?: { `id`: id, `text`: text, `options`?: list of { `id`: id, `text`: text, `mac_only`?: true or false }, `words`?: true or false, `mac_only`?: true or false } |
 | `messages` | `approve` | planned | How many messages wait. The app shows a dot, never the number, on its tab. | `waiting`: whole number |
@@ -424,12 +424,12 @@ Each part, from a run:
 ```
 "app": {"version": "1.2.0", "window": "open"}
 "access": {"can": ["watch", "control"]}
-"project": {"id": "prj_1", "name": "Night Harbour", "presets": [{"id": "pre_1", "name": "Soft"}, {"id": "pre_2", "name": "Hard light"}], "scene": "Harbour", "states": [{"id": "sta_1", "name": "Calm"}, {"id": "sta_2", "name": "Storm"}], "unsaved": false}
+"project": {"id": "prj_1", "name": "Night Harbor", "presets": [{"id": "pre_1", "name": "Soft"}, {"id": "pre_2", "name": "Hard light"}], "scene": "Harbor", "states": [{"id": "sta_1", "name": "Calm"}, {"id": "sta_2", "name": "Storm"}], "unsaved": false}
 "show": {"on": false}
 "projection": {"display": "Studio Display", "found": true, "on": false}
-"set_list": {"current": "prj_1", "items": [{"id": "prj_1", "name": "Night Harbour", "state": "ready"}, {"id": "prj_2", "name": "Glass Garden", "state": "ready"}, {"id": "prj_3", "name": "Tidal", "state": "missing"}, {"id": "prj_4", "name": "Paper Birds", "state": "ready"}, {"id": "prj_5", "name": "Last Train", "state": "ready"}]}
-"transport": {"at": 0, "clock": 591, "length": 252, "loop": true, "state": "stopped"}
-"controls": {"ctl_1": {"digits": 2, "kind": "slider", "label": "Glow", "max": 1, "min": 0, "pos": 0, "value": 0.62}, "ctl_2": {"digits": 2, "kind": "slider", "label": "Fog", "max": 1, "min": 0, "pos": 1, "value": 0.3}, "ctl_3": {"digits": 2, "kind": "slider", "label": "Camera speed", "max": 2, "min": 0, "pos": 2, "value": 1}, "ctl_4": {"choices": [{"name": "Dusk", "value": 0}, {"name": "Harbour", "value": 0.5}, {"name": "Neon", "value": 1}], "kind": "choices", "label": "Look", "pos": 3, "value": 0.5}, "ctl_5": {"kind": "switch", "label": "Rain", "pos": 4, "value": 1}, "ctl_6": {"kind": "button", "label": "Flash", "pos": 5, "value": 0}, "ctl_7": {"kind": "button", "label": "Next look", "pos": 6, "value": 0}}
+"set_list": {"current": "prj_1", "items": [{"id": "prj_1", "name": "Night Harbor", "state": "ready"}, {"id": "prj_2", "name": "Glass Garden", "state": "ready"}, {"id": "prj_3", "name": "Tidal", "state": "missing"}, {"id": "prj_4", "name": "Paper Birds", "state": "ready"}, {"id": "prj_5", "name": "Last Train", "state": "ready"}]}
+"transport": {"at": 0, "clock": 579, "length": 252, "loop": true, "state": "stopped"}
+"controls": {"ctl_1": {"digits": 2, "kind": "slider", "label": "Glow", "max": 1, "min": 0, "pos": 0, "value": 0.62}, "ctl_2": {"digits": 2, "kind": "slider", "label": "Fog", "max": 1, "min": 0, "pos": 1, "value": 0.3}, "ctl_3": {"digits": 2, "kind": "slider", "label": "Camera speed", "max": 2, "min": 0, "pos": 2, "value": 1}, "ctl_4": {"choices": [{"name": "Dusk", "value": 0}, {"name": "Harbor", "value": 0.5}, {"name": "Neon", "value": 1}], "kind": "choices", "label": "Look", "pos": 3, "value": 0.5}, "ctl_5": {"kind": "switch", "label": "Rain", "pos": 4, "value": 1}, "ctl_6": {"kind": "button", "label": "Flash", "pos": 5, "value": 0}, "ctl_7": {"kind": "button", "label": "Next look", "pos": 6, "value": 0}}
 "audio": {"channels": 2, "input": "Studio interface", "input_open": false, "latency_ms": 18, "source": "song", "tempo": 118}
 "midi": {"clock_in": false, "devices": [{"name": "Pad controller", "on": true}], "last": 0}
 "camera": {"fov": 42, "name": "Main", "position": [0, 2.5, 14]}
@@ -472,7 +472,7 @@ Each command gets one answer: `done` or `no`. **`done` says that the Mac did it;
 
 **Sliders:** at most 30 a second, 10 over Bluetooth. Send moves with `quiet: true` and the last one, when the finger lifts, without it. A newer value takes the place of one that still waits; that one gets `done` with `replaced: true`.
 
-**Buttons** are held: `control.press` when the finger goes down, `control.release` when it lifts, also when the touch is cancelled or the app goes to the background. If the connection breaks, the Mac lets go of them.
+**Buttons** are held: `control.press` when the finger goes down, `control.release` when it lifts, also when the touch is canceled or the app goes to the background. If the connection breaks, the Mac lets go of them.
 
 **While a project loads** every command except `open.cancel`, `show.stop` and `projection.stop` is refused with `loading`.
 
@@ -493,8 +493,8 @@ Each command gets one answer: `done` or `no`. **`done` says that the Mac did it;
 | `cue.next` | `control` | `unsaved`?: `save` | required | proposed | Open the next project of the set list. | `end_of_list`, `changed`, `missing_file`, `unsaved`, `unsaved_in_show` |
 | `cue.previous` | `control` | `unsaved`?: `save` | required | proposed | Open the previous one. | `end_of_list`, `changed`, `missing_file`, `unsaved`, `unsaved_in_show` |
 | `open.cancel` | `control` | — | — | proposed | Stop loading; the project that was open stays. Nothing loading: done. | — |
-| `show.prepare` | `show` | `sound`?: `song` or `input` | — | proposed | Look before the start: what is ready and what is not, and a ticket for 15 seconds. Changes nothing. Gives: `ticket`: id, `ready`: true or false, `ends_ms`: whole number, `sound`?: `song` or `input`, `can_use_song`?: true or false, `unsaved`?: true or false, `checks`: list of { `what`: `project` or `display` or `sound` or `agent` or `renders` or `microphone` or `window`, `state`: `ok` or `info` or `warning` or `blocker`, `say`: text, `name`?: text }. | `show_on` |
-| `show.start` | `show` | `ticket`: id, `save`?: true or false | required | proposed | Start the show that was looked at. save: save the project first. | `ticket_over`, `changed`, `not_ready`, `show_on`, `minimised` |
+| `show.prepare` | `show` | `sound`?: `song` or `input` | — | proposed | Look before the start: what is ready and what is not, and a ticket for 15 seconds. Changes nothing. Gives: `ticket`: id, `ready`: true or false, `ends_ms`: whole number, `sound`?: `song` or `input`, `can_use_song`?: true or false, `unsaved`: true or false, `can_save`: true or false, `checks`: list of { `what`: `project` or `display` or `sound` or `agent` or `renders` or `microphone` or `window`, `state`: `ok` or `info` or `warning` or `blocker`, `say`: text, `name`?: text }. | `show_on` |
+| `show.start` | `show` | `ticket`: id, `save`?: true or false | required | proposed | Start the show that was looked at. save: `true` saves the project first, `false` starts with unsaved changes. Needed when there are any. The answer comes after the save. | `ticket_over`, `changed`, `not_ready`, `unsaved`, `show_on`, `minimised` |
 | `show.stop` | `show` | — | — | proposed | Stop the show. Playback stops and goes to the start. | `show_off` |
 | `projection.start` | `show` | — | required | proposed | Open the picture on the display that was chosen at the Mac. | `display_missing`, `changed` |
 | `projection.stop` | `show` | — | — | proposed | Close it. Not projecting: done. | — |
@@ -518,68 +518,68 @@ Every command can also be refused with: `not_allowed`, `unknown_command`, `bad_a
 ### 7.3 Each command, from a run
 
 ```
-app → {"args": {}, "id": "c21", "name": "play", "seen": 24, "t": "cmd"}
-Mac → {"id": "c21", "seq": 27, "t": "done"}
+app → {"args": {}, "id": "c21", "name": "play", "seen": 23, "t": "cmd"}
+Mac → {"id": "c21", "seq": 26, "t": "done"}
 
 app → {"args": {}, "id": "c22", "name": "pause", "t": "cmd"}
-Mac → {"id": "c22", "seq": 32, "t": "done"}
+Mac → {"id": "c22", "seq": 31, "t": "done"}
 
 app → {"args": {}, "id": "c29", "name": "stop", "t": "cmd"}
-Mac → {"id": "c29", "seq": 36, "t": "done"}
+Mac → {"id": "c29", "seq": 35, "t": "done"}
 
 app → {"args": {"at": 60}, "id": "c23", "name": "seek", "t": "cmd"}
-Mac → {"id": "c23", "seq": 33, "t": "done"}
+Mac → {"id": "c23", "seq": 32, "t": "done"}
 
 app → {"args": {"id": "ctl_1", "value": 0.8}, "id": "c1", "name": "control.set", "t": "cmd"}
 Mac → {"id": "c1", "seq": 3, "t": "done"}
 
 app → {"args": {"id": "ctl_6"}, "id": "c8", "name": "control.press", "t": "cmd"}
-Mac → {"id": "c8", "seq": 10, "t": "done"}
+Mac → {"id": "c8", "seq": 9, "t": "done"}
 
 app → {"args": {"id": "ctl_6"}, "id": "c9", "name": "control.release", "t": "cmd"}
-Mac → {"id": "c9", "seq": 12, "t": "done"}
+Mac → {"id": "c9", "seq": 11, "t": "done"}
 
 app → {"args": {"id": "sta_2"}, "id": "c18", "name": "scene_state.go", "t": "cmd"}
-Mac → {"id": "c18", "seq": 25, "t": "done"}
+Mac → {"id": "c18", "seq": 24, "t": "done"}
 
 app → {"args": {"id": "pre_1"}, "id": "c19", "name": "preset.recall", "t": "cmd"}
-Mac → {"id": "c19", "seq": 26, "t": "done"}
+Mac → {"id": "c19", "seq": 25, "t": "done"}
 
 app → {"args": {"id": "prj_2"}, "id": "c1", "name": "cue", "seen": 2, "t": "cmd"}
 Mac → {"id": "c1", "seq": 3, "t": "done"}
 
-app → {"args": {}, "id": "c11", "name": "cue.next", "seen": 17, "t": "cmd"}
-Mac → {"id": "c11", "seq": 18, "t": "done"}
+app → {"args": {}, "id": "c11", "name": "cue.next", "seen": 18, "t": "cmd"}
+Mac → {"id": "c11", "seq": 19, "t": "done"}
 
-app → {"args": {}, "id": "c4", "name": "cue.previous", "seen": 8, "t": "cmd"}
-Mac → {"id": "c4", "seq": 9, "t": "done"}
+app → {"args": {}, "id": "c4", "name": "cue.previous", "seen": 7, "t": "cmd"}
+Mac → {"id": "c4", "seq": 8, "t": "done"}
 
 app → {"args": {}, "id": "c5", "name": "open.cancel", "t": "cmd"}
-Mac → {"id": "c5", "seq": 10, "t": "done"}
+Mac → {"id": "c5", "seq": 9, "t": "done"}
 
 app → {"args": {}, "id": "c1", "name": "show.prepare", "t": "cmd"}
-Mac → {"data": {"can_use_song": true, "checks": [{"name": "Night Harbour", "say": "Unsaved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Not working", "state": "ok", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": true, "sound": "song", "ticket": "tkt_lfMbLpaW", "unsaved": true}, "id": "c1", "seq": 3, "t": "done"}
+Mac → {"data": {"can_save": true, "can_use_song": true, "checks": [{"name": "Night Harbor", "say": "Unsaved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Not working", "state": "ok", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": true, "sound": "song", "ticket": "tkt_jeZHmIQ_", "unsaved": true}, "id": "c1", "seq": 3, "t": "done"}
 
-app → {"args": {"save": true, "ticket": "tkt_lfMbLpaW"}, "id": "c2", "name": "show.start", "seen": 2, "t": "cmd"}
+app → {"args": {"save": true, "ticket": "tkt_jeZHmIQ_"}, "id": "c2", "name": "show.start", "seen": 2, "t": "cmd"}
 Mac → {"id": "c2", "seq": 5, "t": "done"}
 
 app → {"args": {}, "id": "c7", "name": "show.stop", "t": "cmd"}
-Mac → {"id": "c7", "seq": 10, "t": "done"}
+Mac → {"id": "c7", "seq": 11, "t": "done"}
 
 app → {"args": {}, "id": "c5", "name": "projection.start", "seen": 7, "t": "cmd"}
-Mac → {"id": "c5", "seq": 8, "t": "done"}
+Mac → {"id": "c5", "seq": 9, "t": "done"}
 
 app → {"args": {}, "id": "c6", "name": "projection.stop", "t": "cmd"}
-Mac → {"id": "c6", "seq": 9, "t": "done"}
+Mac → {"id": "c6", "seq": 10, "t": "done"}
 
-app → {"args": {}, "id": "c26", "name": "face.challenge", "t": "cmd"}
-Mac → {"data": {"challenge": "2yZO1va926e7RUw9BIRHP0DPE527RtKjVYjx_koGNB0", "ends_ms": 60000}, "id": "c26", "seq": 6, "t": "done"}
+app → {"args": {}, "id": "c25", "name": "face.challenge", "t": "cmd"}
+Mac → {"data": {"challenge": "vDXBL4Qin4YElfE4IxjGlHVW3RM1yyY9U43Px6Q9coY", "ends_ms": 60000}, "id": "c25", "seq": 7, "t": "done"}
 
-app → {"args": {"sig": "MEUCIQCYRjl4YLQiWJf_USuzHqG7agD5zxaMzN2eeTmIcK0UEwIgfxlyTTrsLItyP_35pzW_Q78EWW6VYhZF1PCzRnPogIs"}, "id": "c3", "name": "prompt.unlock", "t": "cmd"}
+app → {"args": {"sig": "MEUCIQCC1JSDa-nMRzpLAjCMxXV9dqv7h0OxAEmcippJ3KXTKwIgXvDY2VZVeUFUsv5YMNuwuuy9V0TIKz9PixCMy38jBu4"}, "id": "c3", "name": "prompt.unlock", "t": "cmd"}
 Mac → {"data": {"open_ms": 600000}, "id": "c3", "seq": 3, "t": "done"}
 
-app → {"args": {}, "id": "c18", "name": "prompt.lock", "t": "cmd"}
-Mac → {"id": "c18", "seq": 6, "t": "done"}
+app → {"args": {}, "id": "c14", "name": "prompt.lock", "t": "cmd"}
+Mac → {"id": "c14", "seq": 5, "t": "done"}
 
 app → {"args": {"text": "Make the lamp a little warmer."}, "id": "c4", "name": "prompt.send", "t": "cmd"}
 Mac → {"id": "c4", "seq": 5, "t": "done"}
@@ -591,27 +591,27 @@ app → {"args": {"option": "opt_2", "question": "qst_1"}, "id": "c9", "name": "
 Mac → {"id": "c9", "seq": 9, "t": "done"}
 
 app → {"args": {"id": "pic_1"}, "id": "c12", "name": "picture.get", "t": "cmd"}
-Mac → {"data": {"bytes": 46084, "hash": "k4N5BQtGZj9mXREF0hhUhyH7MmI49aJ4faWdOzlq5nI", "transfer": 1, "type": "image/jpeg"}, "id": "c12", "seq": 10, "t": "done"}
+Mac → {"data": {"bytes": 45945, "hash": "LWFz2G_ck0s6W3qLksBGnGMs6EyHWNuP6oCtXnd-9u4", "transfer": 1, "type": "image/jpeg"}, "id": "c12", "seq": 10, "t": "done"}
 
-app → {"args": {}, "id": "c27", "name": "door.list", "t": "cmd"}
-Mac → {"data": {"earlier": [], "waiting": []}, "id": "c27", "seq": 6, "t": "done"}
+app → {"args": {}, "id": "c21", "name": "door.list", "t": "cmd"}
+Mac → {"data": {"earlier": [], "waiting": []}, "id": "c21", "seq": 6, "t": "done"}
 
-app → {"args": {"id": "msg__Z9U8ZMcevaydg7HIHHG1A"}, "id": "c4", "name": "door.read", "t": "cmd"}
-Mac → {"data": {"from": {"known": true, "name": "Claude Code", "signer": "Anthropic"}, "hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "hidden": [{"at": 37, "code": "U+200B", "length": 1, "name": "zero width space"}, {"at": 62, "code": "U+202E", "length": 1, "name": "right to left"}], "id": "msg__Z9U8ZMcevaydg7HIHHG1A", "received": 39, "text": "Please use the palette from the brief\u200b and keep the lamp warm.\u202e Thanks."}, "id": "c4", "seq": 4, "t": "done"}
+app → {"args": {"id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ"}, "id": "c4", "name": "door.read", "t": "cmd"}
+Mac → {"data": {"from": {"known": true, "name": "Claude Code", "signer": "Anthropic"}, "hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "hidden": [{"at": 37, "code": "U+200B", "length": 1, "name": "zero width space"}, {"at": 62, "code": "U+202E", "length": 1, "name": "right to left"}], "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ", "received": 14, "text": "Please use the palette from the brief\u200b and keep the lamp warm.\u202e Thanks."}, "id": "c4", "seq": 4, "t": "done"}
 
-app → {"args": {"hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "id": "msg__Z9U8ZMcevaydg7HIHHG1A", "sig": "MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"}, "id": "c12", "name": "door.approve", "t": "cmd"}
+app → {"args": {"hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ", "sig": "MEUCIDBwfDwAouPD49VB9yYtmAS8odxEsJDjZjoD6-vGhhvlAiEAjICH6cJbfew7X-C8iHjHbz1i6EgLfzeH1nUcOkNOFP0"}, "id": "c12", "name": "door.approve", "t": "cmd"}
 Mac → {"id": "c12", "seq": 5, "t": "done"}
 
-app → {"args": {"id": "msg__X2AgMwzPvpImbO_IOT2TA"}, "id": "c16", "name": "door.decline", "t": "cmd"}
+app → {"args": {"id": "msg_miABhoj6ECSlIjBb282reg"}, "id": "c16", "name": "door.decline", "t": "cmd"}
 Mac → {"id": "c16", "seq": 7, "t": "done"}
 
-app → {"args": {"id": "msg_hVRVRGfyVm7uKR2Vqabmow"}, "id": "c18", "name": "door.block", "t": "cmd"}
+app → {"args": {"id": "msg_y2M6xUVzDEWH8fit8aAwRA"}, "id": "c18", "name": "door.block", "t": "cmd"}
 Mac → {"id": "c18", "seq": 9, "t": "done"}
 ```
 
 ### 7.4 A change of project
 
-`cue` is `done` when loading **begins**. `project.loading` has the name while it loads. Then `project.id` changes, or `project.load_error` says what went wrong and the old project stays. If the open project has unsaved changes the Mac refuses with `unsaved`. Ask: **Save and switch** or **Cancel**. Save and switch sends the cue again with a new id and `"unsaved": "save"`. There is no "Don't save" on the phone. During a show nothing is saved, so the answer is `unsaved_in_show`.
+`cue` is `done` when loading **begins**. `project.loading` has the name while it loads. Then `project.id` changes, or `project.load_error` says what went wrong and the old project stays. If the open project has unsaved changes the Mac refuses with `unsaved`. Ask: **Save and switch** or **Cancel**. Save and switch sends the cue again with a new id and `"unsaved": "save"`. The answer comes after the save. If the save fails, or the project was never saved, the answer is `failed` with the reason, and the project stays open. There is no "Don't save" on the phone. During a show nothing is saved, so the answer is `unsaved_in_show`.
 
 From `recordings/cue-unsaved.jsonl`:
 
@@ -619,46 +619,105 @@ From `recordings/cue-unsaved.jsonl`:
 app → {"args": {"id": "prj_4"}, "id": "c9", "name": "cue", "seen": 14, "t": "cmd"}
 Mac → {"id": "c9", "say": "The open project has unsaved changes.", "t": "no", "why": "unsaved"}
 app → {"args": {"id": "prj_4", "unsaved": "save"}, "id": "c10", "name": "cue", "seen": 14, "t": "cmd"}
-Mac → {"id": "c10", "seq": 15, "t": "done"}
-Mac → {"parts": {"performance": {"fps": 60.4}, "project": {"loading": {"id": "prj_4", "name": "Paper Birds"}, "unsaved": false}}, "seq": 15, "t": "state"}
-Mac → {"parts": {"controls": {"ctl_1": null, "ctl_2": null, "ctl_21": {"digits": 2, "kind": "slider", "label": "Wind", "max": 1, "min": 0, "pos": 0, "value": 0.4}, "ctl_22": {"kind": "button", "label": "Flock", "pos": 1, "value": 0}, "ctl_3": null, "ctl_4": null, "ctl_5": null, "ctl_6": null, "ctl_7": null}, "project": {"id": "prj_4", "loading": null, "name": "Paper Birds", "presets": [], "scene": "Sky", "states": []}, "set_list": {"current": "prj_4"}, "transport": {"clock": 2768}}, "seq": 17, "t": "state"}
+Mac → {"id": "c10", "seq": 16, "t": "done"}
+Mac → {"parts": {"performance": {"fps": 60.4}, "project": {"loading": {"id": "prj_4", "name": "Paper Birds"}, "unsaved": false}}, "seq": 16, "t": "state"}
+Mac → {"parts": {"controls": {"ctl_1": null, "ctl_2": null, "ctl_21": {"digits": 2, "kind": "slider", "label": "Wind", "max": 1, "min": 0, "pos": 0, "value": 0.4}, "ctl_22": {"kind": "button", "label": "Flock", "pos": 1, "value": 0}, "ctl_3": null, "ctl_4": null, "ctl_5": null, "ctl_6": null, "ctl_7": null}, "project": {"id": "prj_4", "loading": null, "name": "Paper Birds", "presets": [], "scene": "Sky", "states": []}, "set_list": {"current": "prj_4"}, "transport": {"clock": 2656}}, "seq": 18, "t": "state"}
 ```
 
 ### 7.5 Starting and stopping the show
 
 1. `show.prepare` changes nothing. It gives the checks and a ticket for 15 seconds. `state` of a check is `ok`, `info`, `warning` or `blocker`. With one blocker `ready` is false.
-2. Show the checks. If the project is unsaved offer "Save Night Harbour first", on by default, and send it as `save`.
+2. Show the checks, and the choice for unsaved changes (the first table below).
 3. The person **holds for 1 second**. Then send `show.start` with the ticket. When the ticket is over, ask again and show the new answer before a new hold.
-4. To stop, the person **holds for 2 seconds**; the same for `projection.start` (1 second) and `projection.stop` (2 seconds). The hold is the app's job: the Mac can't see it. Use no Face ID here; it may fail in a dark hall.
+4. **Wait for the answer, however long it takes.** With `"save": true` show "Saving", grayed, where the button was, until `done` or `no` is there. A big project can take many seconds. The 15 seconds of the ticket and the command's `ttl` count when the command arrives at the Mac, not when the save is done. While it saves, a cue, `show.prepare` and a second `show.start` are refused with `busy`.
+5. The start can still be refused, and then **no show is running** (the second table). Every `show.start` uses up its ticket, also a refused one: call `show.prepare` again.
+6. To stop, the person **holds for 2 seconds**; the same for `projection.start` (1 second) and `projection.stop` (2 seconds). The hold is the app's job: the Mac can't see it. Use no Face ID here; it may fail in a dark hall.
+
+| `unsaved` | `can_save` | Show | Send as `save` |
+|---|---|---|---|
+| false | any | nothing | nothing |
+| true | true | "Save Night Harbor first", on by default | `true` if it is on, `false` if the person turned it off |
+| true | false | no offer to save. The project was never saved, and only the Mac can choose a place for it. The check's `say` has the words | `false` |
+
+| Refused with | Because |
+|---|---|
+| `unsaved` | there are unsaved changes and `save` was left out. The Mac never starts with unsaved work unless it was told to |
+| `failed` | the save failed, or the view at the Mac can't change to Full. Show `say`; it has the reason. If only the view failed, the project is saved |
+| `not_ready`, `not_allowed` | something changed before the start, perhaps while it was saving |
 
 A phone can start a show that listens to an input only if that input is already open at the Mac. The show and the projection are two things: stopping the show doesn't close the projection, and the projection can be started and stopped without a show (2.1). **If the phone is lost the show goes on.** After a stop the Mac may ask something of its own; `show.mac_asks` has the words (2.5). It can only be answered at the Mac.
 
 From `recordings/projection-without-show.jsonl`:
 
 ```
-app → {"args": {}, "id": "c9", "name": "projection.start", "seen": 10, "t": "cmd"}
-Mac → {"id": "c9", "seq": 11, "t": "done"}
-Mac → {"parts": {"projection": {"on": true}}, "seq": 11, "t": "state"}
+app → {"args": {}, "id": "c9", "name": "projection.start", "seen": 11, "t": "cmd"}
+Mac → {"id": "c9", "seq": 12, "t": "done"}
+Mac → {"parts": {"performance": {"fps": 60.1}, "projection": {"on": true}}, "seq": 12, "t": "state"}
 app → {"args": {}, "id": "c10", "name": "projection.stop", "t": "cmd"}
-Mac → {"id": "c10", "seq": 12, "t": "done"}
-Mac → {"parts": {"projection": {"on": false}}, "seq": 12, "t": "state"}
+Mac → {"id": "c10", "seq": 13, "t": "done"}
+Mac → {"parts": {"projection": {"on": false}}, "seq": 13, "t": "state"}
 ```
 
 From `recordings/show-start.jsonl`:
 
 ```
 app → {"args": {}, "id": "c1", "name": "show.prepare", "t": "cmd"}
-Mac → {"data": {"can_use_song": true, "checks": [{"name": "Night Harbour", "say": "Unsaved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Not working", "state": "ok", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": true, "sound": "song", "ticket": "tkt_lfMbLpaW", "unsaved": true}, "id": "c1", "seq": 3, "t": "done"}
-app → {"args": {"save": true, "ticket": "tkt_lfMbLpaW"}, "id": "c2", "name": "show.start", "seen": 2, "t": "cmd"}
+Mac → {"data": {"can_save": true, "can_use_song": true, "checks": [{"name": "Night Harbor", "say": "Unsaved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Not working", "state": "ok", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": true, "sound": "song", "ticket": "tkt_jeZHmIQ_", "unsaved": true}, "id": "c1", "seq": 3, "t": "done"}
+app → {"args": {"save": true, "ticket": "tkt_jeZHmIQ_"}, "id": "c2", "name": "show.start", "seen": 2, "t": "cmd"}
 Mac → {"id": "c2", "seq": 5, "t": "done"}
-Mac → {"parts": {"show": {"on": true, "since": 51}, "transport": {"clock": 68}}, "seq": 6, "t": "state"}
+Mac → {"parts": {"show": {"on": true, "since": 14}, "transport": {"clock": 53}}, "seq": 6, "t": "state"}
 ```
 
 From `recordings/show-not-ready.jsonl`:
 
 ```
-app → {"args": {}, "id": "c12", "name": "show.prepare", "t": "cmd"}
-Mac → {"data": {"can_use_song": true, "checks": [{"name": "Night Harbour", "say": "Unsaved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Working", "state": "blocker", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": false, "sound": "song", "ticket": "tkt_BtadjaPP", "unsaved": true}, "id": "c12", "seq": 13, "t": "done"}
+app → {"args": {}, "id": "c20", "name": "show.prepare", "t": "cmd"}
+Mac → {"data": {"can_save": true, "can_use_song": true, "checks": [{"name": "Night Harbor", "say": "Saved", "state": "ok", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Working", "state": "blocker", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": false, "sound": "song", "ticket": "tkt_mvQe38uD", "unsaved": false}, "id": "c20", "seq": 25, "t": "done"}
+```
+
+Unsaved work and no word about it, then started unsaved on purpose:
+
+From `recordings/show-unsaved.jsonl`:
+
+```
+app → {"args": {}, "id": "c4", "name": "show.prepare", "t": "cmd"}
+Mac → {"data": {"can_save": true, "can_use_song": true, "checks": [{"name": "Night Harbor", "say": "Unsaved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Not working", "state": "ok", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": true, "sound": "song", "ticket": "tkt_szVXpSTZ", "unsaved": true}, "id": "c4", "seq": 5, "t": "done"}
+app → {"args": {"ticket": "tkt_szVXpSTZ"}, "id": "c5", "name": "show.start", "seen": 2, "t": "cmd", "ttl": 5000}
+Mac → {"id": "c5", "say": "The open project has unsaved changes.", "t": "no", "why": "unsaved"}
+Mac → {"parts": {"project": {"unsaved": true}, "transport": {"clock": 58}}, "seq": 6, "t": "state"}
+app → {"args": {"save": true, "ticket": "tkt_szVXpSTZ"}, "id": "c6", "name": "show.start", "seen": 6, "t": "cmd", "ttl": 5000}
+Mac → {"id": "c6", "say": "The check is too old.", "t": "no", "why": "ticket_over"}
+app → {"args": {}, "id": "c7", "name": "show.prepare", "t": "cmd"}
+```
+
+A save that fails:
+
+From `recordings/show-save-failed.jsonl`:
+
+```
+app → {"args": {"save": true, "ticket": "tkt_u4tOvdSn"}, "id": "c11", "name": "show.start", "seen": 7, "t": "cmd", "ttl": 5000}
+Mac → {"id": "c11", "say": "The project could not be saved.", "t": "no", "why": "failed"}
+```
+
+A save that takes longer than the ticket:
+
+From `recordings/show-slow-save.jsonl`:
+
+```
+app → {"args": {"save": true, "ticket": "tkt_Ek8a5ojO"}, "id": "c21", "name": "show.start", "seen": 27, "t": "cmd", "ttl": 1000}
+app → {"args": {"unsaved": "save"}, "id": "c22", "name": "cue.next", "seen": 29, "t": "cmd"}
+Mac → {"id": "c22", "say": "The Mac is busy.", "t": "no", "why": "busy"}
+Mac → {"id": "c21", "seq": 34, "t": "done"}
+Mac → {"parts": {"project": {"unsaved": false}, "show": {"on": true, "since": 18809}}, "seq": 35, "t": "state"}
+```
+
+A project that was never saved:
+
+From `recordings/show-never-saved.jsonl`:
+
+```
+app → {"args": {}, "id": "c14", "name": "show.prepare", "t": "cmd"}
+Mac → {"data": {"can_save": false, "can_use_song": true, "checks": [{"name": "Night Harbor", "say": "Never saved", "state": "warning", "what": "project"}, {"name": "Studio Display", "say": "Studio Display", "state": "ok", "what": "display"}, {"say": "The song", "state": "ok", "what": "sound"}, {"say": "Not working", "state": "ok", "what": "agent"}, {"say": "None", "state": "ok", "what": "renders"}], "ends_ms": 15000, "ready": true, "sound": "song", "ticket": "tkt_eTyxSTOr", "unsaved": true}, "id": "c14", "seq": 10, "t": "done"}
 ```
 
 ### 7.6 Writing to the orchestrator (planned)
@@ -671,10 +730,10 @@ From `recordings/writing.jsonl`:
 
 ```
 app → {"args": {}, "id": "c2", "name": "face.challenge", "t": "cmd"}
-Mac → {"data": {"challenge": "MzYVmClwzo_SDp62Lj5ZdjaBgT0u0hC8Bb6fWiOzkBw", "ends_ms": 60000}, "id": "c2", "seq": 2, "t": "done"}
-app → {"args": {"sig": "MEUCIQCYRjl4YLQiWJf_USuzHqG7agD5zxaMzN2eeTmIcK0UEwIgfxlyTTrsLItyP_35pzW_Q78EWW6VYhZF1PCzRnPogIs"}, "id": "c3", "name": "prompt.unlock", "t": "cmd"}
+Mac → {"data": {"challenge": "pg2ObmP3uYVOGELjNI1h2gJxK0fsz9B7FlOx7NwRmao", "ends_ms": 60000}, "id": "c2", "seq": 2, "t": "done"}
+app → {"args": {"sig": "MEUCIQCC1JSDa-nMRzpLAjCMxXV9dqv7h0OxAEmcippJ3KXTKwIgXvDY2VZVeUFUsv5YMNuwuuy9V0TIKz9PixCMy38jBu4"}, "id": "c3", "name": "prompt.unlock", "t": "cmd"}
 Mac → {"data": {"open_ms": 600000}, "id": "c3", "seq": 3, "t": "done"}
-Mac → {"parts": {"access": {"prompt_open_until": 600025}, "conversation": {"entries": {"ent_1": {"n": 0, "text": "The lamp is too sharp. Spread it, and let the fog breathe with the bass.", "time": 0, "who": "you"}, "ent_2": {"n": 1, "pictures": ["pic_1"], "text": "The lamp is wider now and has no hard edge. The fog thickens on each bass note.", "time": 0, "who": "orchestrator"}}, "working": false}, "transport": {"clock": 59}}, "seq": 4, "t": "state"}
+Mac → {"parts": {"access": {"prompt_open_until": 600015}, "conversation": {"entries": {"ent_1": {"n": 0, "text": "The lamp is too sharp. Spread it, and let the fog breathe with the bass.", "time": 0, "who": "you"}, "ent_2": {"n": 1, "pictures": ["pic_1"], "text": "The lamp is wider now and has no hard edge. The fog thickens on each bass note.", "time": 0, "who": "orchestrator"}}, "working": false}, "transport": {"clock": 58}}, "seq": 4, "t": "state"}
 app → {"args": {"text": "Make the lamp a little warmer."}, "id": "c4", "name": "prompt.send", "t": "cmd"}
 Mac → {"id": "c4", "seq": 5, "t": "done"}
 ```
@@ -684,8 +743,8 @@ Mac → {"id": "c4", "seq": 5, "t": "done"}
 Other programs on the Mac can ask to send a message to the orchestrator. **Each one needs the person's approval, one by one.** From the phone each approval needs Face ID.
 
 1. `door.list`, then `door.read` for one.
-2. Show who sent it and the **whole** text. Draw each hidden character as a marked box with its name. `hidden` lists them; `at` counts Unicode scalars, not Swift characters. Approve stays grey until the end of the text was on the screen.
-3. Work out the text hash yourself, from the text you showed: SHA-256 of its UTF-8, nothing trimmed, nothing normalised. Don't copy `hash` from the answer. Swift's `==` says that two ways to write "é" are equal; the hash doesn't.
+2. Show who sent it and the **whole** text. Draw each hidden character as a marked box with its name. `hidden` lists them; `at` counts Unicode scalars, not Swift characters. Approve stays gray until the end of the text was on the screen.
+3. Work out the text hash yourself, from the text you showed: SHA-256 of its UTF-8, nothing trimmed, nothing normalized. Don't copy `hash` from the answer. Swift's `==` says that two ways to write "é" are equal; the hash doesn't.
 4. Ask for `face.challenge`, sign, send `door.approve`.
 
 `from.known` false: the program has no known signer. Say "Unknown program". The app never learns what the orchestrator answered to a message, and doesn't say that it does.
@@ -694,12 +753,12 @@ From `recordings/approve.jsonl`:
 
 ```
 app → {"args": {}, "id": "c9", "name": "door.list", "t": "cmd"}
-Mac → {"data": {"earlier": [], "waiting": [{"from": {"known": true, "name": "Claude Code", "signer": "Anthropic"}, "id": "msg__Z9U8ZMcevaydg7HIHHG1A", "received": 39, "state": "waiting"}]}, "id": "c9", "seq": 4, "t": "done"}
-app → {"args": {"id": "msg__Z9U8ZMcevaydg7HIHHG1A"}, "id": "c10", "name": "door.read", "t": "cmd"}
-Mac → {"data": {"from": {"known": true, "name": "Claude Code", "signer": "Anthropic"}, "hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "hidden": [{"at": 37, "code": "U+200B", "length": 1, "name": "zero width space"}, {"at": 62, "code": "U+202E", "length": 1, "name": "right to left"}], "id": "msg__Z9U8ZMcevaydg7HIHHG1A", "received": 39, "text": "Please use the palette from the brief\u200b and keep the lamp warm.\u202e Thanks."}, "id": "c10", "seq": 4, "t": "done"}
+Mac → {"data": {"earlier": [], "waiting": [{"from": {"known": true, "name": "Claude Code", "signer": "Anthropic"}, "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ", "received": 14, "state": "waiting"}]}, "id": "c9", "seq": 4, "t": "done"}
+app → {"args": {"id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ"}, "id": "c10", "name": "door.read", "t": "cmd"}
+Mac → {"data": {"from": {"known": true, "name": "Claude Code", "signer": "Anthropic"}, "hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "hidden": [{"at": 37, "code": "U+200B", "length": 1, "name": "zero width space"}, {"at": 62, "code": "U+202E", "length": 1, "name": "right to left"}], "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ", "received": 14, "text": "Please use the palette from the brief\u200b and keep the lamp warm.\u202e Thanks."}, "id": "c10", "seq": 4, "t": "done"}
 app → {"args": {}, "id": "c11", "name": "face.challenge", "t": "cmd"}
-Mac → {"data": {"challenge": "XPiw8Hbq20L8Q0uGnNK5rLs9v3jhPJGJlNn7DFlEkSc", "ends_ms": 60000}, "id": "c11", "seq": 4, "t": "done"}
-app → {"args": {"hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "id": "msg__Z9U8ZMcevaydg7HIHHG1A", "sig": "MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"}, "id": "c12", "name": "door.approve", "t": "cmd"}
+Mac → {"data": {"challenge": "wfeTlYovRYKniME7cAdtOS4xkFOcDjSixQBArSB_WCo", "ends_ms": 60000}, "id": "c11", "seq": 4, "t": "done"}
+app → {"args": {"hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ", "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ", "sig": "MEUCIDBwfDwAouPD49VB9yYtmAS8odxEsJDjZjoD6-vGhhvlAiEAjICH6cJbfew7X-C8iHjHbz1i6EgLfzeH1nUcOkNOFP0"}, "id": "c12", "name": "door.approve", "t": "cmd"}
 Mac → {"id": "c12", "seq": 5, "t": "done"}
 Mac → {"parts": {"messages": {"waiting": 0}}, "seq": 5, "t": "state"}
 ```
@@ -719,20 +778,20 @@ Mac → {"parts": {"messages": {"waiting": 0}}, "seq": 5, "t": "state"}
 | `too_fast` | Too many commands. | Send less. Wait retry_ms. | settled |
 | `busy` | The Mac is busy. | Say so. Let the person try again. | settled |
 | `expired` | That was too late. | Drop it. Never send it again by itself. | settled |
-| `loading` | A project is loading. | Grey the controls until project.loading is gone. | settled |
-| `agent_working` | An agent is working. | Grey the controls; app.wait says when it is over. | settled |
-| `take_playing` | A take is playing. | Grey the controls; app.wait says when it is over. | settled |
-| `failed` | That did not work. | Show say. | proposed |
+| `loading` | A project is loading. | Gray the controls until project.loading is gone. | settled |
+| `agent_working` | An agent is working. | Gray the controls; app.wait says when it is over. | settled |
+| `take_playing` | A take is playing. | Gray the controls; app.wait says when it is over. | settled |
+| `failed` | That did not work. | Show say; it has the reason, for example "The project could not be saved." Nothing was started or opened. | proposed |
 | `changed` | Something changed first. | Show the new state; let the person decide again. | settled |
-| `minimised` | AV Gen is minimised on the Mac. | Show say. The engine stands still then. | proposed |
+| `minimised` | AV Gen is minimized on the Mac. | Show say. The engine stands still then. | proposed |
 | `unknown_id` | This is not there any more. | Show the new state. | settled |
 | `wrong_kind` | This control works differently. | A fault in the app. Log it. | proposed |
 | `bad_value` | This value is not possible. | A fault in the app. Log it; show the Mac's value. | settled |
 | `held_at_mac` | Someone is moving this at the Mac. | Let go of the slider; show the Mac's value. | settled |
 | `held_by_device` | Another device is moving this. | The same. name says who. | settled |
 | `missing_file` | This project's file was not found. | Show it in the list. | proposed |
-| `end_of_list` | There is no other project. | Grey the button. | proposed |
-| `unsaved` | The open project has unsaved changes. | Ask: Save and switch, or Cancel. Send the cue again with a new id and unsaved "save". | settled |
+| `end_of_list` | There is no other project. | Gray the button. | proposed |
+| `unsaved` | The open project has unsaved changes. | After a cue, ask: Save and switch, or Cancel. Send the cue again with a new id and unsaved "save". After show.start: a fault in the app, save was left out; call show.prepare again. | settled |
 | `unsaved_in_show` | Unsaved changes can't be saved during a show. | Say so. There is no way past it from the phone. | settled |
 | `ticket_over` | The check is too old. | Call show.prepare again; show the new answer before a new hold. | settled |
 | `not_ready` | The show can't start yet. | Call show.prepare again; show what is missing. | settled |
@@ -780,17 +839,19 @@ Mac → {"parts": {"messages": {"waiting": 0}}, "seq": 5, "t": "state"}
 ### 8.3 From a run
 
 ```
-Mac → {"id": "c1", "say": "This device may not do that.", "t": "no", "why": "not_allowed"}
+Mac → {"id": "c25", "say": "This device may not do that.", "t": "no", "why": "not_allowed"}
 Mac → {"id": "c33", "say": "AV Gen on the Mac doesn't know this command.", "t": "no", "why": "unknown_command"}
 Mac → {"id": "c25", "say": "The command was not understood.", "t": "no", "why": "bad_args"}
 Mac → {"id": "once", "say": "This id was used for something else.", "t": "no", "why": "id_reused"}
-Mac → {"id": "f207", "retry_ms": 200, "say": "Too many commands.", "t": "no", "why": "too_fast"}
+Mac → {"id": "f204", "retry_ms": 200, "say": "Too many commands.", "t": "no", "why": "too_fast"}
+Mac → {"id": "c22", "say": "The Mac is busy.", "t": "no", "why": "busy"}
 Mac → {"id": "c38", "say": "That was too late.", "t": "no", "why": "expired"}
 Mac → {"id": "c2", "say": "A project is loading.", "t": "no", "why": "loading"}
 Mac → {"id": "c31", "say": "An agent is working.", "t": "no", "why": "agent_working"}
 Mac → {"id": "c32", "say": "A take is playing.", "t": "no", "why": "take_playing"}
+Mac → {"id": "c11", "say": "The project could not be saved.", "t": "no", "why": "failed"}
 Mac → {"id": "c26", "say": "Something changed first.", "t": "no", "why": "changed"}
-Mac → {"id": "c30", "say": "AV Gen is minimised on the Mac.", "t": "no", "why": "minimised"}
+Mac → {"id": "c30", "say": "AV Gen is minimized on the Mac.", "t": "no", "why": "minimised"}
 Mac → {"id": "c6", "say": "This is not there any more.", "t": "no", "why": "unknown_id"}
 Mac → {"id": "c7", "say": "This control works differently.", "t": "no", "why": "wrong_kind"}
 Mac → {"id": "c3", "say": "This value is not possible.", "t": "no", "why": "bad_value"}
@@ -800,16 +861,16 @@ Mac → {"id": "c3", "say": "This project's file was not found.", "t": "no", "wh
 Mac → {"id": "c7", "say": "There is no other project.", "t": "no", "why": "end_of_list"}
 Mac → {"id": "c9", "say": "The open project has unsaved changes.", "t": "no", "why": "unsaved"}
 Mac → {"id": "c4", "say": "Unsaved changes can't be saved during a show.", "t": "no", "why": "unsaved_in_show"}
-Mac → {"id": "c15", "say": "The check is too old.", "t": "no", "why": "ticket_over"}
-Mac → {"id": "c13", "say": "The show can't start yet.", "t": "no", "why": "not_ready"}
+Mac → {"id": "c23", "say": "The check is too old.", "t": "no", "why": "ticket_over"}
+Mac → {"id": "c21", "say": "The show can't start yet.", "t": "no", "why": "not_ready"}
 Mac → {"id": "c3", "say": "A show is running.", "t": "no", "why": "show_on"}
 Mac → {"id": "c8", "say": "No show is running.", "t": "no", "why": "show_off"}
-Mac → {"id": "c9", "name": "Studio Display", "say": "The display was not found.", "t": "no", "why": "display_missing"}
+Mac → {"id": "c17", "name": "Studio Display", "say": "The display was not found.", "t": "no", "why": "display_missing"}
 Mac → {"id": "c1", "say": "This device has no Face ID key.", "t": "no", "why": "no_face_key"}
-Mac → {"id": "c23", "say": "Ask for a new value first.", "t": "no", "why": "no_challenge"}
-Mac → {"id": "c49", "say": "The signature is not right.", "t": "no", "why": "bad_signature"}
-Mac → {"id": "c15", "say": "Writing is locked.", "t": "no", "why": "locked"}
-Mac → {"id": "c5", "retry_ms": 3400, "say": "One message every 5 seconds.", "t": "no", "why": "too_soon"}
+Mac → {"id": "c16", "say": "Ask for a new value first.", "t": "no", "why": "no_challenge"}
+Mac → {"id": "c39", "say": "The signature is not right.", "t": "no", "why": "bad_signature"}
+Mac → {"id": "c19", "say": "Writing is locked.", "t": "no", "why": "locked"}
+Mac → {"id": "c5", "retry_ms": 3398, "say": "One message every 5 seconds.", "t": "no", "why": "too_soon"}
 Mac → {"id": "c10", "say": "This question was answered.", "t": "no", "why": "question_over"}
 Mac → {"id": "c11", "say": "Answer this one at the Mac.", "t": "no", "why": "mac_only"}
 Mac → {"id": "c3", "say": "Read the message first.", "t": "no", "why": "not_read"}
@@ -825,7 +886,7 @@ Mac → {"say": "The Mac didn't allow this device.", "t": "bye", "why": "not_all
 Mac → {"say": "This Mac has 8 devices already.", "t": "bye", "why": "devices_full"}
 Mac → {"say": "This device is not paired.", "t": "bye", "why": "unknown_device"}
 Mac → {"say": "The login was not right.", "t": "bye", "why": "bad_signature"}
-Mac → {"retry_ms": 1992, "say": "Too many tries.", "t": "bye", "why": "too_many_tries"}
+Mac → {"retry_ms": 1997, "say": "Too many tries.", "t": "bye", "why": "too_many_tries"}
 Mac → {"say": "Four devices are connected.", "t": "bye", "why": "too_many_connected"}
 Mac → {"say": "This device was removed at the Mac.", "t": "bye", "why": "removed"}
 Mac → {"say": "Remote access was turned off.", "t": "bye", "why": "off"}
@@ -833,11 +894,11 @@ Mac → {"say": "AV Gen is closing on the Mac.", "t": "bye", "why": "closing"}
 Mac → {"say": "Nothing was heard.", "t": "bye", "why": "quiet"}
 ```
 
-Not seen in a recorded run, so without an example: `busy`, `failed`, `daily_limit`, `no_answer`, `replaced`, `link_slow`.
+Not seen in a recorded run, so without an example: `daily_limit`, `no_answer`, `replaced`, `link_slow`.
 
 ## 9. Losing the connection and coming back
 
-- **`ping`** every 2 seconds, every second while a button is held. Nothing heard for 5 seconds: the connection is lost. Say so at once, grey every value, stop the sliders.
+- **`ping`** every 2 seconds, every second while a button is held. Nothing heard for 5 seconds: the connection is lost. Say so at once, gray every value, stop the sliders.
 - The Mac lets go of this device's held buttons after 3 seconds of silence, and closes after 10.
 - `pong.busy_ms` above 1,000: the Mac is busy. Say "Studio Mac is busy" and keep the connection.
 - Try again after 0.5, 1, 2, 4 and then every 5 seconds, on every place you know, while the app is on the screen. The aim is to be back within 3 seconds.
@@ -848,12 +909,12 @@ Not seen in a recorded run, so without an example: `busy`, `failed`, `daily_limi
 From `recordings/resume.jsonl`:
 
 ```
-Mac → {"draft": 1, "mac": "GixPGieUZl0", "nonce": "s7DEyXwDYZp8A6VUg0_xsz6JsCSVHSSIXcvdhgo1gnE", "t": "hello", "v": [1]}
-app → {"device": "d__Ocw9gGqStFHe2w--EIPuA", "resume": {"epoch": "e_Hk6p0ciVt8o", "seq": 5}, "sig": "MEYCIQCxeyZlLB85oP4WyNA7ueMlbvGf3dSY_V2WBbZvxMf_2AIhAPGLaxGQtXtekrIbSXPp13CVmgr7AgKPjWfgr5AMmSMY", "t": "login", "v": 1}
-Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 133, "epoch": "e_Hk6p0ciVt8o", "link": "local", "mac_name": "Studio Mac", "name": "Ana's iPhone", "resumed": true, "seq": 9, "t": "welcome", "v": 1}
-Mac → {"full": false, "parts": {"controls": {"ctl_1": {"by": {"who": "mac"}, "digits": 2, "kind": "slider", "label": "Glow", "max": 1, "min": 0, "pos": 0, "value": 0.11}, "ctl_2": {"digits": 2, "kind": "slider", "label": "Fog", "max": 1, "min": 0, "pos": 1, "value": 0.3}, "ctl_3": {"digits": 2, "kind": "slider", "label": "Camera speed", "max": 2, "min": 0, "pos": 2, "value": 1}, "ctl_4": {"choices": [{"name": "Dusk", "value": 0}, {"name": "Harbour", "value": 0.5}, {"name": "Neon", "value": 1}], "kind": "choices", "label": "Look", "pos": 3, "value": 0.5}, "ctl_ … (the rest is in the file)
+Mac → {"draft": 5, "mac": "v9RE7KJJaYI", "nonce": "hDzWYp1YTIGqL1duBZJVa-rX7JVC72Ycdh0_QQjU5uU", "t": "hello", "v": [1]}
+app → {"device": "d_YekqH_D06gsDF9MNJfCgkg", "resume": {"epoch": "e_CeFqtaoiFBU", "seq": 5}, "sig": "MEUCIQCe5e8aaiteYDYAh5QjDvS7afru_HuVL_06HmZlaPdlcQIgXaVRkDQ9a8i96vrDP8lYipqXldR8pnvs0YnDVdDN2Lg", "t": "login", "v": 1}
+Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 62, "epoch": "e_CeFqtaoiFBU", "link": "local", "mac_name": "Studio Mac", "name": "Ana's iPhone", "resumed": true, "seq": 9, "t": "welcome", "v": 1}
+Mac → {"full": false, "parts": {"controls": {"ctl_1": {"by": {"who": "mac"}, "digits": 2, "kind": "slider", "label": "Glow", "max": 1, "min": 0, "pos": 0, "value": 0.11}, "ctl_2": {"digits": 2, "kind": "slider", "label": "Fog", "max": 1, "min": 0, "pos": 1, "value": 0.3}, "ctl_3": {"digits": 2, "kind": "slider", "label": "Camera speed", "max": 2, "min": 0, "pos": 2, "value": 1}, "ctl_4": {"choices": [{"name": "Dusk", "value": 0}, {"name": "Harbor", "value": 0.5}, {"name": "Neon", "value": 1}], "kind": "choices", "label": "Look", "pos": 3, "value": 0.5}, "ctl_5 … (the rest is in the file)
 app → {"age": 1500, "args": {"at": 42}, "id": "sure", "name": "seek", "t": "cmd"}
-Mac → {"id": "sure", "seq": 5, "t": "done"}
+Mac → {"id": "sure", "seq": 4, "t": "done"}
 ```
 
 ## 10. Rates and limits
@@ -873,12 +934,12 @@ Mac → {"id": "sure", "seq": 5, "t": "done"}
 | Waiting at the Mac | 256 commands for all devices |
 | How long a command is good | `ttl` ms: 50 to 10,000. Without it 2,000, and 250 for `control.set` |
 | Answers kept for a repeated id | 2 minutes |
-| State | at most 20 messages a second; 10 unless the app asks for another rate; Bluetooth 5 |
-| Meters | at most 10 a second; Bluetooth 2; off until asked for |
-| Performance | 1 a second |
+| State | at most 20 messages a second; at most 10 unless the app asks for another rate; Bluetooth at most 5. The Mac may send less, above all during a show |
+| Meters | at most 10 a second; Bluetooth at most 2; off until asked for. The Mac may send less during a show |
+| Performance | at most 1 a second |
 | Slow device | 256 KB waiting: meters are dropped, then state is joined. Over it for 10 s: `bye` `link_slow` |
 | Silence | 3 s: the Mac lets go of this device's held buttons. 10 s: `bye` `quiet` |
-| Show ticket | 15 s, once |
+| Show ticket | 15 s, once. It counts when `show.start` arrives at the Mac |
 | Face ID challenge | 60 s, once, one open per connection |
 | Writing | open 10 minutes after Face ID; 4,000 characters; one message in 5 s; 60 a day |
 
@@ -905,11 +966,11 @@ All limits are proposed.
 | 1 | Run the stand-in and the test client | `testclient` ends with 0 wrong |
 | 2 | Bytes, pairing code, state joining | every file in `vectors/` passes, the wrong ones too. The files may be committed, in the test target only (see below) |
 | 3 | Pairing and login | pairs with the stand-in from the simulator; another fingerprint sends nothing; the name is asked for before the camera; each case in 2.3 has its screen; on a real phone, the Local Network question; forget a Mac |
-| 4 | The read-out | position within 0.15 s; old values are grey 5 s after `cut` |
+| 4 | The read-out | position within 0.15 s; old values are gray 5 s after `cut` |
 | 5 | Controls and transport | slider, switch, choice, button; `hold ctl_2`, `agent on` and `take on` show their lines; a button goes up when the app leaves the screen; the two commands of 2.7 work in a test and show nothing |
 | 6 | Set list | loading, unsaved, missing file, end of list, a cue that is too late |
 | 7 | Coming back | `cut`, `busy 5`, `quit`, `remove`, and a stand-in that starts again with `--keep` |
-| 8 | Show and projection | needs the hold; a ticket that ran out; not ready; permission turned off in the middle; the projection stopped and started with no show; the notice stays until `answer` is typed into the stand-in |
+| 8 | Show and projection | needs the hold; a ticket that ran out; not ready; unsaved, never saved (`never-saved on`), a save that fails (`save-fails on`) and a slow one (`savetime 20`); permission turned off in the middle; the projection stopped and started with no show; the notice stays until `answer` is typed into the stand-in |
 | 9 | iPad | three columns from 1,100 points, else the phone's layout; two columns only after the owner's yes |
 | 10 | Each permission off | every page with its words from section 2; nothing empty |
 | 11 | Writing and approving (planned) | hidden characters, wrong key, a text that changed, a question for the Mac |
@@ -937,9 +998,11 @@ permission <name> on|off          watch is always on; control, show, prompt, app
 remove                            remove every paired device
 hold <control> | free <control>   the Mac holds a control: ctl_1 ... ctl_7
 move <control> <value>            somebody moves it at the Mac
-agent on|off, take on|off, unsaved on|off, minimise on|off, input on|off, display on|off
+agent on|off, take on|off, unsaved on|off, minimize on|off, input on|off, display on|off
 mac play|pause|stop|next          the same at the Mac, so a phone's `seen` is out of date
-busy <seconds>, loadtime <seconds>
+never-saved on|off                the open project has unsaved changes and no file yet
+save-fails on|off, view-fails on|off   what stops a start after the hold
+busy <seconds>, loadtime <seconds>, savetime <seconds>
 cut                               drop every connection without a goodbye
 message | message hidden | message unknown, expire, project-closed
 question | question mac
@@ -950,7 +1013,7 @@ quit                              AV Gen closes
 
 ## 13. What is proved, and what is not
 
-**Proved by running**, on one Mac over 127.0.0.1, with software keys: 175 checks of the test client; 1,978 checks of recorded messages against the schema; the vectors, with the kit's Swift code and again with Python and OpenSSL. `RemoteContract` and the style files compile for iOS 17.
+**Proved by running**, on one Mac over 127.0.0.1, with software keys: 202 checks of the test client; 2,183 checks of recorded messages against the schema; the vectors, with the kit's Swift code and again with Python and OpenSSL. `RemoteContract` and the style files compile for iOS 17.
 
 **Not proved:**
 - The Mac's side. It isn't written.

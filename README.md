@@ -8,7 +8,7 @@ The iPhone and iPad app that controls AV Gen on the Mac. Its name on the device 
 
 | | |
 |---|---|
-| `remote-kit/` | the contract, edition 4. Not changed here |
+| `remote-kit/` | the contract, edition 5. Not changed here |
 | `docs/implementation-plan.md` | what is done and what comes next |
 | `docs/kit-issues.md` | problems found in the kit, and the owner's answers |
 | `docs/architecture.md`, `docs/adr/` | how it is built, and why |

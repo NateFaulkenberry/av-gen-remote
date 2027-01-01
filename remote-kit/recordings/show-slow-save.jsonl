@@ -1,0 +1,14 @@
+{"dir":"app","ms":0,"msg":{"args":{"save":true,"ticket":"tkt_Ek8a5ojO"},"id":"c21","name":"show.start","seen":27,"t":"cmd","ttl":1000}}
+{"dir":"mac","ms":106,"msg":{"parts":{"performance":{"fps":60.8}},"seq":29,"t":"state"}}
+{"dir":"mac","ms":308,"msg":{"parts":{"performance":{"frame_ms":15.6}},"seq":29,"t":"state"}}
+{"dir":"app","ms":503,"msg":{"args":{"unsaved":"save"},"id":"c22","name":"cue.next","seen":29,"t":"cmd"}}
+{"dir":"mac","ms":504,"msg":{"id":"c22","say":"The Mac is busy.","t":"no","why":"busy"}}
+{"dir":"mac","ms":1217,"msg":{"busy_ms":0,"clock":16018,"t":"pong"}}
+{"dir":"mac","ms":1258,"msg":{"parts":{"performance":{"fps":60.7}},"seq":30,"t":"state"}}
+{"dir":"mac","ms":2258,"msg":{"parts":{"performance":{"fps":60.6}},"seq":31,"t":"state"}}
+{"dir":"mac","ms":3158,"msg":{"parts":{"performance":{"fps":60.5}},"seq":32,"t":"state"}}
+{"dir":"mac","ms":3220,"msg":{"busy_ms":0,"clock":18021,"t":"pong"}}
+{"dir":"mac","ms":3558,"msg":{"parts":{"performance":{"frame_ms":15.7}},"seq":32,"t":"state"}}
+{"dir":"mac","ms":3958,"msg":{"parts":{"performance":{"fps":60.4}},"seq":32,"t":"state"}}
+{"dir":"mac","ms":4008,"msg":{"id":"c21","seq":34,"t":"done"}}
+{"dir":"mac","ms":4058,"msg":{"parts":{"project":{"unsaved":false},"show":{"on":true,"since":18809}},"seq":35,"t":"state"}}

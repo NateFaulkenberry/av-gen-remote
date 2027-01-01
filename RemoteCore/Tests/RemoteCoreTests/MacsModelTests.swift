@@ -350,23 +350,23 @@ import Testing
 
     // MARK: what the Show page reads (handoff 6 and 9)
 
-    private func harbor(_ scene: String = "Harbour", more: Bool = false) -> JSON {
-        ["t": "state", "seq": 1, "full": true, "more": .bool(more), "parts": ["project": ["id": "prj_1", "name": "Night Harbour", "scene": .string(scene)]]]
+    private func harbor(_ scene: String = "Harbor", more: Bool = false) -> JSON {
+        ["t": "state", "seq": 1, "full": true, "more": .bool(more), "parts": ["project": ["id": "prj_1", "name": "Night Harbor", "scene": .string(scene)]]]
     }
 
     @Test func theReadOutIsLiveAndStaysOldUntilTheMacIsBack() async {
         let model = await connected()
         opener.say(harbor())
-        await until { model.readOut.scene == "Harbour" }
+        await until { model.readOut.scene == "Harbor" }
         #expect(model.liveness == .live && model.shown == .init(name: "Studio Mac", link: .wifi))
         await loseIt()
-        #expect(model.page == .open && model.liveness == .lost && model.readOut.scene == "Harbour" && model.shown?.name == "Studio Mac")
+        #expect(model.page == .open && model.liveness == .lost && model.readOut.scene == "Harbor" && model.shown?.name == "Studio Mac")
         opener.answer(.success(opener.open(model.macs[0])))
         await until { model.current != nil }
         // Logged in, but what is on the screen is still old.
         opener.say(harbor("Storm", more: true))
         for _ in 0 ..< 20 { await Task.yield() }
-        #expect(model.liveness == .lost && model.readOut.scene == "Harbour")
+        #expect(model.liveness == .lost && model.readOut.scene == "Harbor")
         opener.say(harbor("Storm"))
         await until { model.liveness == .live }
         #expect(model.readOut.scene == "Storm" && model.page == .open)

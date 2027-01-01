@@ -12,11 +12,11 @@ import Testing
 
     @Test func everyValue() {
         let now = readOut([
-            "app": ["version": "1.2.0", "window": "open"], "project": ["id": "prj_1", "name": "Night Harbour", "scene": "Harbour"], "audio": ["source": "song", "tempo": 118],
+            "app": ["version": "1.2.0", "window": "open"], "project": ["id": "prj_1", "name": "Night Harbor", "scene": "Harbor"], "audio": ["source": "song", "tempo": 118],
             "performance": ["fps": 63.2, "frame_ms": 15.8, "gpu_ms": 6.2, "dropped": 0, "even": 99],
             "transport": ["state": "playing", "at": 83, "clock": 5000, "length": 252, "loop": true],
         ])
-        #expect(now.project == "Night Harbour" && now.scene == "Harbour" && now.tempo == 118 && !now.isMinimized)
+        #expect(now.project == "Night Harbor" && now.scene == "Harbor" && now.tempo == 118 && !now.isMinimized)
         #expect(now.performance == .init(framesPerSecond: 63.2, frameTime: 15.8, gpuTime: 6.2, dropped: 0, even: 99))
         #expect(now.transport == .init(state: .playing, at: 83, clock: 5000, length: 252, loops: true))
     }

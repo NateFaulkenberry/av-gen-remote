@@ -10,7 +10,7 @@ regex = '''"[A-Za-z_]*private[A-Za-z_]*"\s*:\s*"[A-Za-z0-9_-]{43}"'''
 keywords = ["private"]
 
 # The owner allowed the kit's own test files on 1 January 2027 (K14): the six files
-# that handoff section 12 names (edition 4), nothing else.
+# that handoff section 12 names (editions 4 and 5; the files are the same), nothing else.
 [[allowlists]]
 description = "Test keys of the remote kit"
 paths = [

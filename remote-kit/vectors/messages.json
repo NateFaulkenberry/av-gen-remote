@@ -5,9 +5,9 @@
       "name": "hello",
       "from": "mac",
       "message": {
-        "draft": 1,
-        "mac": "k2YP3NRzQgk",
-        "nonce": "gTKT8kf6cM_Gk_w1pCq7O0dclRz8axBqD7u9hGX80ms",
+        "draft": 5,
+        "mac": "hebC_XttJXM",
+        "nonce": "aRdVgG_yMkcJMdF-WgC2Vr0v0o_GJy35Cc27xRYjeuQ",
         "t": "hello",
         "v": [
           1
@@ -19,11 +19,11 @@
       "name": "pair",
       "from": "app",
       "message": {
-        "face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc",
-        "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q",
+        "face_key": "BEVp-GfLXYQMu_u4KL-VzoqUAb0py-Jl5h61Nb7OV3N2K0hqylFxwRTrX-fa1_FFByP3VfYnFWreY0DBn-Wg3lY",
+        "key": "BHwzMEtFRvn3aGK_mRiu23DvjgI6I0ooFs2ogXF7Dq_KExLbXrjAmuh5M7LOTwKh9M6NyY69DSOwwqIrxUFs8p0",
         "kind": "iphone",
         "name": "Ana's iPhone",
-        "proof": "0EsfgPqC_moRf497cjfeF5ey3oI1bIgPnmKSbEHqh34",
+        "proof": "2mYWiFFoXbg_P400EBslwXkLDMs71ItZxEUdwSUzqyU",
         "t": "pair",
         "v": 1
       },
@@ -42,9 +42,9 @@
       "name": "paired",
       "from": "mac",
       "message": {
-        "device": "d_JelnGF3EDewUpbQMYrOTrw",
+        "device": "d_MCQJgs5kqemi4rA94Ga-lQ",
         "mac_name": "Studio Mac",
-        "nonce": "Bf_Y98bd5IthS439xvYP_7co6SEao8QkiNevUtxZEYA",
+        "nonce": "eURSY7VQOxAgqPBFz9SpHCePPeeX4HdDZKseEOg5oXU",
         "t": "paired"
       },
       "ok": true
@@ -53,8 +53,8 @@
       "name": "login",
       "from": "app",
       "message": {
-        "device": "d_JelnGF3EDewUpbQMYrOTrw",
-        "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz",
+        "device": "d_MCQJgs5kqemi4rA94Ga-lQ",
+        "sig": "MEYCIQDcLLroYdeb32FNyYY_iEAEe3e7WccwaBPdT7_zp-i0kQIhAOqwPsflMu23Nv9pIHPDhczIKRsBKU6LHO8admQqDc_v",
         "t": "login",
         "v": 1
       },
@@ -69,8 +69,8 @@
           "watch",
           "control"
         ],
-        "clock": 570,
-        "epoch": "e_AtiRjMdeOtI",
+        "clock": 561,
+        "epoch": "e_QAwtZMLhXx8",
         "link": "local",
         "mac_name": "Studio Mac",
         "name": "Ana's iPhone",
@@ -149,7 +149,7 @@
                   "value": 0
                 },
                 {
-                  "name": "Harbour",
+                  "name": "Harbor",
                   "value": 0.5
                 },
                 {
@@ -216,7 +216,7 @@
           },
           "project": {
             "id": "prj_1",
-            "name": "Night Harbour",
+            "name": "Night Harbor",
             "presets": [
               {
                 "id": "pre_1",
@@ -227,7 +227,7 @@
                 "name": "Hard light"
               }
             ],
-            "scene": "Harbour",
+            "scene": "Harbor",
             "states": [
               {
                 "id": "sta_1",
@@ -250,7 +250,7 @@
             "items": [
               {
                 "id": "prj_1",
-                "name": "Night Harbour",
+                "name": "Night Harbor",
                 "state": "ready"
               },
               {
@@ -280,7 +280,7 @@
           },
           "transport": {
             "at": 0,
-            "clock": 570,
+            "clock": 562,
             "length": 252,
             "loop": true,
             "state": "stopped"
@@ -311,7 +311,7 @@
       "from": "mac",
       "message": {
         "id": "sure",
-        "seq": 5,
+        "seq": 4,
         "t": "done"
       },
       "ok": true
@@ -342,7 +342,7 @@
       "from": "mac",
       "message": {
         "busy_ms": 0,
-        "clock": 2024,
+        "clock": 2016,
         "t": "pong"
       },
       "ok": true
@@ -466,7 +466,7 @@
         "args": {},
         "id": "c21",
         "name": "play",
-        "seen": 24,
+        "seen": 23,
         "t": "cmd"
       },
       "ok": true
@@ -527,7 +527,7 @@
         "args": {},
         "id": "c4",
         "name": "cue.previous",
-        "seen": 8,
+        "seen": 7,
         "t": "cmd"
       },
       "ok": true
@@ -550,7 +550,7 @@
         "args": {},
         "id": "c11",
         "name": "cue.next",
-        "seen": 17,
+        "seen": 18,
         "t": "cmd"
       },
       "ok": true
@@ -572,7 +572,7 @@
       "message": {
         "args": {
           "save": true,
-          "ticket": "tkt_lfMbLpaW"
+          "ticket": "tkt_jeZHmIQ_"
         },
         "id": "c2",
         "name": "show.start",
@@ -620,19 +620,8 @@
       "from": "app",
       "message": {
         "args": {},
-        "id": "c18",
+        "id": "c14",
         "name": "prompt.lock",
-        "t": "cmd"
-      },
-      "ok": true
-    },
-    {
-      "name": "face.challenge",
-      "from": "app",
-      "message": {
-        "args": {},
-        "id": "c26",
-        "name": "face.challenge",
         "t": "cmd"
       },
       "ok": true
@@ -642,8 +631,19 @@
       "from": "app",
       "message": {
         "args": {},
-        "id": "c27",
+        "id": "c21",
         "name": "door.list",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "face.challenge",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c25",
+        "name": "face.challenge",
         "t": "cmd"
       },
       "ok": true
@@ -653,7 +653,7 @@
       "from": "app",
       "message": {
         "args": {
-          "sig": "MEUCIQCYRjl4YLQiWJf_USuzHqG7agD5zxaMzN2eeTmIcK0UEwIgfxlyTTrsLItyP_35pzW_Q78EWW6VYhZF1PCzRnPogIs"
+          "sig": "MEUCIQCC1JSDa-nMRzpLAjCMxXV9dqv7h0OxAEmcippJ3KXTKwIgXvDY2VZVeUFUsv5YMNuwuuy9V0TIKz9PixCMy38jBu4"
         },
         "id": "c3",
         "name": "prompt.unlock",
@@ -717,7 +717,7 @@
       "from": "app",
       "message": {
         "args": {
-          "id": "msg__Z9U8ZMcevaydg7HIHHG1A"
+          "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ"
         },
         "id": "c4",
         "name": "door.read",
@@ -731,8 +731,8 @@
       "message": {
         "args": {
           "hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ",
-          "id": "msg__Z9U8ZMcevaydg7HIHHG1A",
-          "sig": "MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"
+          "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ",
+          "sig": "MEUCIDBwfDwAouPD49VB9yYtmAS8odxEsJDjZjoD6-vGhhvlAiEAjICH6cJbfew7X-C8iHjHbz1i6EgLfzeH1nUcOkNOFP0"
         },
         "id": "c12",
         "name": "door.approve",
@@ -745,7 +745,7 @@
       "from": "app",
       "message": {
         "args": {
-          "id": "msg__X2AgMwzPvpImbO_IOT2TA"
+          "id": "msg_miABhoj6ECSlIjBb282reg"
         },
         "id": "c16",
         "name": "door.decline",
@@ -758,7 +758,7 @@
       "from": "app",
       "message": {
         "args": {
-          "id": "msg_hVRVRGfyVm7uKR2Vqabmow"
+          "id": "msg_y2M6xUVzDEWH8fit8aAwRA"
         },
         "id": "c18",
         "name": "door.block",
@@ -886,8 +886,8 @@
       "name": "a login with a padded signature",
       "from": "app",
       "message": {
-        "device": "d_JelnGF3EDewUpbQMYrOTrw",
-        "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz==",
+        "device": "d_MCQJgs5kqemi4rA94Ga-lQ",
+        "sig": "MEYCIQDcLLroYdeb32FNyYY_iEAEe3e7WccwaBPdT7_zp-i0kQIhAOqwPsflMu23Nv9pIHPDhczIKRsBKU6LHO8admQqDc_v==",
         "t": "login",
         "v": 1
       },
@@ -898,8 +898,8 @@
       "name": "a login with a number as version text",
       "from": "app",
       "message": {
-        "device": "d_JelnGF3EDewUpbQMYrOTrw",
-        "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz",
+        "device": "d_MCQJgs5kqemi4rA94Ga-lQ",
+        "sig": "MEYCIQDcLLroYdeb32FNyYY_iEAEe3e7WccwaBPdT7_zp-i0kQIhAOqwPsflMu23Nv9pIHPDhczIKRsBKU6LHO8admQqDc_v",
         "t": "login",
         "v": "1"
       },
@@ -910,8 +910,8 @@
       "name": "a proof in hex",
       "from": "app",
       "message": {
-        "face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc",
-        "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q",
+        "face_key": "BEVp-GfLXYQMu_u4KL-VzoqUAb0py-Jl5h61Nb7OV3N2K0hqylFxwRTrX-fa1_FFByP3VfYnFWreY0DBn-Wg3lY",
+        "key": "BHwzMEtFRvn3aGK_mRiu23DvjgI6I0ooFs2ogXF7Dq_KExLbXrjAmuh5M7LOTwKh9M6NyY69DSOwwqIrxUFs8p0",
         "kind": "iphone",
         "name": "Ana's iPhone",
         "proof": "abababababababababababababababababababababababababababababababab",
@@ -925,11 +925,11 @@
       "name": "a pairing without a name",
       "from": "app",
       "message": {
-        "face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc",
-        "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q",
+        "face_key": "BEVp-GfLXYQMu_u4KL-VzoqUAb0py-Jl5h61Nb7OV3N2K0hqylFxwRTrX-fa1_FFByP3VfYnFWreY0DBn-Wg3lY",
+        "key": "BHwzMEtFRvn3aGK_mRiu23DvjgI6I0ooFs2ogXF7Dq_KExLbXrjAmuh5M7LOTwKh9M6NyY69DSOwwqIrxUFs8p0",
         "kind": "iphone",
         "name": "",
-        "proof": "0EsfgPqC_moRf497cjfeF5ey3oI1bIgPnmKSbEHqh34",
+        "proof": "2mYWiFFoXbg_P400EBslwXkLDMs71ItZxEUdwSUzqyU",
         "t": "pair",
         "v": 1
       },
@@ -972,8 +972,8 @@
       "from": "app",
       "message": {
         "args": {
-          "id": "msg__Z9U8ZMcevaydg7HIHHG1A",
-          "sig": "MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"
+          "id": "msg_J-4SR4iZ6CyhWXtMsBFGRQ",
+          "sig": "MEUCIDBwfDwAouPD49VB9yYtmAS8odxEsJDjZjoD6-vGhhvlAiEAjICH6cJbfew7X-C8iHjHbz1i6EgLfzeH1nUcOkNOFP0"
         },
         "id": "c12",
         "name": "door.approve",
@@ -1064,7 +1064,7 @@
                   "value": 0
                 },
                 {
-                  "name": "Harbour",
+                  "name": "Harbor",
                   "value": 0.5
                 },
                 {
@@ -1131,7 +1131,7 @@
           },
           "project": {
             "id": "prj_1",
-            "name": "Night Harbour",
+            "name": "Night Harbor",
             "presets": [
               {
                 "id": "pre_1",
@@ -1142,7 +1142,7 @@
                 "name": "Hard light"
               }
             ],
-            "scene": "Harbour",
+            "scene": "Harbor",
             "states": [
               {
                 "id": "sta_1",
@@ -1165,7 +1165,7 @@
             "items": [
               {
                 "id": "prj_1",
-                "name": "Night Harbour",
+                "name": "Night Harbor",
                 "state": "ready"
               },
               {
@@ -1195,7 +1195,7 @@
           },
           "transport": {
             "at": 0,
-            "clock": 570,
+            "clock": 562,
             "length": 252,
             "loop": true,
             "state": "stopped"

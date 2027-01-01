@@ -1,0 +1,12 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c4","name":"show.prepare","t":"cmd"}}
+{"dir":"mac","ms":0,"msg":{"data":{"can_save":true,"can_use_song":true,"checks":[{"name":"Night Harbor","say":"Unsaved","state":"warning","what":"project"},{"name":"Studio Display","say":"Studio Display","state":"ok","what":"display"},{"say":"The song","state":"ok","what":"sound"},{"say":"Not working","state":"ok","what":"agent"},{"say":"None","state":"ok","what":"renders"}],"ends_ms":15000,"ready":true,"sound":"song","ticket":"tkt_szVXpSTZ","unsaved":true},"id":"c4","seq":5,"t":"done"}}
+{"dir":"app","ms":0,"msg":{"args":{"ticket":"tkt_szVXpSTZ"},"id":"c5","name":"show.start","seen":2,"t":"cmd","ttl":5000}}
+{"dir":"mac","ms":0,"msg":{"id":"c5","say":"The open project has unsaved changes.","t":"no","why":"unsaved"}}
+{"dir":"mac","ms":38,"msg":{"parts":{"project":{"unsaved":true},"transport":{"clock":58}},"seq":6,"t":"state"}}
+{"dir":"app","ms":305,"msg":{"args":{"save":true,"ticket":"tkt_szVXpSTZ"},"id":"c6","name":"show.start","seen":6,"t":"cmd","ttl":5000}}
+{"dir":"mac","ms":306,"msg":{"id":"c6","say":"The check is too old.","t":"no","why":"ticket_over"}}
+{"dir":"app","ms":306,"msg":{"args":{},"id":"c7","name":"show.prepare","t":"cmd"}}
+{"dir":"mac","ms":307,"msg":{"data":{"can_save":true,"can_use_song":true,"checks":[{"name":"Night Harbor","say":"Unsaved","state":"warning","what":"project"},{"name":"Studio Display","say":"Studio Display","state":"ok","what":"display"},{"say":"The song","state":"ok","what":"sound"},{"say":"Not working","state":"ok","what":"agent"},{"say":"None","state":"ok","what":"renders"}],"ends_ms":15000,"ready":true,"sound":"song","ticket":"tkt_apCqsgbz","unsaved":true},"id":"c7","seq":6,"t":"done"}}
+{"dir":"app","ms":307,"msg":{"args":{"save":false,"ticket":"tkt_apCqsgbz"},"id":"c8","name":"show.start","seen":6,"t":"cmd","ttl":5000}}
+{"dir":"mac","ms":307,"msg":{"id":"c8","seq":7,"t":"done"}}
+{"dir":"mac","ms":337,"msg":{"parts":{"performance":{"fps":60.1},"show":{"on":true,"since":327}},"seq":7,"t":"state"}}

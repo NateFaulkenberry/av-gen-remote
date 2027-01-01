@@ -28,9 +28,11 @@ permission <name> on|off          watch is always on; control, show, prompt, app
 remove                            remove every paired device
 hold <control> | free <control>   the Mac holds a control: ctl_1 ... ctl_7
 move <control> <value>            somebody moves it at the Mac
-agent on|off, take on|off, unsaved on|off, minimise on|off, input on|off, display on|off
+agent on|off, take on|off, unsaved on|off, minimize on|off, input on|off, display on|off
 mac play|pause|stop|next          the same at the Mac, so a phone's `seen` is out of date
-busy <seconds>, loadtime <seconds>
+never-saved on|off                the open project has unsaved changes and no file yet
+save-fails on|off, view-fails on|off   what stops a start after the hold
+busy <seconds>, loadtime <seconds>, savetime <seconds>
 cut                               drop every connection without a goodbye
 message | message hidden | message unknown, expire, project-closed
 question | question mac
@@ -52,8 +54,11 @@ func run(_ line: String) {
     case ("move", let k): if v.controls[k] != nil, w.count > 2, let x = Double(w[2]) { v.controls[k]!.value = x; v.controls[k]!.mover = Mover(device: nil, name: ""); v.touch("controls") }
     case ("agent", _): v.agentWorking = on; v.touch("app")
     case ("take", _): v.takePlaying = on; v.touch("app")
-    case ("unsaved", _): v.unsaved = on; v.touch("project")
-    case ("minimise", _): v.settle(); v.window = on ? "minimised" : "open"; v.atClock = v.now; v.touch("app", "transport")
+    case ("unsaved", _): v.unsaved = on; if !on { v.neverSaved = false }; v.touch("project")
+    case ("never-saved", _): v.neverSaved = on; v.unsaved = on; v.touch("project")
+    case ("save-fails", _): v.saveFails = on
+    case ("view-fails", _): v.viewFails = on
+    case ("minimize", _), ("minimise", _): v.settle(); v.window = on ? "minimised" : "open"; v.atClock = v.now; v.touch("app", "transport")
     case ("input", _): v.inputOpen = on; v.touch("audio")
     case ("display", _): v.displayFound = on; if !on { v.projecting = false }; v.touch("projection")
     case ("mac", "play"): v.settle(); v.playing = "playing"; v.touch("transport", by: .some(nil))
@@ -62,18 +67,19 @@ func run(_ line: String) {
     case ("mac", "next"): v.loading = (v.current == 0 ? 1 : 0, v.now + v.loadSeconds); v.touch("project", by: .some(nil))
     case ("busy", let n): v.busySince = v.now; v.busyUntil = v.now + (Double(n) ?? 3)
     case ("loadtime", let n): v.loadSeconds = Double(n) ?? 2
+    case ("savetime", let n): v.saveSeconds = Double(n) ?? 0
     case ("cut", _): for x in server.sessions { x.cut() }
     case ("message", let k):
         let id = "msg_" + Data.random(16).base64url
         switch k {
         case "hidden": v.waiting.append(.init(id: id, name: "Claude Code", signer: "Anthropic", text: "Please use the palette from the brief\u{200B} and keep the lamp warm.\u{202E} Thanks.", received: v.clock))
         case "unknown": v.waiting.append(.init(id: id, name: "build-helper", signer: nil, text: "The new quay model is in the references folder.", received: v.clock))
-        default: v.waiting.append(.init(id: id, name: "Claude Code", signer: "Anthropic", text: "The render script in the site folder expects the harbour clip as a 12 second loop. Could the camera path be made to start and end on the same view? The fog can stay as it is.", received: v.clock))
+        default: v.waiting.append(.init(id: id, name: "Claude Code", signer: "Anthropic", text: "The render script in the site folder expects the harbor clip as a 12 second loop. Could the camera path be made to start and end on the same view? The fog can stay as it is.", received: v.clock))
         }
         v.touch("messages")
     case ("expire", _), ("project-closed", _): for k in v.waiting.indices where v.waiting[k].state == "waiting" { v.waiting[k].state = c == "expire" ? "expired" : "closed" }; v.touch("messages")
     case ("question", "mac"): v.question = ["id": "qst_2", "text": "May I delete the three old crane models from this project?", "options": [["id": "opt_1", "text": "Delete them", "mac_only": true], ["id": "opt_2", "text": "Keep them"]], "mac_only": true]; v.touch("conversation")
-    case ("question", _): v.question = ["id": "qst_1", "text": "Which water do you mean: the harbour basin in front, or the open sea behind the quay?", "options": [["id": "opt_1", "text": "The harbour basin"], ["id": "opt_2", "text": "The open sea"], ["id": "opt_3", "text": "Both"]], "words": true]; v.touch("conversation")
+    case ("question", _): v.question = ["id": "qst_1", "text": "Which water do you mean: the harbor basin in front, or the open sea behind the quay?", "options": [["id": "opt_1", "text": "The harbor basin"], ["id": "opt_2", "text": "The open sea"], ["id": "opt_3", "text": "Both"]], "words": true]; v.touch("conversation")
     case ("answer", _): if v.macAsks != nil { v.macAsks = nil; v.touch("show") }
     case ("turn-off", _), ("quit", _):
         for x in server.sessions { x.bye(c == "quit" ? "closing" : "off") }

@@ -1,0 +1,13 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c14","name":"show.prepare","t":"cmd"}}
+{"dir":"mac","ms":2,"msg":{"data":{"can_save":false,"can_use_song":true,"checks":[{"name":"Night Harbor","say":"Never saved","state":"warning","what":"project"},{"name":"Studio Display","say":"Studio Display","state":"ok","what":"display"},{"say":"The song","state":"ok","what":"sound"},{"say":"Not working","state":"ok","what":"agent"},{"say":"None","state":"ok","what":"renders"}],"ends_ms":15000,"ready":true,"sound":"song","ticket":"tkt_eTyxSTOr","unsaved":true},"id":"c14","seq":10,"t":"done"}}
+{"dir":"app","ms":2,"msg":{"args":{"save":true,"ticket":"tkt_eTyxSTOr"},"id":"c15","name":"show.start","seen":9,"t":"cmd","ttl":5000}}
+{"dir":"mac","ms":3,"msg":{"id":"c15","say":"This project was never saved. Save it at the Mac first.","t":"no","why":"failed"}}
+{"dir":"mac","ms":22,"msg":{"parts":{"project":{"unsaved":true}},"seq":10,"t":"state"}}
+{"dir":"mac","ms":121,"msg":{"parts":{"performance":{"fps":60.2}},"seq":11,"t":"state"}}
+{"dir":"mac","ms":220,"msg":{"parts":{"performance":{"frame_ms":15.7}},"seq":11,"t":"state"}}
+{"dir":"app","ms":307,"msg":{"args":{"id":"prj_4","unsaved":"save"},"id":"c16","name":"cue","seen":11,"t":"cmd"}}
+{"dir":"mac","ms":308,"msg":{"id":"c16","say":"This project was never saved. Save it at the Mac first.","t":"no","why":"failed"}}
+{"dir":"app","ms":308,"msg":{"args":{},"id":"c17","name":"show.prepare","t":"cmd"}}
+{"dir":"mac","ms":309,"msg":{"data":{"can_save":false,"can_use_song":true,"checks":[{"name":"Night Harbor","say":"Never saved","state":"warning","what":"project"},{"name":"Studio Display","say":"Studio Display","state":"ok","what":"display"},{"say":"The song","state":"ok","what":"sound"},{"say":"Not working","state":"ok","what":"agent"},{"say":"None","state":"ok","what":"renders"}],"ends_ms":15000,"ready":true,"sound":"song","ticket":"tkt_W-CH0LN5","unsaved":true},"id":"c17","seq":11,"t":"done"}}
+{"dir":"app","ms":309,"msg":{"args":{"save":false,"ticket":"tkt_W-CH0LN5"},"id":"c18","name":"show.start","seen":11,"t":"cmd","ttl":5000}}
+{"dir":"mac","ms":309,"msg":{"id":"c18","seq":12,"t":"done"}}
