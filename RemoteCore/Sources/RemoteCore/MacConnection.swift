@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import os
 import RemoteContract
 import Security
 import Synchronization
@@ -26,6 +27,9 @@ public final class MacConnection: Sendable {
         var waitingFor: End?
         var limit: DispatchWorkItem?
     }
+
+    /// States and reasons only. Never an address, a key or a message.
+    private static let log = Logger(subsystem: "com.avgen.app", category: "connection")
 
     private let queue = DispatchQueue(label: "com.avgen.app.connection")
     private let connection: NWConnection
@@ -55,6 +59,7 @@ public final class MacConnection: Sendable {
     public func retry() {
         queue.async { [self] in
             guard !state.withLock(\.ended), case .waiting = connection.state else { return }
+            Self.log.info("trying again")
             connection.restart()
         }
     }
@@ -102,6 +107,7 @@ public final class MacConnection: Sendable {
             $0.limit?.cancel()
             $0.limit = nil
         }
+        Self.log.info("ready")
         handler(.ready(ConnectionValues(fingerprint: fingerprint, session: Data(secret as DispatchData))))
         receive()
     }
@@ -121,7 +127,18 @@ public final class MacConnection: Sendable {
             $0.limit = limit
             queue.asyncAfter(deadline: .now() + .milliseconds(Int(patience / .milliseconds(1))), execute: limit)
         }
+        Self.log.info("waiting, local network denied: \(localNetwork, privacy: .public), \(Self.code(error), privacy: .public)")
         handler(.waiting(localNetwork: localNetwork))
+    }
+
+    /// The kind and number of an error, without its text, which may hold an address.
+    private static func code(_ error: NWError) -> String {
+        switch error {
+        case .posix(let code): "posix \(code.rawValue)"
+        case .dns(let code): "dns \(code)"
+        case .tls(let code): "tls \(code)"
+        default: "another error"
+        }
     }
 
     private static func isRefusal(_ error: NWError) -> Bool {
@@ -139,6 +156,7 @@ public final class MacConnection: Sendable {
         }
         guard first else { return }
         connection.cancel()
+        Self.log.info("ended: \(end.name, privacy: .public)")
         handler(.ended(end))
     }
 
@@ -197,5 +215,16 @@ public final class MacConnection: Sendable {
         let name = host.replacingOccurrences(of: "%", with: "%25")
         if let url = URL(string: "wss://\(name.contains(":") ? "[\(name)]" : name):\(port)/") { return .url(url) }
         return .hostPort(host: .init(host), port: .init(rawValue: port) ?? .any)
+    }
+}
+
+private extension MacConnection.End {
+    var name: String {
+        switch self {
+        case .notTheMac: "not the Mac"
+        case .localNetworkDenied: "local network denied"
+        case .refused: "refused"
+        case .closed: "closed"
+        }
     }
 }
