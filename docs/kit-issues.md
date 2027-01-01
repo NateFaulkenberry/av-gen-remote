@@ -36,7 +36,7 @@ Reported as handoff section 0 asks. "Blocks" is the step of handoff section 12 t
 
 ## The owner's answers, 1 January 2027
 
-Edition 4 has arrived and was compared with these, one by one. Where it says something different, the point is listed under "Edition 4 against the answers" and waits for the owner.
+Edition 4 has arrived and was compared with these, one by one. The two points where it says something different are under "Edition 4 against the answers", with the owner's decision.
 
 | # | Answer |
 |---|---|
@@ -44,9 +44,9 @@ Edition 4 has arrived and was compared with these, one by one. Where it says som
 | K2 | Yes. The name is filled in with "iPhone" or "iPad", so one tap accepts it. |
 | K3, K4 | Yes, the approved layout. One plain sentence and one useful button on each. |
 | K5 | Yes. Ask before forgetting a Mac, and say that the phone must also be removed at the Mac. |
-| K6 | Build the commands; show nothing for them. **Send the owner a drawing first.** |
+| K6 | Build the commands. **The drawing is approved** (`docs/drawings/k6-states-and-presets-*.png`): two cards below the controls. |
 | K7 | Yes. Say that the question is answered at the Mac. The notice stays until it has been answered. |
-| K8 | Yes. iPhone portrait only. **Show the owner pictures of the two-column iPad layout before building it.** |
+| K8 | Yes. iPhone portrait only. **The two-column layout is approved** (`docs/drawings/k8-ipad-two-columns-*.png`), from 700 to 1,100 points. |
 | K9 | Yes, the font licenses go on the app's page in the Settings app. |
 | K10, K11, K12 | Follow the approved screens. |
 | K13 | Our own connection code stays, if it passes all the kit's checks and test files. `Link.swift` is being fixed in the kit. |
@@ -61,10 +61,11 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 |---|---|---|---|---|
 | K16 | 3 | §12 step 2; `MakeVectors/main.swift` | "Every file in `vectors/` passes", but `make-vectors --check` skips `messages.json` (63 messages, right and wrong). "53 right, 0 wrong" says nothing about it. §13 speaks of a check against the schema, but the kit has no program for it. | Our tests check all 63 against the schema. |
 | K17 | 4 | `screens/2` ("minimised"), `brand/USE.md`, `style/STYLE.md`, `say` of `minimised` in §8.1, sample names ("Night Harbour") | The owner wants American spelling everywhere. The kit is British: minimised, colour, grey, licence, normalised, Harbour. | The app's own words are American ("AV Gen is minimized on the Mac"). Where the kit's texts are shown as they come, such as an unknown `say`, they stay as sent. **The protocol's values must not change** (`why: "minimised"`, `window: "minimised"`). |
+| K18 | 4 | `brand/USE.md`, `CHANGES.md` edition 2 | "Use it wherever the app names itself. Add nothing to it", but the owner registered the App Store name **AV Gen Remote**. | The store's name is AV Gen Remote; everywhere in the app and under the icon it is AV Gen. |
 
 ## Edition 4 against the answers
 
 | Where | The answer | Edition 4 | State |
 |---|---|---|---|
-| §2.3, "The app is too old" and "A code of another version" | one useful button on each failure screen | "Open App Store", left out until the app is in the App Store: then there is no button | **waits for the owner**; step 3 |
-| §2.5 | keep the notice until the question has been answered | it also goes away when a new show begins, and steps aside while "Reconnecting" or "busy" is shown | **waits for the owner**; step 8 |
+| §2.3, "The app is too old" and "A code of another version" | one useful button on each failure screen | "Open App Store", left out until the app is in the App Store: then there is no button | **Decided:** "Scan again" when the code caused it, else "Try again", until the app is in the App Store |
+| §2.5 | keep the notice until the question has been answered | it also goes away when a new show begins, and steps aside while "Reconnecting" or "busy" is shown | **Decided:** as in edition 4 |
