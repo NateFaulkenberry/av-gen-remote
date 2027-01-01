@@ -114,6 +114,14 @@ public protocol Camera: Sendable {
     private var wantsMeters = false
     private var lastMeters: Pulse.Moment?
     private var hasRetried = false
+    /// How often the lost Mac has been tried since it was last heard, and when the last time was.
+    private var tries = 0
+    private var lastTry: Pulse.Moment?
+    private var nextTry: Task<Void, Never>?
+    /// The open page is there with old values, and its Mac is being reached again.
+    private var isReturning = false
+    /// What `state` belongs to.
+    private var origin: (mac: String, epoch: String)?
     private var returnsWhenActive = false
     private var isActive = false
     /// Runs while Local Network is refused and the app is active all the same.
@@ -149,6 +157,7 @@ public protocol Camera: Sendable {
 
     /// The name is asked for first, so that the code's two minutes don't run while it is typed.
     public func add(by way: Way) {
+        if isReturning { stopAttempt() }
         self.way = way
         typedName = name ?? kind.name(typed: "")
         page = .naming
@@ -208,12 +217,14 @@ public protocol Camera: Sendable {
     }
 
     public func choose(_ mac: PairedMac) {
-        if current?.mac.id == mac.id { page = .open } else { go(to: .mac(mac)) }
+        if current?.mac.id == mac.id || isReturning(to: mac) { page = .open } else { go(to: .mac(mac)) }
     }
 
     /// The Mac still has to remove this device itself.
     public func forget(_ mac: PairedMac) {
         if current?.mac.id == mac.id { closeCurrent() }
+        // Otherwise a login that succeeds would keep it again.
+        if isReturning(to: mac) { stopAttempt() }
         macs.removeAll { $0.id == mac.id }
         do { try save() } catch { return fail(.connecting(.fault("\(error)"))) }
         home()
@@ -350,7 +361,7 @@ public protocol Camera: Sendable {
     private func send(_ command: Command) {
         guard let current else { return }
         said = nil
-        current.send(desk.request(command, seen: state.seq))
+        current.send(desk.request(command, seen: state.seq, at: moment()))
     }
 
     /// The newest value of each slider, and not more of them than the Mac takes.
@@ -409,13 +420,16 @@ public protocol Camera: Sendable {
         case .failed(let failure, _) where failure.problem == .cameraRefused:
             if camera.access == .allowed { page = .scanning }
         default:
-            if returnsWhenActive, let target { go(to: target, stays: true) }
+            if returnsWhenActive, let target {
+                tries = 0
+                go(to: target, stays: true)
+            }
         }
     }
 
     /// The connection is closed in the background and opened again after it (section 9).
     public func wentToBackground() {
-        if let current { target = .mac(current.mac) } else if page != .open { return }
+        if let current { target = .mac(current.mac) } else if page != .open, !isReturning { return }
         returnsWhenActive = page == .open
         letGo()
         stopAttempt()
@@ -426,11 +440,16 @@ public protocol Camera: Sendable {
 
     /// Quietly: the failure stays on the screen until it is known that it is over. Stays: so does the open page, with its old values.
     private func go(to target: Target, quietly: Bool = false, stays: Bool = false, again: Bool = false) {
+        let resume = resume(for: target)
         stopAttempt()
         closeCurrent()
         self.target = target
+        isReturning = stays
+        lastTry = moment()
         hasRetried = quietly
         if !stays {
+            tries = 0
+            desk = Desk()
             readOut = ReadOut()
             shown = nil
             liveness = .live
@@ -442,7 +461,7 @@ public protocol Camera: Sendable {
             let result: Result<OpenMac, ConnectFailure>
             do throws(ConnectFailure) {
                 switch target {
-                case .mac(let mac): result = .success(try await opener.connect(to: mac, resume: nil, step: step))
+                case .mac(let mac): result = .success(try await opener.connect(to: mac, resume: resume, step: step))
                 case .code(let code):
                     result = .success(try await opener.pair(code: code, name: name, kind: kind, step: step) { [weak self] mac in try await self?.keep(mac) })
                 }
@@ -456,8 +475,35 @@ public protocol Camera: Sendable {
             case .success(let open): opened(open)
             case .failure(let failure):
                 drop(after: failure)
-                if !again, failure.hasNoScreen { go(to: self.target ?? target, stays: stays, again: true) } else if !(stays && page == .list) { fail(.connecting(failure)) }
+                if stays {
+                    if failure == .unreachable || failure.hasNoScreen { goAgain() } else if page == .open { fail(.connecting(failure)) }
+                } else if !again, failure.hasNoScreen { go(to: self.target ?? target, again: true) } else { fail(.connecting(failure)) }
             }
+        }
+    }
+
+    private func isReturning(to mac: PairedMac) -> Bool {
+        if isReturning, case .mac(let one) = target { one.id == mac.id } else { false }
+    }
+
+    /// Where the Mac goes on from, if it is still the same run of AV Gen (section 9).
+    private func resume(for target: Target) -> Handshake.Resume? {
+        guard case .mac(let mac) = target, let origin, origin.mac == mac.id, state.seq > 0 else { return nil }
+        return Handshake.Resume(epoch: origin.epoch, seq: state.seq)
+    }
+
+    private static let waits = [Duration.milliseconds(500), .seconds(1), .seconds(2), .seconds(4)]
+
+    /// Once more after 0.5, 1, 2, 4 and then every 5 seconds, from one try to the next (section 9).
+    private func goAgain() {
+        guard let target else { return }
+        let wait = tries < Self.waits.count ? Self.waits[tries] : .seconds(5)
+        tries += 1
+        isReturning = true
+        let rest = lastTry.map { max(.zero, wait - (moment() - $0)) } ?? wait
+        nextTry = Task { [weak self, sleep] in
+            try? await sleep(rest)
+            if !Task.isCancelled { self?.go(to: target, stays: true) }
         }
     }
 
@@ -494,15 +540,19 @@ public protocol Camera: Sendable {
         // The connection is good even if the date can't be kept.
         try? keep(mac)
         current = open
-        state = RemoteState()
+        isReturning = false
+        origin = (mac.id, open.welcome.epoch)
+        if !open.welcome.resumed { state = RemoteState() }
+        // What has changed meanwhile comes now. If nothing has, this is all there is.
         hasState = false
         shown = Shown(name: open.welcome.macName, link: open.welcome.link)
         pulse = Pulse(clock: open.welcome.clock, at: moment())
-        desk = Desk()
         if open.welcome.link == .bluetooth { desk.movesEvery = .milliseconds(100) }
         // Somebody who looks at the list meanwhile stays there.
         if page != .list { page = .open }
         if wantsMeters { choose(meters: true) }
+        for message in desk.again(at: moment()) { open.send(message) }
+        if open.welcome.resumed, open.welcome.seq == state.seq { complete() }
         // At once as well: the clock of `welcome` has no way to tell how long it was under way.
         sendPing()
         ping = Task { [weak self, sleep] in
@@ -562,8 +612,13 @@ public protocol Camera: Sendable {
     private func join(_ change: JSON) {
         state.join(change)
         // The first state may come in several messages, and half of one is no state.
-        guard change["more"]?.bool != true else { return }
+        if change["more"]?.bool != true { complete() }
+    }
+
+    /// The whole state is there.
+    private func complete() {
         readOut = ReadOut(state)
+        tries = 0
         hasState = true
         liveness = pulse?.isBusy == true ? .busy : .live
         desk.joined(state.seq)
@@ -596,14 +651,13 @@ public protocol Camera: Sendable {
         "app", "access", "project", "show", "projection", "set_list", "transport", "controls", "audio", "midi", "camera", "performance", "devices",
     ]
 
-    /// The open connection is over.
+    /// The open connection is over. The page stays with its old values while the Mac is being reached again.
     private func lost(_ end: ConnectFailure) {
-        let wasShown = page == .open
         closeCurrent()
         drop(after: end)
-        guard wasShown else { return }
-        // Once by itself; the whole of section 9 comes with "Coming back" (section 12, step 7).
-        if let target, end == .unreachable || end.hasNoScreen { go(to: target, stays: true, again: true) } else { fail(.connecting(end)) }
+        guard page == .open || page == .list else { return }
+        lastTry = moment()
+        if end == .unreachable || end.hasNoScreen { goAgain() } else if page == .open { fail(.connecting(end)) }
     }
 
     /// After these the Mac doesn't know this device any more.
@@ -628,6 +682,8 @@ public protocol Camera: Sendable {
     private func stopAttempt() {
         attemptNumber += 1
         attempt?.cancel()
+        nextTry?.cancel()
+        isReturning = false
         grace?.cancel()
         unasked?.cancel()
         unasked = nil
@@ -643,7 +699,7 @@ public protocol Camera: Sendable {
         nextMove = nil
         said = nil
         unsavedQuestion = nil
-        desk = Desk()
+        desk.lose()
         current = nil
     }
 

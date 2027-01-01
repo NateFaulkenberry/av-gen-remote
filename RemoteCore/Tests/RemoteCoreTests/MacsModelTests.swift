@@ -161,14 +161,151 @@ import Testing
         #expect(model.page == .connecting("Studio Mac"))
     }
 
-    @Test func aLostConnectionIsTriedOnceByItself() async {
-        let model = await connected()
+    // MARK: coming back (handoff 9)
+
+    /// The connection ends, and the first wait is over.
+    private func loseIt() async {
         opener.end()
+        await until { sleeper.last.withLock { $0 } == .milliseconds(500) && sleeper.sleeps }
+        sleeper.wake()
         await until { opener.waits }
-        #expect(model.page == .open && model.liveness == .lost)
+    }
+
+    @Test func itTriesAgainOnTheSchedule() async {
+        let model = await connected()
+        await loseIt()
+        for wait in [1, 2, 4, 5, 5, 5] {
+            opener.answer(.failure(.unreachable))
+            await until { sleeper.last.withLock { $0 } == .seconds(wait) && sleeper.sleeps }
+            #expect(model.page == .open && model.liveness == .lost)
+            sleeper.wake()
+            await until { opener.waits }
+        }
+        opener.answer(.success(opener.open(model.macs[0])))
+        opener.say(harbor())
+        await until { model.liveness == .live }
+        // From the beginning the next time.
+        await loseIt()
+    }
+
+    /// The waits are from one try to the next, so a try that took long is followed by the next one at once.
+    @Test func aLongTryIsPartOfTheWait() async {
+        let model = await connected()
+        await loseIt()
+        time.now.withLock { $0 += .milliseconds(700) }
         opener.answer(.failure(.unreachable))
+        await until { sleeper.last.withLock { $0 } == .milliseconds(300) && sleeper.sleeps }
+        #expect(model.page == .open)
+    }
+
+    @Test func whatTheMacSaysEndsTheTrying() async {
+        let model = await connected()
+        await loseIt()
+        opener.answer(.failure(.goodbye(.off, retryAfter: nil)))
         await until { model.failure != nil }
-        #expect(model.failure?.sentence() == "Studio Mac doesn't answer")
+        #expect(model.failure?.sentence() == "Remote access was turned off on Studio Mac")
+    }
+
+    @Test func itResumesWhereItWas() async {
+        let model = await withControls()
+        await loseIt()
+        #expect(opener.resumes.withLock { $0 } == [nil, .init(epoch: "e", seq: 24)])
+        opener.answer(.success(opener.open(model.macs[0], resumed: true, seq: 30)))
+        await until { model.current != nil }
+        #expect(model.liveness == .lost)
+        opener.say(["t": "state", "seq": 30, "whole": ["transport"], "parts": ["transport": ["state": "paused", "at": 7, "clock": 0]]])
+        await until { model.liveness == .live }
+        #expect(model.readOut.controls.count == 2 && model.readOut.transport?.at == 7)
+    }
+
+    /// Nothing has changed, so no state needs to come.
+    @Test func itResumesWithNothingNew() async {
+        let model = await withControls()
+        await loseIt()
+        opener.answer(.success(opener.open(model.macs[0], resumed: true, seq: 24)))
+        await until { model.isUsable }
+        #expect(model.readOut.controls.count == 2)
+    }
+
+    @Test func anotherMacIsNotResumed() async {
+        let model = await withControls()
+        vault.kept.withLock { $0.macs.append(.test("two", "Tour Mac")) }
+        model.start()
+        model.choose(.test("two", "Tour Mac"))
+        await until { opener.calls.withLock { $0.last } == "connect Tour Mac" }
+        #expect(opener.resumes.withLock { $0.last } == .some(nil))
+    }
+
+    /// With the same id, so that the Mac does it once. Sliders and presses never.
+    @Test func commandsWithoutAnAnswerAreSentAgain() async {
+        let model = await withControls()
+        model.set("ctl_1", to: 0.9)
+        model.press("ctl_6")
+        model.pause()
+        model.stop()
+        let before = commands()
+        opener.say(["t": "done", "id": before[2]["id"] ?? "", "seq": 25])
+        time.now.withLock { $0 += .milliseconds(800) }
+        await loseIt()
+        opener.sent.withLock { $0 = [] }
+        opener.answer(.success(opener.open(model.macs[0], resumed: true, seq: 24)))
+        await until { !commands().isEmpty }
+        #expect(commands().map { $0["name"]?.string } == ["stop"])
+        #expect(commands()[0]["id"] == before[3]["id"] && commands()[0]["age"]?.int == 800)
+    }
+
+    /// After two minutes the Mac has forgotten whether it did it.
+    @Test func oldCommandsAreNotSentAgain() async {
+        let model = await withControls()
+        model.pause()
+        time.now.withLock { $0 += .seconds(110) }
+        await loseIt()
+        opener.sent.withLock { $0 = [] }
+        time.now.withLock { $0 += .seconds(10) }
+        opener.answer(.success(opener.open(model.macs[0], resumed: true, seq: 24)))
+        await until { model.isUsable }
+        #expect(commands().isEmpty)
+    }
+
+    @Test func aMacThatIsForgottenWhileItIsGoneStaysForgotten() async {
+        let model = await connected()
+        await loseIt()
+        model.showList()
+        let mac = model.macs[0]
+        model.forget(mac)
+        await until { opener.canceled.withLock { $0 } }
+        #expect(model.page == .start && vault.kept.withLock { $0.macs.isEmpty })
+    }
+
+    @Test func inTheListItGoesOnTrying() async {
+        let model = await connected()
+        await loseIt()
+        model.showList()
+        opener.answer(.failure(.unreachable))
+        await until { sleeper.last.withLock { $0 } == .seconds(1) && sleeper.sleeps }
+        #expect(model.page == .list)
+        model.choose(model.macs[0])
+        #expect(model.page == .open && model.liveness == .lost)
+    }
+
+    @Test func addingAMacIsNotInterrupted() async {
+        let model = await connected()
+        await loseIt()
+        model.showList()
+        model.add(by: .camera)
+        await until { opener.canceled.withLock { $0 } }
+        #expect(model.page == .naming)
+    }
+
+    @Test func inTheBackgroundItRests() async {
+        let model = await connected()
+        await loseIt()
+        model.wentToBackground()
+        await until { opener.canceled.withLock { $0 } }
+        #expect(!opener.waits)
+        model.becameActive()
+        await until { opener.waits }
+        #expect(model.page == .open)
     }
 
     /// Otherwise a Mac that is gone for good shows the same screen at every start, and can't be forgotten (K26).
@@ -222,8 +359,7 @@ import Testing
         opener.say(harbor())
         await until { model.readOut.scene == "Harbour" }
         #expect(model.liveness == .live && model.shown == .init(name: "Studio Mac", link: .wifi))
-        opener.end()
-        await until { opener.waits }
+        await loseIt()
         #expect(model.page == .open && model.liveness == .lost && model.readOut.scene == "Harbour" && model.shown?.name == "Studio Mac")
         opener.answer(.success(opener.open(model.macs[0])))
         await until { model.current != nil }
@@ -277,15 +413,13 @@ import Testing
         await until { model.readOut.transport != nil }
         let start = time.now.withLock { $0 }
         #expect(model.position(at: start + .seconds(3)) == 13)
-        opener.end()
-        await until { model.liveness == .lost }
+        await loseIt()
         #expect(model.position(at: start + .seconds(3)) == 10)
     }
 
     @Test func comingBackDoesNotPullThePersonOutOfTheList() async {
         let model = await connected()
-        opener.end()
-        await until { opener.waits }
+        await loseIt()
         model.showList()
         opener.answer(.success(opener.open(model.macs[0])))
         await until { model.current != nil }
@@ -604,6 +738,7 @@ final class Sleeper: Sendable {
 
 final class FakeOpener: Opener {
     typealias Answer = Result<OpenMac, ConnectFailure>
+    let resumes = Mutex<[Handshake.Resume?]>([])
     let calls = Mutex<[String]>([]), retries = Mutex(0), canceled = Mutex(false), closed = Mutex(false), sent = Mutex<[JSON]>([])
     private let waiting = Mutex<CheckedContinuation<Answer, Never>?>(nil)
     private let steps = Mutex<(@Sendable (Handshake.Step) -> Void)?>(nil), stores = Mutex<(@Sendable (PairedMac) async throws -> Void)?>(nil)
@@ -619,10 +754,10 @@ final class FakeOpener: Opener {
         feed.withLock { $0 }?.finish()
     }
 
-    func open(_ mac: PairedMac) -> OpenMac {
+    func open(_ mac: PairedMac, resumed: Bool = false, seq: Int = 0) -> OpenMac {
         let (events, new) = AsyncStream.makeStream(of: MacConnection.Event.self)
         feed.withLock { $0 = new }
-        let welcome = MacMessage.Welcome(appVersion: "1", macName: mac.name, deviceName: "Ana", epoch: "e", seq: 0, resumed: false, permissions: [.watch], link: .wifi, clock: 0)
+        let welcome = MacMessage.Welcome(appVersion: "1", macName: mac.name, deviceName: "Ana", epoch: "e", seq: seq, resumed: resumed, permissions: [.watch], link: .wifi, clock: 0)
         return OpenMac(mac: mac, welcome: welcome, values: .init(fingerprint: Data(), session: Data()), events: events, send: { [self] message in sent.withLock { $0.append(message) } }, close: { [self] in closed.withLock { $0 = true } })
     }
 
@@ -635,7 +770,8 @@ final class FakeOpener: Opener {
     }
 
     func connect(to mac: PairedMac, resume: Handshake.Resume?, step: @escaping @Sendable (Handshake.Step) -> Void) async throws(ConnectFailure) -> OpenMac {
-        try await wait("connect \(mac.name)", step)
+        resumes.withLock { $0.append(resume) }
+        return try await wait("connect \(mac.name)", step)
     }
 
     private func wait(_ call: String, _ step: @escaping @Sendable (Handshake.Step) -> Void) async throws(ConnectFailure) -> OpenMac {

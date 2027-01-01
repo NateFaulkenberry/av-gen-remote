@@ -59,7 +59,7 @@ import Testing
 
     @Test func everyCommandHasItsOwnId() {
         var desk = Desk(), other = Desk()
-        let ids = [desk.request(.pause, seen: 1), desk.request(.pause, seen: 1), other.request(.pause, seen: 1)].map { id($0) }
+        let ids = [desk.request(.pause, seen: 1, at: start), desk.request(.pause, seen: 1, at: start), other.request(.pause, seen: 1, at: start)].map { id($0) }
         #expect(Set(ids).count == 3 && ids.allSatisfy { $0.wholeMatch(of: /[A-Za-z0-9_-]{1,40}/) != nil })
     }
 
@@ -145,12 +145,12 @@ import Testing
 
     @Test func buttonsAreHeldUntilTheyAreLetGoOrRefused() {
         var desk = Desk()
-        let press = desk.request(.press(control: "ctl_6"), seen: 0)
+        let press = desk.request(.press(control: "ctl_6"), seen: 0, at: start)
         #expect(desk.held == ["ctl_6"])
         _ = desk.no(no(press, .heldByDevice))
         #expect(desk.held.isEmpty)
-        _ = desk.request(.press(control: "ctl_6"), seen: 0)
-        _ = desk.request(.release(control: "ctl_6"), seen: 0)
+        _ = desk.request(.press(control: "ctl_6"), seen: 0, at: start)
+        _ = desk.request(.release(control: "ctl_6"), seen: 0, at: start)
         #expect(desk.held.isEmpty)
     }
 
@@ -158,11 +158,11 @@ import Testing
     @Test func whatIsSaid() {
         for reason in RefusalReason.allCases {
             var desk = Desk()
-            let message = desk.request(.pause, seen: 0)
+            let message = desk.request(.pause, seen: 0, at: start)
             #expect(desk.no(no(message, reason)) == ([.busy, .failed, .expired].contains(reason) ? "No." : nil), "\(reason)")
         }
         var desk = Desk()
-        let message = desk.request(.pause, seen: 0)
+        let message = desk.request(.pause, seen: 0, at: start)
         #expect(desk.no(no(message, nil)) == "No.")
     }
 
@@ -170,7 +170,7 @@ import Testing
         var desk = Desk()
         desk.moveSong(to: 60)
         #expect(desk.song == 60)
-        let seek = desk.endMoveSong().map { desk.request(.seek(to: $0), seen: 0) }
+        let seek = desk.endMoveSong().map { desk.request(.seek(to: $0), seen: 0, at: start) }
         #expect(seek?["args"]?["at"]?.number == 60 && desk.song == 60)
         desk.done(done(seek, 9), joined: 8)
         desk.joined(9)
@@ -257,6 +257,23 @@ import Testing
             model.cueNext()
             try await until { model.readOut.project == "Last Train" }
             #expect(model.canCuePrevious && !model.canCueNext && model.said == nil)
+        }
+
+        /// Handoff section 12, step 7: `cut`, and back within 3 seconds.
+        @Test func comingBack() async throws {
+            let mac = try StandIn("--allow"), model = try await connected(mac)
+            defer { model.wentToBackground() }
+            model.moveSong(to: 42)
+            model.endMoveSong()
+            try await until { model.readOut.transport?.at == 42 }
+            let start = ContinuousClock.now
+            try await mac.type("cut")
+            try await until { model.liveness == .lost }
+            try await mac.type("move ctl_1 0.11")
+            _ = try await mac.line("LOGIN iPhone resumed")
+            try await until { model.isUsable }
+            #expect(ContinuousClock.now - start < .seconds(3))
+            #expect(model.page == .open && model.readOut.controls.first?.value == 0.11 && model.readOut.controls.count == 7 && model.readOut.transport?.at == 42)
         }
 
         @Test func aControlHeldAtTheMac() async throws {

@@ -2,6 +2,10 @@ import RemoteContract
 
 /// The commands on their way, and what is shown in place of the Mac's values until it has them (handoff section 7.1).
 struct Desk {
+    private struct Sent { let number: Int, request: Request, at: Pulse.Moment }
+    /// So long the Mac knows whether it did a command.
+    private static let remembered = Duration.seconds(120)
+
     private struct Shown {
         var value: Double
         /// The command that carries the last value. Nil while the finger is down.
@@ -17,7 +21,7 @@ struct Desk {
 
     private let start = String(UInt64.random(in: 0 ... .max), radix: 36)
     private var count = 0
-    private var waiting: [String: Command] = [:]
+    private var waiting: [String: Sent] = [:]
     private var values: [String: Shown] = [:]
     private var place: Shown?
     /// Controls with a value that hasn't gone yet, the longest waiting first. True: the finger is up.
@@ -32,10 +36,11 @@ struct Desk {
 
     // MARK: Sending
 
-    mutating func request(_ command: Command, seen: Int, quiet: Bool = false) -> JSON {
+    mutating func request(_ command: Command, seen: Int, at now: Pulse.Moment, quiet: Bool = false) -> JSON {
         count += 1
         let id = "\(start)-\(count)"
-        waiting[id] = command
+        let request = Request(id: id, command: command, seen: seen, quiet: quiet)
+        waiting[id] = Sent(number: count, request: request, at: now)
         switch command {
         case .press(let control): held.insert(control)
         case .release(let control): held.remove(control)
@@ -43,7 +48,25 @@ struct Desk {
         case .seek: place?.last = id
         default: break
         }
-        return Request(id: id, command: command, seen: seen, quiet: quiet).json
+        return request.json
+    }
+
+    /// The connection is gone. Commands without an answer stay, if they may be sent again.
+    mutating func lose() {
+        var new = Desk()
+        new.count = count
+        new.waiting = waiting.filter { $0.value.request.command.mayBeSentAgain }
+        self = new
+    }
+
+    /// After the next login: the same commands with the same ids, so that each is done once (section 7.1).
+    mutating func again(at now: Pulse.Moment) -> [JSON] {
+        waiting = waiting.filter { now - $0.value.at < Self.remembered }
+        return waiting.values.sorted { $0.number < $1.number }.map { sent in
+            var request = sent.request
+            request.age = Int((now - sent.at) / .milliseconds(1))
+            return request.json
+        }
     }
 
     mutating func move(_ control: String, to value: Double) {
@@ -68,7 +91,7 @@ struct Desk {
         let next = moves.removeFirst()
         guard let value = values[next.control]?.value else { return nil }
         lastMove = now
-        return request(.set(control: next.control, value: value), seen: seen, quiet: !next.isLast)
+        return request(.set(control: next.control, value: value), seen: seen, at: now, quiet: !next.isLast)
     }
 
     mutating func moveSong(to seconds: Double) { place = Shown(value: seconds) }
@@ -80,10 +103,10 @@ struct Desk {
     // MARK: Hearing
 
     /// The command that an answer is about.
-    func command(_ id: String) -> Command? { waiting[id] }
+    func command(_ id: String) -> Command? { waiting[id]?.request.command }
 
     mutating func done(_ done: MacMessage.Done, joined seq: Int) {
-        switch waiting.removeValue(forKey: done.id) {
+        switch waiting.removeValue(forKey: done.id)?.request.command {
         case .set(let control, _):
             guard values[control]?.last == done.id else { return }
             values[control]?.change = done.seq
@@ -96,7 +119,7 @@ struct Desk {
 
     /// The Mac's sentence, if the person must read it. Otherwise the state shows why (section 8.1).
     mutating func no(_ no: MacMessage.Refusal) -> String? {
-        switch waiting.removeValue(forKey: no.id) {
+        switch waiting.removeValue(forKey: no.id)?.request.command {
         case .set(let control, _):
             let isLast = values[control]?.last == no.id
             // A move that came too late or too fast says nothing about the next one.
@@ -139,6 +162,6 @@ struct Desk {
     }
 
     private mutating func forget(_ control: String) {
-        waiting = waiting.filter { if case .set(control, _) = $0.value { false } else { true } }
+        waiting = waiting.filter { if case .set(control, _) = $0.value.request.command { false } else { true } }
     }
 }
