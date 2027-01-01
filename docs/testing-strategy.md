@@ -15,6 +15,8 @@ Test first: a failing test, the least code that passes, tidy, all tests again, c
 
 **Steady tests:** each test has its own stand-in on a free port; no fixed sleeps; time is a fake clock in unit tests.
 
+**The one thing that is repeated:** on GitHub's iPhone simulator the test tool twice didn't notice that the app had closed. Its own log shows that Xcode saw the app end after 0.5 and 0.6 seconds, while the tool went on saying "Running Foreground" for 60 seconds, and then failed with "Failed to terminate". `scripts/test-app.sh` runs such a test once more, and says so, but only if nothing else failed in the run. Any other failure is a failure. Both results stay with the run.
+
 **What the simulator can't show:** Local Network permission, Secure Enclave keys as on a device, camera, "Allow Paste", a real network. Passing there never counts as a device test.
 
 The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft other than 1 by a typed command. Those are unit tests with made-up messages.
