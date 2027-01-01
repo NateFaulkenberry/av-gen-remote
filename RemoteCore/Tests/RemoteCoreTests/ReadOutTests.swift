@@ -28,6 +28,13 @@ import Testing
         #expect(readOut(["performance": [:]]).performance == nil)
     }
 
+    /// The owner's limits (K29): a dropped frame, or less than 95 % even, is a warning. Half a percent isn't rounded up into green.
+    @Test(arguments: [(0, 99.0, true, true), (1, 95, false, true), (0, 94.9, true, false), (7, 0, false, false)])
+    func whatIsGood(_ dropped: Int, _ even: Double, _ droppedIsGood: Bool, _ evenIsGood: Bool) {
+        let all = ReadOut.Performance(framesPerSecond: nil, frameTime: nil, gpuTime: nil, dropped: dropped, even: even)
+        #expect(all.droppedIsGood == droppedIsGood && all.evenIsGood == evenIsGood)
+    }
+
     /// The protocol's word is British.
     @Test func minimized() { #expect(readOut(["app": ["version": "1", "window": "minimised"]]).isMinimized) }
 

@@ -14,6 +14,10 @@ public struct ReadOut: Equatable, Sendable {
             self.dropped = dropped
             self.even = even
         }
+
+        /// The owner's limits (K29). Nil when the Mac didn't say.
+        public var droppedIsGood: Bool? { dropped.map { $0 == 0 } }
+        public var evenIsGood: Bool? { even.map { $0 >= 95 } }
     }
 
     public private(set) var project: String?, scene: String?, tempo: Double?

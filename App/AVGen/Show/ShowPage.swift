@@ -52,7 +52,7 @@ struct ShowPage: View {
         .modifier(Card())
     }
 
-    /// Two are drawn. What one or three are called isn't (kit issue K30).
+    /// Two are drawn; the others are the owner's words (K30).
     private func meterName(_ index: Int) -> String { model.meters.count == 2 ? ["Left", "Right"][index] : "Channel \(index + 1)" }
 
     private var line: some View { Rectangle().fill(Color.avgen.line).frame(height: 1) }
@@ -77,17 +77,16 @@ struct ShowPage: View {
         LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : 2), spacing: AVGenSpace.inset) {
             if let rate = all.framesPerSecond { tile("\(Int(rate.rounded())) fps", all.frameTime.map { "\(decimal($0)) ms a frame" } ?? "frame rate") }
             if let time = all.gpuTime { tile("\(decimal(time)) ms", "GPU") }
-            // Green only as drawn: 0 and 99 %. Where it ends isn't said (kit issue K29).
-            if let dropped = all.dropped { tile("\(dropped)", "dropped", isGood: dropped == 0) }
-            if let even = all.even { tile("\(Int(even.rounded()))%", "even", isGood: even >= 99) }
+            if let dropped = all.dropped { tile("\(dropped)", "dropped", isGood: all.droppedIsGood) }
+            if let even = all.even { tile("\(Int(even))%", "even", isGood: all.evenIsGood) }
         }
     }
 
     private func decimal(_ number: Double) -> String { number.formatted(.number.precision(.fractionLength(1)).grouping(.never)) }
 
-    private func tile(_ value: String, _ name: String, isGood: Bool = false) -> some View {
+    private func tile(_ value: String, _ name: String, isGood: Bool? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.avgen.figure).foregroundStyle(isGood ? Color.avgen.success : Color.avgen.text).old(isOld)
+            Text(value).font(.avgen.figure).foregroundStyle(isGood.map { $0 ? Color.avgen.success : Color.avgen.warning } ?? Color.avgen.text).old(isOld)
             Text(name).font(.avgen.caption).foregroundStyle(Color.avgen.textMuted)
         }
         .padding(.horizontal, AVGenSpace.card).padding(.vertical, AVGenSpace.inset)
