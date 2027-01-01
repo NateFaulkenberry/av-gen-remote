@@ -3,10 +3,11 @@ import SwiftUI
 
 struct NoMacView: View {
     let model: MacsModel
+    let logoDances: Bool
 
     var body: some View {
         CenteredPage {
-            Image(.logo).resizable().scaledToFit().frame(width: 210).accessibilityLabel("AV Gen")
+            Logo(dances: logoDances)
             PageTitle("No Mac yet")
             Button { model.add(by: .camera) } label: { Label("Scan the code", systemImage: "qrcode") }.buttonStyle(.avgenPrimary).centerButtonWidth()
             Button("Paste the code") { model.add(by: .clipboard) }.buttonStyle(.avgen).centerButtonWidth()
