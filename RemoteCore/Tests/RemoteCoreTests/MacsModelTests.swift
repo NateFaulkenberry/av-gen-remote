@@ -253,6 +253,41 @@ import Testing
         #expect(model.failure?.sentence() == "AV Gen may not use the local network")
     }
 
+    /// Refused earlier, so iOS asks nothing: the app stays active, and nobody would call `becameActive` (K28).
+    @Test func refusedEarlierAndNothingIsAsked() async {
+        let model = model()
+        model.becameActive()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.step(.waiting(localNetwork: true))
+        opener.step(.waiting(localNetwork: true))
+        await until { sleeper.sleeps }
+        #expect(model.page == .connecting("Studio Mac") && sleeper.last.withLock { $0 } == .seconds(5))
+        sleeper.wake()
+        await until { model.failure != nil }
+        #expect(model.failure?.sentence() == "AV Gen may not use the local network")
+    }
+
+    /// While the question is on the screen the app isn't active, and the person may take their time.
+    @Test func theQuestionIsNotHurried() async {
+        let model = model()
+        model.becameActive()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.step(.waiting(localNetwork: true))
+        await until { sleeper.sleeps }
+        model.becameInactive()
+        sleeper.wake()
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(model.page == .connecting("Studio Mac"))
+        // The question may also be there before the refusal is known.
+        opener.step(.waiting(localNetwork: true))
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(!sleeper.sleeps && model.page == .connecting("Studio Mac"))
+        model.becameActive()
+        #expect(opener.retries.withLock { $0 } == 1)
+    }
+
     @Test func itGoesOnByItselfAfterSettings() async {
         let model = model()
         model.read(code.text)

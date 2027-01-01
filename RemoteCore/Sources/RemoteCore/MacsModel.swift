@@ -77,6 +77,9 @@ public protocol Camera: Sendable {
     private var ping: Task<Void, Never>?
     private var hasRetried = false
     private var returnsWhenActive = false
+    private var isActive = false
+    /// Runs while Local Network is refused and the app is active all the same.
+    private var unasked: Task<Void, Never>?
 
     public init(
         kind: DeviceKind, opener: any Opener, vault: any Vault, camera: any Camera, clipboard: @escaping @MainActor () -> String?,
@@ -175,7 +178,14 @@ public protocol Camera: Sendable {
 
     // MARK: What the app does
 
+    /// Also while a question of the system is on the screen.
+    public func becameInactive() {
+        isActive = false
+        unasked?.cancel()
+    }
+
     public func becameActive() {
+        isActive = true
         defer { returnsWhenActive = false }
         switch page {
         case .connecting where isWaiting:
@@ -243,10 +253,20 @@ public protocol Camera: Sendable {
         switch step {
         case .waiting(let localNetwork):
             // The person has answered already, and the system still says no.
-            if localNetwork, hasRetried { refuseLocalNetwork() } else { isWaiting = true }
+            if localNetwork, hasRetried { return refuseLocalNetwork() }
+            isWaiting = true
+            if localNetwork, isActive, unasked == nil { giveUpUnlessAsked() }
         case .waitingForAllow(let name):
             isWaiting = false
             page = .waitingForAllow(name)
+        }
+    }
+
+    /// Refused at once, and no question came: it was answered with no earlier, and the system won't ask again (K28).
+    private func giveUpUnlessAsked() {
+        unasked = Task { [sleep] in
+            try? await sleep(.seconds(5))
+            if !Task.isCancelled, isWaiting { refuseLocalNetwork() }
         }
     }
 
@@ -318,6 +338,8 @@ public protocol Camera: Sendable {
         attemptNumber += 1
         attempt?.cancel()
         grace?.cancel()
+        unasked?.cancel()
+        unasked = nil
         isWaiting = false
     }
 

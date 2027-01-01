@@ -38,5 +38,6 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | **The same iPhone:** the only Mac was forgotten, "No Mac yet" came back, and it paired with another Mac | works |
 | 1 January 2027 | **The same iPhone, an old Mac that is gone:** refused, looked for during 5 seconds, then "Studio Mac doesn't answer" | as meant; it showed K26 |
 | 1 January 2027 | **The same iPhone, pasting:** "Allow" with a text that is no code, and "Don't Allow" | no code is taken from it; "AV Gen couldn't read the code" and "Scan again" |
-| 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected; to be tried again |
-| – | Local Network after that correction, "Don't Allow" at the question itself, an iPad | not tried |
+| 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected |
+| 1 January 2027 | **The same again after the correction:** the message came, "Open Settings" led to the switch, and after turning it on the app connected by itself | works |
+| – | "Don't Allow" at the question itself, pairing when it was refused earlier (K28), an iPad | not tried |

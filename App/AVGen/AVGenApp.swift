@@ -28,9 +28,10 @@ struct AVGenApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
-                .onChange(of: phase) { _, new in
+                .onChange(of: phase, initial: true) { _, new in
                     switch new {
                     case .active: model.becameActive()
+                    case .inactive: model.becameInactive()
                     case .background: model.wentToBackground()
                     default: break
                     }
