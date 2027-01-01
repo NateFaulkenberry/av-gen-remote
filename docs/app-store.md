@@ -28,7 +28,6 @@ Found from the architecture. **None is needed for the first version, and none is
 | The name of the device | no. The person types it; we don't ask for Apple's device name entitlement (K2) | nothing |
 | Face ID (planned) | no | `NSFaceIDUsageDescription`, with that step |
 | Bluetooth while the app is open (planned) | no. No background mode | `NSBluetoothAlwaysUsageDescription`, with that step |
-| VPN (planned) | no. The app only uses a connection that the person's VPN made | nothing |
 
 If a step turns out to need one, it is written here and agreed first.
 
