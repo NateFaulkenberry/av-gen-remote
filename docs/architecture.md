@@ -19,7 +19,9 @@ App (SwiftUI, main actor)      screens, parts, adaptive layout
 | `KeychainVault` | name of the device and paired Macs in the Keychain, this device only. Never the code's secret. iOS keeps it when the app is deleted |
 | `MacsModel` (`@Observable`) | from "No Mac yet" to an open connection: which page is shown, and why |
 | `Failure` | the table of §2.3: mark, sentence and button for each failure |
-| `MacState` | the joined JSON as typed values. The only place with field names |
+| `ReadOut`, `Transport` | the joined JSON as typed values for the Show page, and where the song is now. What the Mac didn't say is nil |
+| `Pulse` | pings, silence, busy, and the Mac's clock |
+| `Needle` | how a meter moves |
 | `AppModel` (`@Observable`) | what the screens read, and what they may offer |
 
 **Connection state** is one enum: no Mac, connecting, live, busy, lost (since when), closed by the Mac (why). A screen can't show a value as live in any other state than `live`: values reach it together with that state.
