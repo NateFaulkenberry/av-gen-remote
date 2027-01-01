@@ -28,7 +28,6 @@ struct AVGenApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
-                .task { model.start() }
                 .onChange(of: phase) { _, new in
                     switch new {
                     case .active: model.becameActive()
@@ -41,12 +40,18 @@ struct AVGenApp: App {
 }
 
 struct RootView: View {
+    private enum Opening { case onPage, overPage, over }
+
     let model: MacsModel
+    /// Where the logo's bars dance. Nil: the app hasn't looked yet whether it knows a Mac, and shows nothing.
+    @State private var opening: Opening?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
         Group {
             switch model.page {
-            case .start: NoMacView(model: model)
+            case .start: if opening != nil { NoMacView(model: model, logoDances: opening == .onPage) }
             case .list: MacListView(model: model)
             case .naming: NameView(model: model)
             case .scanning: ScanView(model: model)
@@ -60,5 +65,17 @@ struct RootView: View {
         .background(Color.avgen.panel.ignoresSafeArea())
         .font(.avgen.body)
         .foregroundStyle(Color.avgen.text)
+        .accessibilityHidden(opening == .overPage)
+        .overlay { if opening == .overPage { OpeningView(done: endOpening).transition(.opacity) } }
+        .task {
+            guard opening == nil else { return }
+            model.start()
+            if reduceMotion || voiceOver { opening = .over; return }
+            opening = model.page == .start ? .onPage : .overPage
+            try? await Task.sleep(for: .seconds(Logo.length + 0.15))
+            endOpening()
+        }
     }
+
+    private func endOpening() { withAnimation(.easeOut(duration: 0.2)) { opening = .over } }
 }
