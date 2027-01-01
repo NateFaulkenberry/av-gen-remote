@@ -41,6 +41,17 @@ final class PairingTests: XCTestCase {
         XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 20))
     }
 
+    // MARK: The first page
+
+    /// After the opening only the letters stay on the first page, without the bars (K27). With them the logo is 2.2 times as wide as high.
+    func testTheFirstPageHasOnlyTheLetters() {
+        launch()
+        let logo = app.images["AV Gen"]
+        let onlyLetters = NSPredicate { _, _ in logo.exists && logo.frame.width > 3.5 * logo.frame.height }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: onlyLetters, evaluatedWith: nil)], timeout: 8), .completed, "\(logo.frame)")
+        picture("No Mac yet, letters only")
+    }
+
     // MARK: Handoff section 12, step 3
 
     func testPairingFromTheNameToForgetting() async throws {
@@ -103,6 +114,9 @@ final class PairingTests: XCTestCase {
         app.buttons["Connect"].tap()
         see("Studio Mac doesn't answer")
         XCTAssertTrue(app.buttons["Try again"].exists)
+        picture("A paired Mac doesn't answer")
+        app.buttons["Other Macs"].tap()
+        see("Macs")
     }
 
     func testFailuresWhilePairing() async throws {

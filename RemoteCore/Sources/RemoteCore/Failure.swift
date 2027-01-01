@@ -30,8 +30,8 @@ public struct Failure: Equatable, Sendable {
         return "\(words), so wait \(secondsLeft) \(secondsLeft == 1 ? "second" : "seconds")"
     }
 
-    /// `mac`: its name, empty if it gave none.
-    public init(_ problem: Problem, mac name: String, kind: DeviceKind) {
+    /// `mac`: its name, empty if it gave none. `isPaired`: this device knows the Mac already, so there is a list to go to (K26).
+    public init(_ problem: Problem, mac name: String, kind: DeviceKind, isPaired: Bool = false) {
         let this = kind == .ipad ? "this iPad" : "this iPhone", mac = name.isEmpty ? "the Mac" : name
         self.problem = problem
         let row = Self.row(problem, mac, this)
@@ -45,6 +45,7 @@ public struct Failure: Equatable, Sendable {
         case .cameraRefused: extra = .pasteCode
         default: break
         }
+        if isPaired, case .connecting = problem { extra = .otherMacs }
     }
 
     private typealias Row = (mark: Mark, words: String, button: Button)

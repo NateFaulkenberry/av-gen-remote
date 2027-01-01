@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct AVGenApp: App {
     @State private var model = MacsModel(
-        kind: UIDevice.current.userInterfaceIdiom == .pad ? .ipad : .iphone, opener: Handshake(keys: DeviceKeys()), vault: KeychainVault(), camera: DeviceCamera(),
+        kind: UIDevice.current.userInterfaceIdiom == .pad ? .ipad : .iphone, opener: Handshake(keys: DeviceKeys(), finder: BonjourFinder()), vault: KeychainVault(), camera: DeviceCamera(),
         clipboard: Self.clipboard
     )
     @Environment(\.scenePhase) private var phase
@@ -40,7 +40,7 @@ struct AVGenApp: App {
 }
 
 struct RootView: View {
-    private enum Opening { case onPage, overPage, over }
+    private enum Opening { case onPage, sinking, overPage, over }
 
     let model: MacsModel
     /// Where the logo's bars dance. Nil: the app hasn't looked yet whether it knows a Mac, and shows nothing.
@@ -51,7 +51,7 @@ struct RootView: View {
     var body: some View {
         Group {
             switch model.page {
-            case .start: if opening != nil { NoMacView(model: model, logoDances: opening == .onPage) }
+            case .start: if opening != nil { NoMacView(model: model, logoBars: opening == .onPage ? .dancing : opening == .sinking ? .sunk : .gone) }
             case .list: MacListView(model: model)
             case .naming: NameView(model: model)
             case .scanning: ScanView(model: model)
@@ -77,5 +77,11 @@ struct RootView: View {
         }
     }
 
-    private func endOpening() { withAnimation(.easeOut(duration: 0.2)) { opening = .over } }
+    private func endOpening() {
+        guard opening == .onPage else { return withAnimation(.easeOut(duration: 0.2)) { opening = .over } }
+        // One after the other, so that nothing slides over the bars.
+        withAnimation(.easeIn(duration: 0.25)) { opening = .sinking } completion: {
+            withAnimation(.easeInOut(duration: 0.3)) { opening = .over }
+        }
+    }
 }

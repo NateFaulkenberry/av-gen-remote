@@ -15,6 +15,8 @@ Test first: a failing test, the least code that passes, tidy, all tests again, c
 
 **Steady tests:** each test has its own stand-in on a free port; no fixed sleeps; time is a fake clock in unit tests.
 
+**The one thing that is repeated:** on GitHub's iPhone simulator the test tool twice didn't notice that the app had closed. Its own log shows that Xcode saw the app end after 0.5 and 0.6 seconds, while the tool went on saying "Running Foreground" for 60 seconds, and then failed with "Failed to terminate". `scripts/test-app.sh` runs such a test once more, and says so, but only if nothing else failed in the run. Any other failure is a failure. Both results stay with the run.
+
 **What the simulator can't show:** Local Network permission, Secure Enclave keys as on a device, camera, "Allow Paste", a real network. Passing there never counts as a device test.
 
 The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft other than 1 by a typed command. Those are unit tests with made-up messages.
@@ -30,4 +32,11 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | UI tests of step 3, iPhone 18 Pro and iPad Pro 11-inch, iOS 27.3 simulators, 7 tests on each | pass |
 | 1 January 2027 | **iPhone 11, the stand-in on the same Wi-Fi:** reading the code with the camera, pairing, login key in the Secure Enclave, login | works |
 | 1 January 2027 | **The Local Network question on that iPhone:** while it was open, iOS said "local network denied" (POSIX 50) twice and the connection waited; 3 seconds later it was ready by itself, without `retry()` | as §3 expects |
-| – | "Don't Allow" for the local network, "Allow Paste", coming back after the lock, Bonjour (K15), an iPad | not tried |
+| 1 January 2027 | **The same iPhone:** connecting by itself after the app was started again, and after it was left and opened again | works |
+| 1 January 2027 | **On the Mac only:** a real Bonjour announcement turned into an address and port (`bonjourGivesAnAddress`); a paired stand-in found at a new port, also with an impostor announcing its id | works |
+| 1 January 2027 | **Bonjour on the iPhone 11 (K15):** the phone was paired with the stand-in on port 64312; the stand-in was started again on port 64325 with the same identity; the phone logged in there without a new code | works: the way in §3, a plain connection and `currentPath?.remoteEndpoint`, gives an address that can be used |
+| 1 January 2027 | **The same iPhone:** the only Mac was forgotten, "No Mac yet" came back, and it paired with another Mac | works |
+| 1 January 2027 | **The same iPhone, an old Mac that is gone:** refused, looked for during 5 seconds, then "Studio Mac doesn't answer" | as meant; it showed K26 |
+| 1 January 2027 | **The same iPhone, pasting:** "Allow" with a text that is no code, and "Don't Allow" | no code is taken from it; "AV Gen couldn't read the code" and "Scan again" |
+| 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected; to be tried again |
+| – | Local Network after that correction, "Don't Allow" at the question itself, an iPad | not tried |
