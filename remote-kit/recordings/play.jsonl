@@ -1,0 +1,3 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c21","name":"play","seen":24,"t":"cmd"}}
+{"dir":"mac","ms":1,"msg":{"id":"c21","seq":27,"t":"done"}}
+{"dir":"mac","ms":38,"msg":{"parts":{"controls":{"ctl_1":{"value":0.25}},"project":{"scene":"Storm"},"transport":{"at":0.037,"clock":1707,"state":"playing"}},"seq":27,"t":"state"}}

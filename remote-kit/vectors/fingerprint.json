@@ -1,0 +1,32 @@
+{
+  "about" : "The Mac's fingerprint: SHA-256 of the 91-byte DER SubjectPublicKeyInfo of its P-256 key.",
+  "cases" : [
+    {
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "a right key",
+      "ok" : true,
+      "public" : "BKpgB2aPGKl9ziLJc5-zLxR1E_VhUZ4W8AQhIWk89ZDoLWCB-6tHTbKCU5R88ywHafB7p14Y3kASv87qvvXdMxo",
+      "spki_hex" : "3059301306072a8648ce3d020106082a8648ce3d03010703420004aa6007668f18a97dce22c9739fb32f147513f561519e16f0042121693cf590e82d6081fbab474db28253947cf32c0769f07ba75e18de4012bfceeabef5dd331a"
+    },
+    {
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "another key gives another fingerprint",
+      "ok" : false,
+      "public" : "BEjNzBHZSMUlOd7WdXUDMsGmSwnn9OWZx_gYWBHE0S9sVzkfPX-uKNsOg7L6FlZuiKs61u8QwT5HSBZZm_TDw6c"
+    },
+    {
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "a compressed key is not accepted",
+      "ok" : false,
+      "public" : "AqpgB2aPGKl9ziLJc5-zLxR1E_VhUZ4W8AQhIWk89ZDo"
+    }
+  ],
+  "keys" : {
+    "mac" : {
+      "public" : "BKpgB2aPGKl9ziLJc5-zLxR1E_VhUZ4W8AQhIWk89ZDoLWCB-6tHTbKCU5R88ywHafB7p14Y3kASv87qvvXdMxo",
+      "test_private" : "EFdSgjkvmpfh_Cvx0zBhigTWJCHmfq36ZwQgbjamslM",
+      "test_seed" : "TEST KEY Mac"
+    }
+  },
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}

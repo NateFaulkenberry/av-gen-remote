@@ -1,0 +1,3318 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:avgen:remote:v1:draft-1",
+ "title": "AV Gen remote protocol 1, draft 1",
+ "description": "One WebSocket text message. Fields that are not named here are allowed and must be ignored.",
+ "oneOf": [
+  {
+   "$ref": "#/$defs/to_mac"
+  },
+  {
+   "$ref": "#/$defs/from_mac"
+  }
+ ],
+ "$defs": {
+  "to_mac": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/to_mac.pair"
+    },
+    {
+     "$ref": "#/$defs/to_mac.login"
+    },
+    {
+     "$ref": "#/$defs/to_mac.sub"
+    },
+    {
+     "$ref": "#/$defs/to_mac.ping"
+    },
+    {
+     "$ref": "#/$defs/command.play"
+    },
+    {
+     "$ref": "#/$defs/command.pause"
+    },
+    {
+     "$ref": "#/$defs/command.stop"
+    },
+    {
+     "$ref": "#/$defs/command.seek"
+    },
+    {
+     "$ref": "#/$defs/command.control.set"
+    },
+    {
+     "$ref": "#/$defs/command.control.press"
+    },
+    {
+     "$ref": "#/$defs/command.control.release"
+    },
+    {
+     "$ref": "#/$defs/command.scene_state.go"
+    },
+    {
+     "$ref": "#/$defs/command.preset.recall"
+    },
+    {
+     "$ref": "#/$defs/command.cue"
+    },
+    {
+     "$ref": "#/$defs/command.cue.next"
+    },
+    {
+     "$ref": "#/$defs/command.cue.previous"
+    },
+    {
+     "$ref": "#/$defs/command.open.cancel"
+    },
+    {
+     "$ref": "#/$defs/command.show.prepare"
+    },
+    {
+     "$ref": "#/$defs/command.show.start"
+    },
+    {
+     "$ref": "#/$defs/command.show.stop"
+    },
+    {
+     "$ref": "#/$defs/command.projection.start"
+    },
+    {
+     "$ref": "#/$defs/command.projection.stop"
+    },
+    {
+     "$ref": "#/$defs/command.face.challenge"
+    },
+    {
+     "$ref": "#/$defs/command.prompt.unlock"
+    },
+    {
+     "$ref": "#/$defs/command.prompt.lock"
+    },
+    {
+     "$ref": "#/$defs/command.prompt.send"
+    },
+    {
+     "$ref": "#/$defs/command.prompt.stop"
+    },
+    {
+     "$ref": "#/$defs/command.prompt.answer"
+    },
+    {
+     "$ref": "#/$defs/command.picture.get"
+    },
+    {
+     "$ref": "#/$defs/command.door.list"
+    },
+    {
+     "$ref": "#/$defs/command.door.read"
+    },
+    {
+     "$ref": "#/$defs/command.door.approve"
+    },
+    {
+     "$ref": "#/$defs/command.door.decline"
+    },
+    {
+     "$ref": "#/$defs/command.door.block"
+    }
+   ]
+  },
+  "from_mac": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/from_mac.hello"
+    },
+    {
+     "$ref": "#/$defs/from_mac.pairing"
+    },
+    {
+     "$ref": "#/$defs/from_mac.paired"
+    },
+    {
+     "$ref": "#/$defs/from_mac.welcome"
+    },
+    {
+     "$ref": "#/$defs/from_mac.state"
+    },
+    {
+     "$ref": "#/$defs/from_mac.meters"
+    },
+    {
+     "$ref": "#/$defs/from_mac.pong"
+    },
+    {
+     "$ref": "#/$defs/from_mac.done"
+    },
+    {
+     "$ref": "#/$defs/from_mac.no"
+    },
+    {
+     "$ref": "#/$defs/from_mac.bye"
+    }
+   ]
+  },
+  "to_mac.pair": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "pair"
+    },
+    "v": {
+     "const": 1
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "iphone",
+      "ipad"
+     ]
+    },
+    "key": {
+     "type": "string",
+     "pattern": "^B[A-Za-z0-9_-]{86}$"
+    },
+    "face_key": {
+     "type": "string",
+     "pattern": "^B[A-Za-z0-9_-]{86}$"
+    },
+    "proof": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+   },
+   "required": [
+    "t",
+    "v",
+    "name",
+    "kind",
+    "key",
+    "proof"
+   ]
+  },
+  "to_mac.login": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "login"
+    },
+    "v": {
+     "const": 1
+    },
+    "device": {
+     "type": "string",
+     "pattern": "^d_[A-Za-z0-9_-]{22}$"
+    },
+    "sig": {
+     "type": "string",
+     "pattern": "^M[A-Za-z0-9_-]{80,96}$"
+    },
+    "resume": {
+     "type": "object",
+     "properties": {
+      "epoch": {
+       "type": "string",
+       "pattern": "^e_[A-Za-z0-9_-]{11}$"
+      },
+      "seq": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "epoch",
+      "seq"
+     ]
+    }
+   },
+   "required": [
+    "t",
+    "v",
+    "device",
+    "sig"
+   ]
+  },
+  "to_mac.sub": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "sub"
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 32
+    },
+    "rate": {
+     "type": "number",
+     "minimum": 0.2,
+     "maximum": 20
+    },
+    "meters": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    }
+   },
+   "required": [
+    "t",
+    "parts"
+   ]
+  },
+  "to_mac.ping": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "ping"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    }
+   },
+   "required": [
+    "t"
+   ]
+  },
+  "command.play": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "play"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args",
+    "seen"
+   ],
+   "description": "Play from the position.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.pause": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "pause"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Pause. The position stays.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.stop": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "stop"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Stop and go back to the start. It does not end a show.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.seek": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "seek"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "number",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "at"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Go to this second. A place after the end is refused.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.control.set": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "control.set"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "id",
+      "value"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Set a slider, a switch (0 or 1) or a choice (the value of one of its choices).",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.control.press": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "control.press"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Hold a button down.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.control.release": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "control.release"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Let it go. Letting go of a button that is not held is done, not an error.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.scene_state.go": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "scene_state.go"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Go to one of the project's scene states.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.preset.recall": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "preset.recall"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Recall one of the project's presets.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.cue": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "cue"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "unsaved": {
+       "type": "string",
+       "enum": [
+        "save"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args",
+    "seen"
+   ],
+   "description": "Open this project of the set list. Done means that loading has begun.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.cue.next": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "cue.next"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "unsaved": {
+       "type": "string",
+       "enum": [
+        "save"
+       ]
+      }
+     }
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args",
+    "seen"
+   ],
+   "description": "Open the next project of the set list.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.cue.previous": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "cue.previous"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "unsaved": {
+       "type": "string",
+       "enum": [
+        "save"
+       ]
+      }
+     }
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args",
+    "seen"
+   ],
+   "description": "Open the previous one.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.open.cancel": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "open.cancel"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Stop loading; the project that was open stays. Nothing loading: done.",
+   "x-permission": "control",
+   "x-status": "proposed"
+  },
+  "command.show.prepare": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "show.prepare"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "sound": {
+       "type": "string",
+       "enum": [
+        "song",
+        "input"
+       ]
+      }
+     }
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Look before the start: what is ready and what is not, and a ticket for 15 seconds. Changes nothing.",
+   "x-permission": "show",
+   "x-status": "proposed"
+  },
+  "command.show.start": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "show.start"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "ticket": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "save": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "ticket"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args",
+    "seen"
+   ],
+   "description": "Start the show that was looked at. save: save the project first.",
+   "x-permission": "show",
+   "x-status": "proposed"
+  },
+  "command.show.stop": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "show.stop"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Stop the show. Playback stops and goes to the start.",
+   "x-permission": "show",
+   "x-status": "proposed"
+  },
+  "command.projection.start": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "projection.start"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args",
+    "seen"
+   ],
+   "description": "Open the picture on the display that was chosen at the Mac.",
+   "x-permission": "show",
+   "x-status": "proposed"
+  },
+  "command.projection.stop": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "projection.stop"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Close it. Not projecting: done.",
+   "x-permission": "show",
+   "x-status": "proposed"
+  },
+  "command.face.challenge": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "face.challenge"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Ask for a fresh random value to sign with the Face ID key. Good once, for 60 seconds.",
+   "x-permission": "prompt or approve",
+   "x-status": "proposed"
+  },
+  "command.prompt.unlock": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "prompt.unlock"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "sig": {
+       "type": "string",
+       "pattern": "^M[A-Za-z0-9_-]{80,96}$"
+      }
+     },
+     "required": [
+      "sig"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Open writing for 10 minutes.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "command.prompt.lock": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "prompt.lock"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Close writing now.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "command.prompt.send": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "prompt.send"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000
+      }
+     },
+     "required": [
+      "text"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Write to the orchestrator.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "command.prompt.stop": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "prompt.stop"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Stop what the orchestrator is doing.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "command.prompt.answer": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "prompt.answer"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "question": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "option": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000
+      }
+     },
+     "required": [
+      "question"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Answer a question: one of its options, or words when it allows them.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "command.picture.get": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "picture.get"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Ask for a small result picture of the conversation.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "command.door.list": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "door.list"
+    },
+    "args": {
+     "type": "object",
+     "properties": {}
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "The messages that wait, and what became of the last 20.",
+   "x-permission": "approve",
+   "x-status": "later"
+  },
+  "command.door.read": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "door.read"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "The whole text of one message.",
+   "x-permission": "approve",
+   "x-status": "later"
+  },
+  "command.door.approve": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "door.approve"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "hash": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{43}$"
+      },
+      "sig": {
+       "type": "string",
+       "pattern": "^M[A-Za-z0-9_-]{80,96}$"
+      }
+     },
+     "required": [
+      "id",
+      "hash",
+      "sig"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Approve exactly this text, once.",
+   "x-permission": "approve",
+   "x-status": "later"
+  },
+  "command.door.decline": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "door.decline"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Decline it.",
+   "x-permission": "approve",
+   "x-status": "later"
+  },
+  "command.door.block": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cmd"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+     "const": "door.block"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    },
+    "ttl": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 10000
+    },
+    "age": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seen": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quiet": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "name",
+    "args"
+   ],
+   "description": "Block the program that sent it. What it has waiting is declined. Only the Mac can unblock.",
+   "x-permission": "approve",
+   "x-status": "later"
+  },
+  "from_mac.hello": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "hello"
+    },
+    "v": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "minItems": 1
+    },
+    "mac": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{11}$"
+    },
+    "nonce": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "draft": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "t",
+    "v",
+    "mac",
+    "nonce"
+   ]
+  },
+  "from_mac.pairing": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "pairing"
+    },
+    "say": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "t",
+    "say"
+   ]
+  },
+  "from_mac.paired": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "paired"
+    },
+    "device": {
+     "type": "string",
+     "pattern": "^d_[A-Za-z0-9_-]{22}$"
+    },
+    "mac_name": {
+     "type": "string"
+    },
+    "nonce": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+   },
+   "required": [
+    "t",
+    "device",
+    "mac_name",
+    "nonce"
+   ]
+  },
+  "from_mac.welcome": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "welcome"
+    },
+    "v": {
+     "const": 1
+    },
+    "app": {
+     "type": "string"
+    },
+    "mac_name": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "epoch": {
+     "type": "string",
+     "pattern": "^e_[A-Za-z0-9_-]{11}$"
+    },
+    "seq": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "resumed": {
+     "type": "boolean"
+    },
+    "can": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "watch",
+       "control",
+       "show",
+       "prompt",
+       "approve"
+      ]
+     }
+    },
+    "link": {
+     "type": "string",
+     "enum": [
+      "wifi",
+      "cable",
+      "bluetooth",
+      "vpn",
+      "local"
+     ]
+    },
+    "clock": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "t",
+    "v",
+    "app",
+    "mac_name",
+    "name",
+    "epoch",
+    "seq",
+    "resumed",
+    "can",
+    "link",
+    "clock"
+   ]
+  },
+  "from_mac.state": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "state"
+    },
+    "seq": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "full": {
+     "type": "boolean"
+    },
+    "more": {
+     "type": "boolean"
+    },
+    "whole": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "parts": {
+     "type": "object",
+     "properties": {
+      "app": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "access": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "project": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "show": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "projection": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "set_list": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "transport": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "controls": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "audio": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "midi": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "camera": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "performance": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "devices": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "conversation": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "messages": {
+       "type": [
+        "object",
+        "null"
+       ]
+      }
+     }
+    }
+   },
+   "required": [
+    "t",
+    "seq",
+    "parts"
+   ]
+  },
+  "from_mac.meters": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "meters"
+    },
+    "channels": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "level": {
+        "type": "number"
+       },
+       "peak": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "level",
+       "peak"
+      ]
+     },
+     "maxItems": 32
+    },
+    "low": {
+     "type": "number"
+    },
+    "mid": {
+     "type": "number"
+    },
+    "high": {
+     "type": "number"
+    },
+    "beat": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "channels"
+   ]
+  },
+  "from_mac.pong": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "pong"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "clock": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "busy_ms": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "t",
+    "clock",
+    "busy_ms"
+   ]
+  },
+  "from_mac.done": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "done"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "seq": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "data": {
+     "type": "object"
+    },
+    "replaced": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "seq"
+   ]
+  },
+  "from_mac.no": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "no"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "why": {
+     "type": "string",
+     "enum": [
+      "not_allowed",
+      "unknown_command",
+      "bad_args",
+      "id_reused",
+      "too_fast",
+      "busy",
+      "expired",
+      "loading",
+      "agent_working",
+      "take_playing",
+      "failed",
+      "changed",
+      "minimised",
+      "unknown_id",
+      "wrong_kind",
+      "bad_value",
+      "held_at_mac",
+      "held_by_device",
+      "missing_file",
+      "end_of_list",
+      "unsaved",
+      "unsaved_in_show",
+      "ticket_over",
+      "not_ready",
+      "show_on",
+      "show_off",
+      "display_missing",
+      "no_face_key",
+      "no_challenge",
+      "bad_signature",
+      "locked",
+      "too_soon",
+      "daily_limit",
+      "question_over",
+      "mac_only",
+      "not_read",
+      "hash_mismatch",
+      "message_over"
+     ]
+    },
+    "say": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "retry_ms": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "t",
+    "id",
+    "why",
+    "say"
+   ]
+  },
+  "from_mac.bye": {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "bye"
+    },
+    "why": {
+     "type": "string",
+     "enum": [
+      "version",
+      "bad_message",
+      "too_big",
+      "too_slow",
+      "code_over",
+      "bad_proof",
+      "not_allowed",
+      "no_answer",
+      "devices_full",
+      "unknown_device",
+      "bad_signature",
+      "too_many_tries",
+      "too_many_connected",
+      "replaced",
+      "removed",
+      "off",
+      "closing",
+      "link_slow",
+      "quiet"
+     ]
+    },
+    "say": {
+     "type": "string"
+    },
+    "retry_ms": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "t",
+    "why",
+    "say"
+   ]
+  },
+  "part.app": {
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "string"
+    },
+    "window": {
+     "type": "string",
+     "enum": [
+      "open",
+      "minimised"
+     ]
+    },
+    "wait": {
+     "type": "string",
+     "enum": [
+      "agent_working",
+      "take_playing"
+     ]
+    }
+   },
+   "required": [
+    "version",
+    "window"
+   ],
+   "description": "What AV Gen on the Mac is doing as a whole.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.access": {
+   "type": "object",
+   "properties": {
+    "can": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "watch",
+       "control",
+       "show",
+       "prompt",
+       "approve"
+      ]
+     }
+    },
+    "prompt_ends": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "prompt_open_until": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "can"
+   ],
+   "description": "What this device may do. It changes at once when a switch changes at the Mac.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.project": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "unsaved": {
+     "type": "boolean"
+    },
+    "scene": {
+     "type": "string"
+    },
+    "states": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ]
+     }
+    },
+    "presets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ]
+     }
+    },
+    "loading": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "name": {
+       "type": "string"
+      },
+      "part": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "required": [
+      "id",
+      "name"
+     ]
+    },
+    "load_error": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "say": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "say"
+     ]
+    }
+   },
+   "description": "The open project, its scene, and the one that is loading.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.show": {
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    },
+    "since": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mac_asks": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "on"
+   ],
+   "description": "Whether a show is running, and since when.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.projection": {
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    },
+    "display": {
+     "type": "string"
+    },
+    "found": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "on"
+   ],
+   "description": "Whether the picture is on a display, and on which.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.set_list": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "ready",
+         "missing"
+        ]
+       },
+       "first_time": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "state"
+      ]
+     }
+    },
+    "current": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "description": "The projects of the set list, in order.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.transport": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "enum": [
+      "stopped",
+      "playing",
+      "paused"
+     ]
+    },
+    "at": {
+     "type": "number"
+    },
+    "clock": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "length": {
+     "type": "number"
+    },
+    "loop": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "state",
+    "at",
+    "clock"
+   ],
+   "description": "Play state and position. See 6.4 for the running position.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.controls": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "pos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "label": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "slider",
+       "switch",
+       "button",
+       "choices"
+      ]
+     },
+     "value": {
+      "type": "number"
+     },
+     "min": {
+      "type": "number"
+     },
+     "max": {
+      "type": "number"
+     },
+     "digits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "choices": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "name",
+        "value"
+       ]
+      },
+      "maxItems": 64
+     },
+     "by": {
+      "type": "object",
+      "properties": {
+       "who": {
+        "type": "string",
+        "enum": [
+         "mac",
+         "you",
+         "other"
+        ]
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "who"
+      ]
+     },
+     "held": {
+      "type": "object",
+      "properties": {
+       "who": {
+        "type": "string",
+        "enum": [
+         "mac",
+         "you",
+         "other"
+        ]
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "who"
+      ]
+     }
+    }
+   },
+   "description": "The project's own controls, by id, at most 32. pos gives the order.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.audio": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "enum": [
+      "song",
+      "input",
+      "none"
+     ]
+    },
+    "input": {
+     "type": "string"
+    },
+    "input_open": {
+     "type": "boolean"
+    },
+    "channels": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tempo": {
+     "type": "number"
+    },
+    "latency_ms": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "source"
+   ],
+   "description": "What the picture listens to.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.midi": {
+   "type": "object",
+   "properties": {
+    "devices": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "on": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "name",
+       "on"
+      ]
+     }
+    },
+    "last": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "clock_in": {
+     "type": "boolean"
+    }
+   },
+   "description": "MIDI devices, the last activity, and whether a clock comes in.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.camera": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "position": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "fov": {
+     "type": "number"
+    }
+   },
+   "description": "Where the camera is. Shown only; nothing moves it from here.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.performance": {
+   "type": "object",
+   "properties": {
+    "fps": {
+     "type": "number"
+    },
+    "frame_ms": {
+     "type": "number"
+    },
+    "gpu_ms": {
+     "type": "number"
+    },
+    "dropped": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "even": {
+     "type": "number"
+    },
+    "longest_ms": {
+     "type": "number"
+    },
+    "memory_mb": {
+     "type": "number"
+    },
+    "cpu": {
+     "type": "number"
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quality": {
+     "type": "string"
+    }
+   },
+   "description": "The numbers of the Perform page, once a second.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.devices": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "iphone",
+         "ipad"
+        ]
+       },
+       "link": {
+        "type": "string",
+        "enum": [
+         "wifi",
+         "cable",
+         "bluetooth",
+         "vpn",
+         "local"
+        ]
+       },
+       "you": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "name",
+       "kind",
+       "link"
+      ]
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "description": "Who is connected.",
+   "x-permission": "watch",
+   "x-status": "proposed"
+  },
+  "part.conversation": {
+   "type": "object",
+   "properties": {
+    "working": {
+     "type": "boolean"
+    },
+    "entries": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "n": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "who": {
+        "type": "string",
+        "enum": [
+         "you",
+         "orchestrator",
+         "agent",
+         "program"
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       },
+       "time": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "cut": {
+        "type": "boolean"
+       },
+       "pictures": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+       }
+      },
+      "required": [
+       "n",
+       "who",
+       "text"
+      ]
+     }
+    },
+    "question": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "text": {
+       "type": "string"
+      },
+      "options": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+         },
+         "text": {
+          "type": "string"
+         },
+         "mac_only": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "id",
+         "text"
+        ]
+       }
+      },
+      "words": {
+       "type": "boolean"
+      },
+      "mac_only": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "id",
+      "text"
+     ]
+    }
+   },
+   "description": "The last entries, and a question if there is one. Only while writing is open.",
+   "x-permission": "prompt",
+   "x-status": "later"
+  },
+  "part.messages": {
+   "type": "object",
+   "properties": {
+    "waiting": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "waiting"
+   ],
+   "description": "How many messages wait. The app shows a dot, never the number, on its tab.",
+   "x-permission": "approve",
+   "x-status": "later"
+  },
+  "full_state_parts": {
+   "type": "object",
+   "description": "The parts object once everything is joined: every part complete.",
+   "properties": {
+    "app": {
+     "$ref": "#/$defs/part.app"
+    },
+    "access": {
+     "$ref": "#/$defs/part.access"
+    },
+    "project": {
+     "$ref": "#/$defs/part.project"
+    },
+    "show": {
+     "$ref": "#/$defs/part.show"
+    },
+    "projection": {
+     "$ref": "#/$defs/part.projection"
+    },
+    "set_list": {
+     "$ref": "#/$defs/part.set_list"
+    },
+    "transport": {
+     "$ref": "#/$defs/part.transport"
+    },
+    "controls": {
+     "$ref": "#/$defs/part.controls"
+    },
+    "audio": {
+     "$ref": "#/$defs/part.audio"
+    },
+    "midi": {
+     "$ref": "#/$defs/part.midi"
+    },
+    "camera": {
+     "$ref": "#/$defs/part.camera"
+    },
+    "performance": {
+     "$ref": "#/$defs/part.performance"
+    },
+    "devices": {
+     "$ref": "#/$defs/part.devices"
+    },
+    "conversation": {
+     "$ref": "#/$defs/part.conversation"
+    },
+    "messages": {
+     "$ref": "#/$defs/part.messages"
+    }
+   }
+  },
+  "data.show.prepare": {
+   "type": "object",
+   "properties": {
+    "ticket": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "ready": {
+     "type": "boolean"
+    },
+    "ends_ms": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sound": {
+     "type": "string",
+     "enum": [
+      "song",
+      "input"
+     ]
+    },
+    "can_use_song": {
+     "type": "boolean"
+    },
+    "unsaved": {
+     "type": "boolean"
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "what": {
+        "type": "string",
+        "enum": [
+         "project",
+         "display",
+         "sound",
+         "agent",
+         "renders",
+         "microphone",
+         "window"
+        ]
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "ok",
+         "info",
+         "warning",
+         "blocker"
+        ]
+       },
+       "say": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "what",
+       "state",
+       "say"
+      ]
+     }
+    }
+   },
+   "required": [
+    "ticket",
+    "ready",
+    "checks",
+    "ends_ms"
+   ]
+  },
+  "data.face.challenge": {
+   "type": "object",
+   "properties": {
+    "challenge": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "ends_ms": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "challenge",
+    "ends_ms"
+   ]
+  },
+  "data.prompt.unlock": {
+   "type": "object",
+   "properties": {
+    "open_ms": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "open_ms"
+   ]
+  },
+  "data.picture.get": {
+   "type": "object",
+   "properties": {
+    "transfer": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "image/jpeg"
+     ]
+    },
+    "hash": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+   },
+   "required": [
+    "transfer",
+    "bytes",
+    "type",
+    "hash"
+   ]
+  },
+  "data.door.list": {
+   "type": "object",
+   "properties": {
+    "waiting": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+       },
+       "from": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "signer": {
+          "type": "string"
+         },
+         "known": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "name",
+         "known"
+        ]
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "waiting",
+         "approved",
+         "sent",
+         "finished",
+         "declined",
+         "expired",
+         "closed"
+        ]
+       },
+       "received": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "id",
+       "from",
+       "state",
+       "received"
+      ]
+     }
+    },
+    "earlier": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+       },
+       "from": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "signer": {
+          "type": "string"
+         },
+         "known": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "name",
+         "known"
+        ]
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "waiting",
+         "approved",
+         "sent",
+         "finished",
+         "declined",
+         "expired",
+         "closed"
+        ]
+       },
+       "received": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "id",
+       "from",
+       "state",
+       "received"
+      ]
+     }
+    }
+   },
+   "required": [
+    "waiting",
+    "earlier"
+   ]
+  },
+  "data.door.read": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "text": {
+     "type": "string"
+    },
+    "hash": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "from": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "signer": {
+       "type": "string"
+      },
+      "known": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "name",
+      "known"
+     ]
+    },
+    "received": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "hidden": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "at": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "length": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "name": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "at",
+       "length",
+       "name",
+       "code"
+      ]
+     }
+    }
+   },
+   "required": [
+    "id",
+    "text",
+    "hash",
+    "from",
+    "received"
+   ]
+  }
+ }
+}

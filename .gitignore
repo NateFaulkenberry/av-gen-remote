@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+DerivedData/
+build/
+xcuserdata/
+*.xcresult
+# never in the repository
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env*

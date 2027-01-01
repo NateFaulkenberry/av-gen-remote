@@ -1,0 +1,1237 @@
+{
+  "about": "One message each, right and wrong, for a check against the schema. The right ones are from a real run of the stand-in. Keys, signatures and proofs in them are TEST values: made in memory for that run and gone.",
+  "cases": [
+    {
+      "name": "hello",
+      "from": "mac",
+      "message": {
+        "draft": 1,
+        "mac": "k2YP3NRzQgk",
+        "nonce": "gTKT8kf6cM_Gk_w1pCq7O0dclRz8axBqD7u9hGX80ms",
+        "t": "hello",
+        "v": [
+          1
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "pair",
+      "from": "app",
+      "message": {
+        "face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc",
+        "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q",
+        "kind": "iphone",
+        "name": "Ana's iPhone",
+        "proof": "0EsfgPqC_moRf497cjfeF5ey3oI1bIgPnmKSbEHqh34",
+        "t": "pair",
+        "v": 1
+      },
+      "ok": true
+    },
+    {
+      "name": "pairing",
+      "from": "mac",
+      "message": {
+        "say": "Choose Allow on Studio Mac",
+        "t": "pairing"
+      },
+      "ok": true
+    },
+    {
+      "name": "paired",
+      "from": "mac",
+      "message": {
+        "device": "d_JelnGF3EDewUpbQMYrOTrw",
+        "mac_name": "Studio Mac",
+        "nonce": "Bf_Y98bd5IthS439xvYP_7co6SEao8QkiNevUtxZEYA",
+        "t": "paired"
+      },
+      "ok": true
+    },
+    {
+      "name": "login",
+      "from": "app",
+      "message": {
+        "device": "d_JelnGF3EDewUpbQMYrOTrw",
+        "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz",
+        "t": "login",
+        "v": 1
+      },
+      "ok": true
+    },
+    {
+      "name": "welcome",
+      "from": "mac",
+      "message": {
+        "app": "1.2.0",
+        "can": [
+          "watch",
+          "control"
+        ],
+        "clock": 570,
+        "epoch": "e_AtiRjMdeOtI",
+        "link": "local",
+        "mac_name": "Studio Mac",
+        "name": "Ana's iPhone",
+        "resumed": false,
+        "seq": 3,
+        "t": "welcome",
+        "v": 1
+      },
+      "ok": true
+    },
+    {
+      "name": "state",
+      "from": "mac",
+      "message": {
+        "full": true,
+        "parts": {
+          "access": {
+            "can": [
+              "watch",
+              "control"
+            ]
+          },
+          "app": {
+            "version": "1.2.0",
+            "window": "open"
+          },
+          "audio": {
+            "channels": 2,
+            "input": "Studio interface",
+            "input_open": false,
+            "latency_ms": 18,
+            "source": "song",
+            "tempo": 118
+          },
+          "camera": {
+            "fov": 42,
+            "name": "Main",
+            "position": [
+              0,
+              2.5,
+              14
+            ]
+          },
+          "controls": {
+            "ctl_1": {
+              "digits": 2,
+              "kind": "slider",
+              "label": "Glow",
+              "max": 1,
+              "min": 0,
+              "pos": 0,
+              "value": 0.62
+            },
+            "ctl_2": {
+              "digits": 2,
+              "kind": "slider",
+              "label": "Fog",
+              "max": 1,
+              "min": 0,
+              "pos": 1,
+              "value": 0.3
+            },
+            "ctl_3": {
+              "digits": 2,
+              "kind": "slider",
+              "label": "Camera speed",
+              "max": 2,
+              "min": 0,
+              "pos": 2,
+              "value": 1
+            },
+            "ctl_4": {
+              "choices": [
+                {
+                  "name": "Dusk",
+                  "value": 0
+                },
+                {
+                  "name": "Harbour",
+                  "value": 0.5
+                },
+                {
+                  "name": "Neon",
+                  "value": 1
+                }
+              ],
+              "kind": "choices",
+              "label": "Look",
+              "pos": 3,
+              "value": 0.5
+            },
+            "ctl_5": {
+              "kind": "switch",
+              "label": "Rain",
+              "pos": 4,
+              "value": 1
+            },
+            "ctl_6": {
+              "kind": "button",
+              "label": "Flash",
+              "pos": 5,
+              "value": 0
+            },
+            "ctl_7": {
+              "kind": "button",
+              "label": "Next look",
+              "pos": 6,
+              "value": 0
+            }
+          },
+          "devices": {
+            "items": [
+              {
+                "kind": "iphone",
+                "link": "local",
+                "name": "Ana's iPhone",
+                "you": true
+              }
+            ]
+          },
+          "midi": {
+            "clock_in": false,
+            "devices": [
+              {
+                "name": "Pad controller",
+                "on": true
+              }
+            ],
+            "last": 0
+          },
+          "performance": {
+            "cpu": 38,
+            "dropped": 0,
+            "even": 99,
+            "fps": 60.1,
+            "frame_ms": 15.8,
+            "gpu_ms": 6.2,
+            "height": 2160,
+            "longest_ms": 17,
+            "memory_mb": 2140,
+            "quality": "High",
+            "width": 3840
+          },
+          "project": {
+            "id": "prj_1",
+            "name": "Night Harbour",
+            "presets": [
+              {
+                "id": "pre_1",
+                "name": "Soft"
+              },
+              {
+                "id": "pre_2",
+                "name": "Hard light"
+              }
+            ],
+            "scene": "Harbour",
+            "states": [
+              {
+                "id": "sta_1",
+                "name": "Calm"
+              },
+              {
+                "id": "sta_2",
+                "name": "Storm"
+              }
+            ],
+            "unsaved": false
+          },
+          "projection": {
+            "display": "Studio Display",
+            "found": true,
+            "on": false
+          },
+          "set_list": {
+            "current": "prj_1",
+            "items": [
+              {
+                "id": "prj_1",
+                "name": "Night Harbour",
+                "state": "ready"
+              },
+              {
+                "id": "prj_2",
+                "name": "Glass Garden",
+                "state": "ready"
+              },
+              {
+                "id": "prj_3",
+                "name": "Tidal",
+                "state": "missing"
+              },
+              {
+                "id": "prj_4",
+                "name": "Paper Birds",
+                "state": "ready"
+              },
+              {
+                "id": "prj_5",
+                "name": "Last Train",
+                "state": "ready"
+              }
+            ]
+          },
+          "show": {
+            "on": false
+          },
+          "transport": {
+            "at": 0,
+            "clock": 570,
+            "length": 252,
+            "loop": true,
+            "state": "stopped"
+          }
+        },
+        "seq": 3,
+        "t": "state",
+        "whole": [
+          "access",
+          "app",
+          "audio",
+          "camera",
+          "controls",
+          "devices",
+          "midi",
+          "performance",
+          "project",
+          "projection",
+          "set_list",
+          "show",
+          "transport"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "done",
+      "from": "mac",
+      "message": {
+        "id": "sure",
+        "seq": 5,
+        "t": "done"
+      },
+      "ok": true
+    },
+    {
+      "name": "bye",
+      "from": "mac",
+      "message": {
+        "say": "The login was not right.",
+        "t": "bye",
+        "why": "bad_signature"
+      },
+      "ok": true
+    },
+    {
+      "name": "no",
+      "from": "mac",
+      "message": {
+        "id": "c3",
+        "say": "This value is not possible.",
+        "t": "no",
+        "why": "bad_value"
+      },
+      "ok": true
+    },
+    {
+      "name": "pong",
+      "from": "mac",
+      "message": {
+        "busy_ms": 0,
+        "clock": 2024,
+        "t": "pong"
+      },
+      "ok": true
+    },
+    {
+      "name": "ping",
+      "from": "app",
+      "message": {
+        "id": "p1",
+        "t": "ping"
+      },
+      "ok": true
+    },
+    {
+      "name": "sub",
+      "from": "app",
+      "message": {
+        "id": "s1",
+        "meters": 10,
+        "parts": [
+          "transport",
+          "nonsense"
+        ],
+        "rate": 5,
+        "t": "sub"
+      },
+      "ok": true
+    },
+    {
+      "name": "meters",
+      "from": "mac",
+      "message": {
+        "beat": false,
+        "channels": [
+          {
+            "level": -90,
+            "peak": -90
+          },
+          {
+            "level": -90,
+            "peak": -90
+          }
+        ],
+        "high": 0,
+        "low": 0,
+        "mid": 0,
+        "t": "meters"
+      },
+      "ok": true
+    },
+    {
+      "name": "control.set",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "ctl_1",
+          "value": 0.8
+        },
+        "id": "c1",
+        "name": "control.set",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "control.press",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "ctl_6"
+        },
+        "id": "c8",
+        "name": "control.press",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "control.release",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "ctl_6"
+        },
+        "id": "c9",
+        "name": "control.release",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "scene_state.go",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "sta_2"
+        },
+        "id": "c18",
+        "name": "scene_state.go",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "preset.recall",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "pre_1"
+        },
+        "id": "c19",
+        "name": "preset.recall",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "play",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c21",
+        "name": "play",
+        "seen": 24,
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "pause",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c22",
+        "name": "pause",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "seek",
+      "from": "app",
+      "message": {
+        "args": {
+          "at": 60
+        },
+        "id": "c23",
+        "name": "seek",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "stop",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c29",
+        "name": "stop",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "cue",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "prj_2"
+        },
+        "id": "c1",
+        "name": "cue",
+        "seen": 2,
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "cue.previous",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c4",
+        "name": "cue.previous",
+        "seen": 8,
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "open.cancel",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c5",
+        "name": "open.cancel",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "cue.next",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c11",
+        "name": "cue.next",
+        "seen": 17,
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "show.prepare",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c1",
+        "name": "show.prepare",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "show.start",
+      "from": "app",
+      "message": {
+        "args": {
+          "save": true,
+          "ticket": "tkt_lfMbLpaW"
+        },
+        "id": "c2",
+        "name": "show.start",
+        "seen": 2,
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "projection.start",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c5",
+        "name": "projection.start",
+        "seen": 7,
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "projection.stop",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c6",
+        "name": "projection.stop",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "show.stop",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c7",
+        "name": "show.stop",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "prompt.lock",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c18",
+        "name": "prompt.lock",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "face.challenge",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c26",
+        "name": "face.challenge",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "door.list",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c27",
+        "name": "door.list",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "prompt.unlock",
+      "from": "app",
+      "message": {
+        "args": {
+          "sig": "MEUCIQCYRjl4YLQiWJf_USuzHqG7agD5zxaMzN2eeTmIcK0UEwIgfxlyTTrsLItyP_35pzW_Q78EWW6VYhZF1PCzRnPogIs"
+        },
+        "id": "c3",
+        "name": "prompt.unlock",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "prompt.send",
+      "from": "app",
+      "message": {
+        "args": {
+          "text": "Make the lamp a little warmer."
+        },
+        "id": "c4",
+        "name": "prompt.send",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "prompt.answer",
+      "from": "app",
+      "message": {
+        "args": {
+          "option": "opt_2",
+          "question": "qst_1"
+        },
+        "id": "c9",
+        "name": "prompt.answer",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "picture.get",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "pic_1"
+        },
+        "id": "c12",
+        "name": "picture.get",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "prompt.stop",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c13",
+        "name": "prompt.stop",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "door.read",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "msg__Z9U8ZMcevaydg7HIHHG1A"
+        },
+        "id": "c4",
+        "name": "door.read",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "door.approve",
+      "from": "app",
+      "message": {
+        "args": {
+          "hash": "C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ",
+          "id": "msg__Z9U8ZMcevaydg7HIHHG1A",
+          "sig": "MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"
+        },
+        "id": "c12",
+        "name": "door.approve",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "door.decline",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "msg__X2AgMwzPvpImbO_IOT2TA"
+        },
+        "id": "c16",
+        "name": "door.decline",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "door.block",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "msg_hVRVRGfyVm7uKR2Vqabmow"
+        },
+        "id": "c18",
+        "name": "door.block",
+        "t": "cmd"
+      },
+      "ok": true
+    },
+    {
+      "name": "a field nobody knows is allowed",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c22",
+        "name": "pause",
+        "t": "cmd",
+        "colour": "red"
+      },
+      "ok": true
+    },
+    {
+      "name": "a command without an id",
+      "from": "app",
+      "message": {
+        "args": {},
+        "name": "pause",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "id is missing"
+    },
+    {
+      "name": "an id with a space",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c 1",
+        "name": "pause",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "letters, digits, - and _ only"
+    },
+    {
+      "name": "play without seen",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c21",
+        "name": "play",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "play needs seen"
+    },
+    {
+      "name": "a cue without seen",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "prj_2"
+        },
+        "id": "c1",
+        "name": "cue",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "cue needs seen"
+    },
+    {
+      "name": "a value as text",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "ctl_1",
+          "value": "0.8"
+        },
+        "id": "c1",
+        "name": "control.set",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "value is a number"
+    },
+    {
+      "name": "a switch sent as true",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "ctl_1",
+          "value": true
+        },
+        "id": "c1",
+        "name": "control.set",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "a switch is 0 or 1"
+    },
+    {
+      "name": "a ttl of a minute",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c22",
+        "name": "pause",
+        "t": "cmd",
+        "ttl": 60000
+      },
+      "ok": false,
+      "fault": "ttl is 50 to 10,000"
+    },
+    {
+      "name": "a command nobody knows",
+      "from": "app",
+      "message": {
+        "args": {},
+        "id": "c22",
+        "name": "control.wiggle",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "the Mac answers unknown_command"
+    },
+    {
+      "name": "a login with a padded signature",
+      "from": "app",
+      "message": {
+        "device": "d_JelnGF3EDewUpbQMYrOTrw",
+        "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz==",
+        "t": "login",
+        "v": 1
+      },
+      "ok": false,
+      "fault": "base64url without padding"
+    },
+    {
+      "name": "a login with a number as version text",
+      "from": "app",
+      "message": {
+        "device": "d_JelnGF3EDewUpbQMYrOTrw",
+        "sig": "MEYCIQCHR1EPmu6sGMo98tpRNcY8ltLuI8u0NYIuQ7_AJKaraQIhAJhQnEO1S6EX5VgYSnkTtDv70N0HXvCMoVP-GvqYEbSz",
+        "t": "login",
+        "v": "1"
+      },
+      "ok": false,
+      "fault": "v is a number"
+    },
+    {
+      "name": "a proof in hex",
+      "from": "app",
+      "message": {
+        "face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc",
+        "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q",
+        "kind": "iphone",
+        "name": "Ana's iPhone",
+        "proof": "abababababababababababababababababababababababababababababababab",
+        "t": "pair",
+        "v": 1
+      },
+      "ok": false,
+      "fault": "base64url, 43 characters"
+    },
+    {
+      "name": "a pairing without a name",
+      "from": "app",
+      "message": {
+        "face_key": "BBuui5wl4EMn3s-pnWZ_c7Nq7Lk2y1lmcqnW3fpDTpglDdtP5eieWJpH-4HkPa34NYcJMUVaYd06DHQQGLrT4Qc",
+        "key": "BArzTxpzW0NGvyXaYkc7w73XOAtjRcOA02uDVvia6nM_IteUTCgs2Fp3yHyszQ0-_4sBCx3jZQw8t0RG7yW265Q",
+        "kind": "iphone",
+        "name": "",
+        "proof": "0EsfgPqC_moRf497cjfeF5ey3oI1bIgPnmKSbEHqh34",
+        "t": "pair",
+        "v": 1
+      },
+      "ok": false,
+      "fault": "1 to 64 characters"
+    },
+    {
+      "name": "a start without a ticket",
+      "from": "app",
+      "message": {
+        "args": {
+          "save": true
+        },
+        "id": "c2",
+        "name": "show.start",
+        "seen": 2,
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "ticket is missing"
+    },
+    {
+      "name": "a cue that throws changes away",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "prj_2",
+          "unsaved": "discard"
+        },
+        "id": "c1",
+        "name": "cue",
+        "seen": 2,
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "only save"
+    },
+    {
+      "name": "an approval without the hash",
+      "from": "app",
+      "message": {
+        "args": {
+          "id": "msg__Z9U8ZMcevaydg7HIHHG1A",
+          "sig": "MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"
+        },
+        "id": "c12",
+        "name": "door.approve",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "hash is missing"
+    },
+    {
+      "name": "a prompt of 4,001 characters",
+      "from": "app",
+      "message": {
+        "args": {
+          "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "id": "c4",
+        "name": "prompt.send",
+        "t": "cmd"
+      },
+      "ok": false,
+      "fault": "at most 4,000"
+    },
+    {
+      "name": "a state without a number",
+      "from": "mac",
+      "message": {
+        "full": true,
+        "parts": {
+          "access": {
+            "can": [
+              "watch",
+              "control"
+            ]
+          },
+          "app": {
+            "version": "1.2.0",
+            "window": "open"
+          },
+          "audio": {
+            "channels": 2,
+            "input": "Studio interface",
+            "input_open": false,
+            "latency_ms": 18,
+            "source": "song",
+            "tempo": 118
+          },
+          "camera": {
+            "fov": 42,
+            "name": "Main",
+            "position": [
+              0,
+              2.5,
+              14
+            ]
+          },
+          "controls": {
+            "ctl_1": {
+              "digits": 2,
+              "kind": "slider",
+              "label": "Glow",
+              "max": 1,
+              "min": 0,
+              "pos": 0,
+              "value": 0.62
+            },
+            "ctl_2": {
+              "digits": 2,
+              "kind": "slider",
+              "label": "Fog",
+              "max": 1,
+              "min": 0,
+              "pos": 1,
+              "value": 0.3
+            },
+            "ctl_3": {
+              "digits": 2,
+              "kind": "slider",
+              "label": "Camera speed",
+              "max": 2,
+              "min": 0,
+              "pos": 2,
+              "value": 1
+            },
+            "ctl_4": {
+              "choices": [
+                {
+                  "name": "Dusk",
+                  "value": 0
+                },
+                {
+                  "name": "Harbour",
+                  "value": 0.5
+                },
+                {
+                  "name": "Neon",
+                  "value": 1
+                }
+              ],
+              "kind": "choices",
+              "label": "Look",
+              "pos": 3,
+              "value": 0.5
+            },
+            "ctl_5": {
+              "kind": "switch",
+              "label": "Rain",
+              "pos": 4,
+              "value": 1
+            },
+            "ctl_6": {
+              "kind": "button",
+              "label": "Flash",
+              "pos": 5,
+              "value": 0
+            },
+            "ctl_7": {
+              "kind": "button",
+              "label": "Next look",
+              "pos": 6,
+              "value": 0
+            }
+          },
+          "devices": {
+            "items": [
+              {
+                "kind": "iphone",
+                "link": "local",
+                "name": "Ana's iPhone",
+                "you": true
+              }
+            ]
+          },
+          "midi": {
+            "clock_in": false,
+            "devices": [
+              {
+                "name": "Pad controller",
+                "on": true
+              }
+            ],
+            "last": 0
+          },
+          "performance": {
+            "cpu": 38,
+            "dropped": 0,
+            "even": 99,
+            "fps": 60.1,
+            "frame_ms": 15.8,
+            "gpu_ms": 6.2,
+            "height": 2160,
+            "longest_ms": 17,
+            "memory_mb": 2140,
+            "quality": "High",
+            "width": 3840
+          },
+          "project": {
+            "id": "prj_1",
+            "name": "Night Harbour",
+            "presets": [
+              {
+                "id": "pre_1",
+                "name": "Soft"
+              },
+              {
+                "id": "pre_2",
+                "name": "Hard light"
+              }
+            ],
+            "scene": "Harbour",
+            "states": [
+              {
+                "id": "sta_1",
+                "name": "Calm"
+              },
+              {
+                "id": "sta_2",
+                "name": "Storm"
+              }
+            ],
+            "unsaved": false
+          },
+          "projection": {
+            "display": "Studio Display",
+            "found": true,
+            "on": false
+          },
+          "set_list": {
+            "current": "prj_1",
+            "items": [
+              {
+                "id": "prj_1",
+                "name": "Night Harbour",
+                "state": "ready"
+              },
+              {
+                "id": "prj_2",
+                "name": "Glass Garden",
+                "state": "ready"
+              },
+              {
+                "id": "prj_3",
+                "name": "Tidal",
+                "state": "missing"
+              },
+              {
+                "id": "prj_4",
+                "name": "Paper Birds",
+                "state": "ready"
+              },
+              {
+                "id": "prj_5",
+                "name": "Last Train",
+                "state": "ready"
+              }
+            ]
+          },
+          "show": {
+            "on": false
+          },
+          "transport": {
+            "at": 0,
+            "clock": 570,
+            "length": 252,
+            "loop": true,
+            "state": "stopped"
+          }
+        },
+        "t": "state",
+        "whole": [
+          "access",
+          "app",
+          "audio",
+          "camera",
+          "controls",
+          "devices",
+          "midi",
+          "performance",
+          "project",
+          "projection",
+          "set_list",
+          "show",
+          "transport"
+        ]
+      },
+      "ok": false,
+      "fault": "seq is missing"
+    },
+    {
+      "name": "a refusal nobody knows",
+      "from": "mac",
+      "message": {
+        "id": "c3",
+        "say": "This value is not possible.",
+        "t": "no",
+        "why": "because"
+      },
+      "ok": false,
+      "fault": "A newer AV Gen may send one: show its say. This schema names only the ones of this edition."
+    }
+  ]
+}

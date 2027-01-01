@@ -1,0 +1,79 @@
+{
+  "about" : "ECDSA P-256 with SHA-256 over bytes_hex, signature in DER. Your own signature will differ each time: check it with the public key, don't compare it.",
+  "cases" : [
+    {
+      "bytes_hex" : "00000014617667656e2d72656d6f74652f31206c6f67696e00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000018645f5f7337634b6d5068343841426e7855742d75567135670000000131",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "right",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : true,
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIQCPVq4eAXzRbYLc1EgfPk95_AnqdIdHPFoPje7HgkY4HwIgSVgzf3BHc1D71WlrE-lPk2oL1Az3RlUUZZ-PTzwrMeI"
+    },
+    {
+      "bytes_hex" : "00000014617667656e2d72656d6f74652f31206c6f67696e00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000018645f5f7337634b6d5068343841426e7855742d75567135670000000131",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "signed with another key",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEYCIQCLVT6uSs208wq12nCZNGGlFwftW20lcCp1iYrl6eW6OQIhAMQM2vZrmlokj_APKx_gaJ9-LS3OekrC7HwhJ73NMrwv"
+    },
+    {
+      "bytes_hex" : "00000014617667656e2d72656d6f74652f31206c6f67696e00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000018645f5f7337634b6d5068343841426e7855742d75567135670000000131",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "signed for another connection",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIFFPg0BorMGdZM4AlMjuWs8Atce55ZoZCUkZJwWZQBKiAiEA_YKpTABMsmnpu1rX38sBLZqRCE-geBJxAct3JSaw7JU"
+    },
+    {
+      "bytes_hex" : "00000014617667656e2d72656d6f74652f31206c6f67696e00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000018645f5f7337634b6d5068343841426e7855742d75567135670000000131",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "an old nonce",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIQCFgGpySFZWdaJ7TTdqDp9rQ0DPxGCCsbzT5itXPBo8YQIgO7F7YAjC1WGrT4RBjB1JnjbOo9d6-npL0GdVFp0W_OA"
+    },
+    {
+      "bytes_hex" : "00000014617667656e2d72656d6f74652f31206c6f67696e00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000018645f5f7337634b6d5068343841426e7855742d75567135670000000131",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "another device's id",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIE_defOc3S9dmhyYy3mJ6qmd_xdO7v4WDTTvbAHXZ4hRAiEAsgmwtCO136s3hZbe-AcugaGG_ZMZiIc6b6KZPw47QmU"
+    },
+    {
+      "bytes_hex" : "00000014617667656e2d72656d6f74652f31206c6f67696e00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000018645f5f7337634b6d5068343841426e7855742d75567135670000000131",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "64 plain bytes, not DER",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "L7kJadGjN4UL9jF1O0DyaHP_UZVjOwySYTdMHMxNk8M3JOENH9oqk4mRf0uSohhzgrJrtvVjmhPLuDj8Fn8FGw"
+    }
+  ],
+  "keys" : {
+    "login" : {
+      "public" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "test_private" : "po-DdB2ngGv16r7g-1GWjgQliiLh4Gm5RbYyzaWmPs8",
+      "test_seed" : "TEST KEY login"
+    }
+  },
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}

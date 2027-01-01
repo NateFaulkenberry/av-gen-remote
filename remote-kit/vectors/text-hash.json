@@ -1,0 +1,107 @@
+{
+  "about" : "SHA-256 of the text's UTF-8 bytes as they came, and the characters a person can't see. `at` counts Unicode scalars, not letters as Swift counts them.",
+  "cases" : [
+    {
+      "hash" : "JJQ7s5o1qK_DdmgYldXw1kJqo9X7X7RnBdPZpZI1IwE",
+      "hidden" : [
+
+      ],
+      "name" : "plain",
+      "ok" : true,
+      "text" : "The fog can stay as it is.",
+      "utf8_hex" : "54686520666f672063616e20737461792061732069742069732e"
+    },
+    {
+      "hash" : "hQ99xDkQ_4kPiHnA7Sb-aXyToGetk6fVD0ZqcCipv04",
+      "hidden" : [
+
+      ],
+      "name" : "one kind of é",
+      "ok" : true,
+      "text" : "café",
+      "utf8_hex" : "636166c3a9"
+    },
+    {
+      "hash" : "ge8GC82YrceCTrXBrag8MkkbFgGOEeefAKudCeBLAVo",
+      "hidden" : [
+
+      ],
+      "name" : "the other kind",
+      "ok" : true,
+      "text" : "café",
+      "utf8_hex" : "63616665cc81"
+    },
+    {
+      "hash" : "hQ99xDkQ_4kPiHnA7Sb-aXyToGetk6fVD0ZqcCipv04",
+      "hidden" : [
+
+      ],
+      "name" : "the two ways to write é are two texts",
+      "ok" : false,
+      "text" : "café",
+      "utf8_hex" : "636166c3a9"
+    },
+    {
+      "hash" : "XYilVGdgJCzG_jUE3YyuBy5Igol-sV_pMrLLfaUSCT8",
+      "hidden" : [
+        {
+          "at" : 3,
+          "code" : "U+000D",
+          "length" : 1,
+          "name" : "carriage return"
+        }
+      ],
+      "name" : "line ends stay",
+      "ok" : true,
+      "text" : "One\r\nTwo\n",
+      "utf8_hex" : "4f6e650d0a54776f0a"
+    },
+    {
+      "hash" : "eCgfLSpJbFXfXn2tUexCJnHWwjch1kDTE-KMJF9OOao",
+      "hidden" : [
+        {
+          "at" : 2,
+          "code" : "U+200D",
+          "length" : 1,
+          "name" : "zero width joiner"
+        },
+        {
+          "at" : 10,
+          "code" : "U+200B",
+          "length" : 1,
+          "name" : "zero width space"
+        }
+      ],
+      "name" : "an emoji before a hidden character",
+      "ok" : true,
+      "text" : "👩🏽‍🎤 sings​!",
+      "utf8_hex" : "f09f91a9f09f8fbde2808df09f8ea42073696e6773e2808b21"
+    },
+    {
+      "hash" : "H3qdXo4hOlK0NRwmkpKTRFnZKFKP9YCdHIuacqrxGRU",
+      "hidden" : [
+        {
+          "at" : 1,
+          "code" : "U+202E",
+          "length" : 1,
+          "name" : "right to left"
+        }
+      ],
+      "name" : "text that runs backwards",
+      "ok" : true,
+      "text" : "a‮b",
+      "utf8_hex" : "61e280ae62"
+    },
+    {
+      "hash" : "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "hidden" : [
+
+      ],
+      "name" : "empty",
+      "ok" : true,
+      "text" : "",
+      "utf8_hex" : ""
+    }
+  ],
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}

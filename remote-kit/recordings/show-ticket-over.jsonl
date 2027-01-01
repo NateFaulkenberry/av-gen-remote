@@ -1,0 +1,25 @@
+{"dir":"mac","ms":95,"msg":{"parts":{"projection":{"found":true}},"seq":14,"t":"state"}}
+{"dir":"mac","ms":697,"msg":{"parts":{"performance":{"fps":60.2}},"seq":15,"t":"state"}}
+{"dir":"mac","ms":845,"msg":{"parts":{"performance":{"frame_ms":15.7}},"seq":15,"t":"state"}}
+{"dir":"mac","ms":1396,"msg":{"parts":{"performance":{"fps":60.3}},"seq":15,"t":"state"}}
+{"dir":"mac","ms":1675,"msg":{"busy_ms":0,"clock":2051,"t":"pong"}}
+{"dir":"mac","ms":2144,"msg":{"parts":{"performance":{"fps":60.4}},"seq":16,"t":"state"}}
+{"dir":"mac","ms":2900,"msg":{"parts":{"performance":{"fps":60.5}},"seq":17,"t":"state"}}
+{"dir":"mac","ms":3296,"msg":{"parts":{"performance":{"frame_ms":15.6}},"seq":17,"t":"state"}}
+{"dir":"mac","ms":3672,"msg":{"busy_ms":0,"clock":4050,"t":"pong"}}
+{"dir":"mac","ms":3699,"msg":{"parts":{"performance":{"fps":60.6}},"seq":17,"t":"state"}}
+{"dir":"mac","ms":4594,"msg":{"parts":{"performance":{"fps":60.7}},"seq":18,"t":"state"}}
+{"dir":"mac","ms":5592,"msg":{"parts":{"performance":{"fps":60.8}},"seq":19,"t":"state"}}
+{"dir":"mac","ms":5678,"msg":{"busy_ms":0,"clock":6055,"t":"pong"}}
+{"dir":"mac","ms":6540,"msg":{"parts":{"performance":{"frame_ms":15.5}},"seq":20,"t":"state"}}
+{"dir":"mac","ms":6745,"msg":{"parts":{"performance":{"fps":60.9}},"seq":20,"t":"state"}}
+{"dir":"mac","ms":7672,"msg":{"busy_ms":0,"clock":8050,"t":"pong"}}
+{"dir":"mac","ms":8395,"msg":{"parts":{"performance":{"fps":61}},"seq":22,"t":"state"}}
+{"dir":"mac","ms":9671,"msg":{"busy_ms":0,"clock":10050,"t":"pong"}}
+{"dir":"mac","ms":11675,"msg":{"busy_ms":0,"clock":12052,"t":"pong"}}
+{"dir":"mac","ms":12844,"msg":{"parts":{"performance":{"fps":60.9}},"seq":26,"t":"state"}}
+{"dir":"mac","ms":13671,"msg":{"busy_ms":0,"clock":14050,"t":"pong"}}
+{"dir":"mac","ms":14543,"msg":{"parts":{"performance":{"fps":60.8}},"seq":27,"t":"state"}}
+{"dir":"mac","ms":14744,"msg":{"parts":{"performance":{"frame_ms":15.6}},"seq":28,"t":"state"}}
+{"dir":"app","ms":15205,"msg":{"args":{"ticket":"tkt_KlT75edv"},"id":"c15","name":"show.start","seen":28,"t":"cmd"}}
+{"dir":"mac","ms":15206,"msg":{"id":"c15","say":"The check is too old.","t":"no","why":"ticket_over"}}

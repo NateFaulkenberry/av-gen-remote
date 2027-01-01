@@ -1,0 +1,23 @@
+title = "AV Gen Remote"
+[extend]
+useDefault = true
+
+# The kit writes private keys as 43 characters of base64url in JSON. The default rules miss that form.
+[[rules]]
+id = "p256-private-key-json"
+description = "A P-256 private key in JSON"
+regex = '''"[A-Za-z_]*private[A-Za-z_]*"\s*:\s*"[A-Za-z0-9_-]{43}"'''
+keywords = ["private"]
+
+# The owner allowed the kit's own test files on 1 January 2027 (K14): these exact files, nothing else.
+[[allowlists]]
+description = "Test keys of the remote kit"
+paths = [
+  '''^remote-kit/vectors/approval-signature\.json$''',
+  '''^remote-kit/vectors/fingerprint\.json$''',
+  '''^remote-kit/vectors/login-signature\.json$''',
+  '''^remote-kit/vectors/unlock-signature\.json$''',
+  '''^remote-kit/vectors/pairing-code\.json$''',
+  '''^remote-kit/vectors/pairing-proof\.json$''',
+  '''^remote-kit/vectors/messages\.json$''',
+]

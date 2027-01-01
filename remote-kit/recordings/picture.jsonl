@@ -1,0 +1,2 @@
+{"dir":"app","ms":0,"msg":{"args":{"id":"pic_1"},"id":"c12","name":"picture.get","t":"cmd"}}
+{"dir":"mac","ms":39,"msg":{"data":{"bytes":46084,"hash":"k4N5BQtGZj9mXREF0hhUhyH7MmI49aJ4faWdOzlq5nI","transfer":1,"type":"image/jpeg"},"id":"c12","seq":10,"t":"done"}}

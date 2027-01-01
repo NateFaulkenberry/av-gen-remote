@@ -1,0 +1,62 @@
+# Problems found in the remote kit
+
+K1 to K15 were found in edition 2 and are also in edition 3. The kit's author has them and will settle them in edition 4. New problems start at K16 and name the edition they were found in.
+
+Reported as handoff section 0 asks. "Blocks" is the step of handoff section 12 that can't be finished without an answer.
+
+## Need an answer
+
+| # | Where | Problem | Recommendation | Blocks |
+|---|---|---|---|---|
+| K1 | §7.5, §2; `screens/2`, `5`, `8` | Stopping the show leaves the projection open, and `projection.start` works without a show. But with no show running, the Show card draws only "Start show…". So after a show is stopped, the phone can't close the projection. | When no show runs, draw the same Projection row and hold button as in "The show is on", above "Start show…". | 8 |
+| K2 | §4.4, §5.1 (`pair.name`) | The examples send "Ana's iPhone". Since iOS 16 an app gets only "iPhone" from `UIDevice.name`, unless Apple grants an entitlement. With two phones, the Mac's list and "… is moving this" can't tell them apart. No screen lets the person type a name. | Add one name field before pairing, filled with "iPhone" or "iPad". Don't rely on the entitlement: Apple has to approve it. | 3 |
+| K3 | §4.6, §8.2, §12 step 3 ("each case has its screen") | Not drawn: `no_answer`, `devices_full`, `too_many_connected`, `too_many_tries`, `off`, `version`, `bad_signature`. | Use the layout of the drawn failure screens (mark, title, one button) with the words of §8.2. | 3 |
+| K4 | §3 | Not drawn: Local Network refused, camera refused. §3 asks for words and a link to Settings. | Same layout, button "Open Settings". For the camera keep "Paste the code". | 3 |
+| K5 | `screens/1`, `2` | No drawn way from a connected Mac to the list of Macs: "Other Macs" is only on "closed" and "removed". No way to forget a Mac either. | Tapping the Mac's name in the header opens the list. Swipe to forget, with a question first; it says that the Mac keeps the pairing until it is removed there. | 3 |
+| K6 | §7.2 (`scene_state.go`, `preset.recall`), §1 | Both are first-version commands, and §1 says Control includes states and presets. No screen draws them. | Leave them out of the screens until drawn; build and test them in the protocol layer. | 5 |
+| K7 | §7.5 (`show.mac_asks`) | The words must be shown. No screen draws them. | Use the Notice part from `STYLE.md`: the Mac's words, then "Answer at the Mac". | 8 |
+| K8 | `screens/`, all | iPad portrait, narrow iPad windows and iPhone landscape aren't drawn. iPadOS 26 and later ignores the full-screen key, so the iPad app is resizable whatever we choose. | iPad: three columns when wide, two when medium, the phone's layout when narrow. iPhone: portrait only. | 9 |
+| K9 | `brand/USE.md` (fonts) | The font licences must be in the app's credits. No screen draws credits. | Put them in the app's page of the Settings app (a Settings bundle); no new screen. | release |
+
+## Contradictions: a default is proposed
+
+| # | Where | Problem | Proposed |
+|---|---|---|---|
+| K10 | `STYLE.md` "Icons" and `screens/` | The table and the approved screens show different marks for Show, Set list, Orchestrator, Messages, and for pause and stop (filled or outlined). | Follow the screens, with the nearest SF Symbol. |
+| K11 | `STYLE.md` "Slider" and `screens/3`, `8` | "Moved at the Mac", "Moved by Ben's iPad" against "Held at the Mac", "Studio iPad is moving this". | Follow the screens. |
+| K12 | §2 and `screens/5` | "One line" where to turn a permission on, against a longer text. | Follow the screens. |
+
+## Technical notes
+
+| # | Where | Problem | What we do |
+|---|---|---|---|
+| K13 | §3; `RemoteContract/Link.swift` | `Link` ends the connection as soon as it is `.waiting`. Apple's TN3179 says a connection may be refused before the person has answered the Local Network alert, that it then waits, and that the system tries again once access is given. So with `Link` as it is, a first pairing on a real phone can fail while the alert is still open. The simulator doesn't show this. | §3 says the file *may* be used, so we don't have to. Our own connection type follows the same rules of §3 and §4, and handles `.waiting`. See ADR 0003. **Exactly how it fails: `docs/k13-link-waiting.md`.** |
+| K14 | `vectors/*-signature.json`, `fingerprint.json` | They hold private keys, marked `test_private`, made from public seed texts. The project's rule is that no private key is committed. | Needs a yes or no: the vectors are required by §12 step 2 and can't run in CI unless they are in the repository. They protect nothing. |
+| K15 | §3 (Bonjour) | Turning a Bonjour result into an address is marked "not proved". | Prove it on a device in step 3, and report. |
+
+## The owner's answers, 1 January 2027
+
+These count until edition 4. When it arrives, read its `CHANGES.md` first. **If it says something different from an answer here, stop and ask the owner.**
+
+| # | Answer |
+|---|---|
+| K1 | Yes. The projection row is visible whenever this phone has the show permission; its button is grey when it can't be used. Hold 1 second to start, 2 seconds to stop. |
+| K2 | Yes. The name is filled in with "iPhone" or "iPad", so one tap accepts it. |
+| K3, K4 | Yes, the approved layout. One plain sentence and one useful button on each. |
+| K5 | Yes. Ask before forgetting a Mac, and say that the phone must also be removed at the Mac. |
+| K6 | Build the commands; show nothing for them. **Send the owner a drawing first.** |
+| K7 | Yes. Say that the question is answered at the Mac. The notice stays until it has been answered. |
+| K8 | Yes. iPhone portrait only. **Show the owner pictures of the two-column iPad layout before building it.** |
+| K9 | Yes, the font licences go on the app's page in the Settings app. |
+| K10, K11, K12 | Follow the approved screens. |
+| K13 | Our own connection code stays, if it passes all the kit's checks and test files. `Link.swift` is being fixed in the kit. |
+| K14 | Yes, only for the kit's own test files, and only in the test target. Never in the shipped app. A secret scan allows those exact files, not private keys in general. |
+| K15 | Prove it on a real device in step 3 and report the result. |
+
+Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the app.
+
+## New problems (K16 and on)
+
+| # | Edition | Where | Problem | What we do |
+|---|---|---|---|---|
+| K16 | 3 | §12 step 2; `MakeVectors/main.swift` | "Every file in `vectors/` passes", but `make-vectors --check` skips `messages.json` (63 messages, right and wrong). "53 right, 0 wrong" says nothing about it. §13 speaks of a check against the schema, but the kit has no program for it. | Our tests check all 63 against the schema. |

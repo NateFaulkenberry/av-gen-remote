@@ -1,0 +1,3 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c7","name":"show.stop","t":"cmd"}}
+{"dir":"mac","ms":0,"msg":{"id":"c7","seq":10,"t":"done"}}
+{"dir":"mac","ms":95,"msg":{"parts":{"show":{"on":false,"since":null},"transport":{"clock":269}},"seq":10,"t":"state"}}

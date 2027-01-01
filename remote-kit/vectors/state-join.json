@@ -1,0 +1,538 @@
+{
+  "about": "Join the messages in order; parts and seq are what the app must have then. ok false: that result is wrong.",
+  "cases": [
+    {
+      "name": "a change joins field by field",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 6,
+          "parts": {
+            "show": {
+              "on": true,
+              "since": 9000
+            }
+          }
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": true,
+          "since": 9000
+        },
+        "audio": {
+          "source": "song",
+          "tempo": 118
+        }
+      },
+      "seq": 6,
+      "ok": true
+    },
+    {
+      "name": "null takes a field away",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 6,
+          "parts": {
+            "audio": {
+              "tempo": null
+            }
+          }
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": false
+        },
+        "audio": {
+          "source": "song"
+        }
+      },
+      "seq": 6,
+      "ok": true
+    },
+    {
+      "name": "null takes a part away",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 6,
+          "parts": {
+            "audio": null
+          }
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": false
+        }
+      },
+      "seq": 6,
+      "ok": true
+    },
+    {
+      "name": "a part in whole replaces",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 6,
+          "parts": {
+            "audio": {
+              "source": "input"
+            }
+          },
+          "whole": [
+            "audio"
+          ]
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": false
+        },
+        "audio": {
+          "source": "input"
+        }
+      },
+      "seq": 6,
+      "ok": true
+    },
+    {
+      "name": "a list is replaced, never joined",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 1,
+          "parts": {
+            "set_list": {
+              "items": [
+                {
+                  "id": "prj_1"
+                },
+                {
+                  "id": "prj_2"
+                }
+              ]
+            }
+          },
+          "full": true
+        },
+        {
+          "t": "state",
+          "seq": 2,
+          "parts": {
+            "set_list": {
+              "items": [
+                {
+                  "id": "prj_3"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "parts": {
+        "set_list": {
+          "items": [
+            {
+              "id": "prj_3"
+            }
+          ]
+        }
+      },
+      "seq": 2,
+      "ok": true
+    },
+    {
+      "name": "a control by id",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 1,
+          "parts": {
+            "controls": {
+              "ctl_1": {
+                "value": 0.2,
+                "by": {
+                  "who": "other",
+                  "name": "Ben's iPad"
+                }
+              },
+              "ctl_2": {
+                "value": 1
+              }
+            }
+          },
+          "full": true
+        },
+        {
+          "t": "state",
+          "seq": 2,
+          "parts": {
+            "controls": {
+              "ctl_1": {
+                "value": 0.3,
+                "by": {
+                  "who": "you",
+                  "name": null
+                }
+              },
+              "ctl_2": null
+            }
+          }
+        }
+      ],
+      "parts": {
+        "controls": {
+          "ctl_1": {
+            "value": 0.3,
+            "by": {
+              "who": "you"
+            }
+          }
+        }
+      },
+      "seq": 2,
+      "ok": true
+    },
+    {
+      "name": "a first state in two pieces: the number counts after the last",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 9,
+          "parts": {
+            "show": {
+              "on": false
+            }
+          },
+          "full": true,
+          "more": true
+        },
+        {
+          "t": "state",
+          "seq": 9,
+          "parts": {
+            "audio": {
+              "source": "none"
+            }
+          }
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": false
+        },
+        "audio": {
+          "source": "none"
+        }
+      },
+      "seq": 9,
+      "ok": true
+    },
+    {
+      "name": "cut off between two pieces: seq is 0, so a resume asks for everything",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 9,
+          "parts": {
+            "show": {
+              "on": true
+            }
+          },
+          "full": true,
+          "more": true
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": true
+        }
+      },
+      "seq": 0,
+      "ok": true
+    },
+    {
+      "name": "a new full state forgets the old one",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 3,
+          "parts": {
+            "show": {
+              "on": true
+            }
+          },
+          "full": true
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": true
+        }
+      },
+      "seq": 3,
+      "ok": true
+    },
+    {
+      "name": "a real run",
+      "messages": [
+        {
+          "parts": {
+            "project": {
+              "loading": {
+                "id": "prj_2",
+                "name": "Glass Garden"
+              }
+            },
+            "transport": {
+              "clock": 68
+            }
+          },
+          "seq": 4,
+          "t": "state"
+        },
+        {
+          "parts": {
+            "performance": {
+              "fps": 60.1
+            }
+          },
+          "seq": 4,
+          "t": "state"
+        },
+        {
+          "parts": {
+            "performance": {
+              "fps": 60.2
+            }
+          },
+          "seq": 5,
+          "t": "state"
+        },
+        {
+          "parts": {
+            "performance": {
+              "frame_ms": 15.7
+            }
+          },
+          "seq": 5,
+          "t": "state"
+        },
+        {
+          "parts": {
+            "performance": {
+              "fps": 60.3
+            }
+          },
+          "seq": 5,
+          "t": "state"
+        },
+        {
+          "parts": {
+            "controls": {
+              "ctl_1": null,
+              "ctl_2": null,
+              "ctl_3": null,
+              "ctl_4": null,
+              "ctl_5": null,
+              "ctl_6": null,
+              "ctl_7": null
+            },
+            "project": {
+              "id": "prj_2",
+              "loading": null,
+              "name": "Glass Garden",
+              "presets": [],
+              "scene": "Garden",
+              "states": []
+            },
+            "set_list": {
+              "current": "prj_2"
+            },
+            "transport": {
+              "clock": 2074
+            }
+          },
+          "seq": 8,
+          "t": "state"
+        }
+      ],
+      "parts": {
+        "project": {
+          "id": "prj_2",
+          "name": "Glass Garden",
+          "presets": [],
+          "scene": "Garden",
+          "states": []
+        },
+        "transport": {
+          "clock": 2074
+        },
+        "performance": {
+          "fps": 60.3,
+          "frame_ms": 15.7
+        },
+        "controls": {},
+        "set_list": {
+          "current": "prj_2"
+        }
+      },
+      "seq": 8,
+      "ok": true
+    },
+    {
+      "name": "wrong: null kept as a value",
+      "messages": [
+        {
+          "t": "state",
+          "seq": 5,
+          "parts": {
+            "show": {
+              "on": false
+            },
+            "audio": {
+              "source": "song",
+              "tempo": 118
+            }
+          },
+          "full": true,
+          "whole": [
+            "show",
+            "audio"
+          ]
+        },
+        {
+          "t": "state",
+          "seq": 6,
+          "parts": {
+            "audio": {
+              "tempo": null
+            }
+          }
+        }
+      ],
+      "parts": {
+        "show": {
+          "on": false
+        },
+        "audio": {
+          "source": "song",
+          "tempo": null
+        }
+      },
+      "seq": 6,
+      "ok": false
+    }
+  ]
+}

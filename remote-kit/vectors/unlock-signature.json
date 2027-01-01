@@ -1,0 +1,46 @@
+{
+  "about" : "For prompt.unlock: signed with the Face ID key.",
+  "cases" : [
+    {
+      "bytes_hex" : "00000015617667656e2d72656d6f74652f3120756e6c6f636b00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d7556713567",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "right",
+      "ok" : true,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIQDKsAcCP1QDgoy1C8m-pJh4_tvpHeWTlVCyISu_UjSJnQIgQSh17iyEMmwfbcad8Rakt6b1WTJRdxGqMDNNMVv7cdU"
+    },
+    {
+      "bytes_hex" : "00000015617667656e2d72656d6f74652f3120756e6c6f636b00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d7556713567",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "signed with the login key",
+      "ok" : false,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIFiUMGpXkv1xd6AK5c1pRitivIQCGpqqoOoFMtMDd15dAiEAv8tu4AIUHH40PIoOJxDjomwztk81_NjuMx-9uRSdLsQ"
+    },
+    {
+      "bytes_hex" : "00000015617667656e2d72656d6f74652f3120756e6c6f636b00000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d7556713567",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "name" : "a login signature used here",
+      "ok" : false,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIF82xNl8C8a4K3TdX0VdDUdAyNcwTmP_g1zEroFzhCdoAiEAtQg9Pt8DhyruV_9kixlIfcpoHt_RvMICLt6SOuo1pII"
+    }
+  ],
+  "keys" : {
+    "face" : {
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "test_private" : "Lf2IJgm4ZBZcuyBNhcobMgGyyJ6GI8onjcBuipKOZ7M",
+      "test_seed" : "TEST KEY face"
+    }
+  },
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}

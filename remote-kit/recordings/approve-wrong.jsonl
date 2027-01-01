@@ -1,0 +1,17 @@
+{"dir":"mac","ms":32,"msg":{"parts":{"messages":{"waiting":1},"transport":{"clock":70}},"seq":4,"t":"state"}}
+{"dir":"app","ms":32,"msg":{"args":{},"id":"c1","name":"door.list","t":"cmd"}}
+{"dir":"mac","ms":33,"msg":{"data":{"earlier":[],"waiting":[{"from":{"known":true,"name":"Claude Code","signer":"Anthropic"},"id":"msg__Z9U8ZMcevaydg7HIHHG1A","received":39,"state":"waiting"}]},"id":"c1","seq":4,"t":"done"}}
+{"dir":"app","ms":33,"msg":{"args":{},"id":"c2","name":"face.challenge","t":"cmd"}}
+{"dir":"mac","ms":34,"msg":{"data":{"challenge":"n3OismKnW3A08PLTiTcf7yQy2hfAowBpbIzNDIjC05E","ends_ms":60000},"id":"c2","seq":4,"t":"done"}}
+{"dir":"app","ms":34,"msg":{"args":{"hash":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","id":"msg__Z9U8ZMcevaydg7HIHHG1A","sig":"MEQCIBXTlORpznp9Ln5pkNy0NTGHNb5k8YkXjBoDk1IroFe3AiArVsVKRau93l5bEjCWV447QSLlpj21vaJLr8BjEqZXYg"},"id":"c3","name":"door.approve","t":"cmd"}}
+{"dir":"mac","ms":35,"msg":{"id":"c3","say":"Read the message first.","t":"no","why":"not_read"}}
+{"dir":"app","ms":35,"msg":{"args":{"id":"msg__Z9U8ZMcevaydg7HIHHG1A"},"id":"c4","name":"door.read","t":"cmd"}}
+{"dir":"mac","ms":36,"msg":{"data":{"from":{"known":true,"name":"Claude Code","signer":"Anthropic"},"hash":"C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ","hidden":[{"at":37,"code":"U+200B","length":1,"name":"zero width space"},{"at":62,"code":"U+202E","length":1,"name":"right to left"}],"id":"msg__Z9U8ZMcevaydg7HIHHG1A","received":39,"text":"Please use the palette from the brief​ and keep the lamp warm.‮ Thanks."},"id":"c4","seq":4,"t":"done"}}
+{"dir":"app","ms":36,"msg":{"args":{},"id":"c5","name":"face.challenge","t":"cmd"}}
+{"dir":"mac","ms":37,"msg":{"data":{"challenge":"2DetIXMxqmZbtsq1qS1evNikhdpIG1vRJ5gLZO81Gzc","ends_ms":60000},"id":"c5","seq":4,"t":"done"}}
+{"dir":"app","ms":37,"msg":{"args":{"hash":"9B8_piX_Eg3cp-9Fa_ZjcezqI8Ep9OTDI2cQHttRbPg","id":"msg__Z9U8ZMcevaydg7HIHHG1A","sig":"MEYCIQD5KS_5YqGj0mhWQCIyM-MZRxLcwG7lWV8yqcBn57jT4QIhAOkO6s0jdrnX0E3xDbHZKe1mptfLuofTKvKdZOB6gBga"},"id":"c6","name":"door.approve","t":"cmd"}}
+{"dir":"mac","ms":38,"msg":{"id":"c6","say":"This is not the text that was shown.","t":"no","why":"hash_mismatch"}}
+{"dir":"app","ms":38,"msg":{"args":{},"id":"c7","name":"face.challenge","t":"cmd"}}
+{"dir":"mac","ms":38,"msg":{"data":{"challenge":"WWIl9aqz8xMmiBfZktSovTKSnRssai9_22mrI4-Q8sE","ends_ms":60000},"id":"c7","seq":4,"t":"done"}}
+{"dir":"app","ms":38,"msg":{"args":{"hash":"C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ","id":"msg__Z9U8ZMcevaydg7HIHHG1A","sig":"MEUCIDb1dUzIh_LFV6EhJaD6kQjK6qssnAMpdhxA6aRlkS_XAiEA9PwoLR3xecoXLpHXGpJDWTLFWz8-mcnAfRGUJ47b-NQ"},"id":"c8","name":"door.approve","t":"cmd"}}
+{"dir":"mac","ms":39,"msg":{"id":"c8","say":"The signature is not right.","t":"no","why":"bad_signature"}}

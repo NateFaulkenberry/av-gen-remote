@@ -1,0 +1,12 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c2","name":"face.challenge","t":"cmd"}}
+{"dir":"mac","ms":0,"msg":{"data":{"challenge":"MzYVmClwzo_SDp62Lj5ZdjaBgT0u0hC8Bb6fWiOzkBw","ends_ms":60000},"id":"c2","seq":2,"t":"done"}}
+{"dir":"app","ms":1,"msg":{"args":{"sig":"MEUCIQCYRjl4YLQiWJf_USuzHqG7agD5zxaMzN2eeTmIcK0UEwIgfxlyTTrsLItyP_35pzW_Q78EWW6VYhZF1PCzRnPogIs"},"id":"c3","name":"prompt.unlock","t":"cmd"}}
+{"dir":"mac","ms":2,"msg":{"data":{"open_ms":600000},"id":"c3","seq":3,"t":"done"}}
+{"dir":"mac","ms":37,"msg":{"parts":{"access":{"prompt_open_until":600025},"conversation":{"entries":{"ent_1":{"n":0,"text":"The lamp is too sharp. Spread it, and let the fog breathe with the bass.","time":0,"who":"you"},"ent_2":{"n":1,"pictures":["pic_1"],"text":"The lamp is wider now and has no hard edge. The fog thickens on each bass note.","time":0,"who":"orchestrator"}},"working":false},"transport":{"clock":59}},"seq":4,"t":"state"}}
+{"dir":"app","ms":37,"msg":{"args":{"text":"Make the lamp a little warmer."},"id":"c4","name":"prompt.send","t":"cmd"}}
+{"dir":"mac","ms":38,"msg":{"id":"c4","seq":5,"t":"done"}}
+{"dir":"mac","ms":137,"msg":{"parts":{"conversation":{"entries":{"ent_3":{"n":2,"text":"Make the lamp a little warmer.","time":61,"who":"you"}},"working":true}},"seq":5,"t":"state"}}
+{"dir":"mac","ms":337,"msg":{"parts":{"performance":{"fps":60.1}},"seq":5,"t":"state"}}
+{"dir":"mac","ms":1035,"msg":{"parts":{"performance":{"fps":60.2}},"seq":6,"t":"state"}}
+{"dir":"mac","ms":1186,"msg":{"parts":{"performance":{"frame_ms":15.7}},"seq":6,"t":"state"}}
+{"dir":"mac","ms":1635,"msg":{"parts":{"conversation":{"entries":{"ent_4":{"n":3,"text":"Done. This is the stand-in: nothing was changed.","time":1657,"who":"orchestrator"}},"working":false}},"seq":7,"t":"state"}}

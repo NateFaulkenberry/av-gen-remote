@@ -1,0 +1,116 @@
+{
+  "about" : "The text in the QR code. Faults: notACode, otherVersion, badValue.",
+  "cases" : [
+    {
+      "gives" : {
+        "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+        "hosts" : [
+          "192.0.2.10",
+          "fe80::1%en0",
+          "studio-mac.local"
+        ],
+        "mac" : "lHhIvtApCRQ",
+        "name" : "Studio Mac",
+        "port" : 47117,
+        "secret" : "1oTgVOpul2y-AcCXej-tKg"
+      },
+      "name" : "right",
+      "ok" : true,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    },
+    {
+      "gives" : {
+        "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+        "hosts" : [
+          "192.0.2.10",
+          "fe80::1%en0",
+          "studio-mac.local"
+        ],
+        "mac" : "lHhIvtApCRQ",
+        "name" : "Studio Mac",
+        "port" : 47117,
+        "secret" : "1oTgVOpul2y-AcCXej-tKg"
+      },
+      "name" : "spaces and line ends around it",
+      "ok" : true,
+      "text" : "  avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local\n"
+    },
+    {
+      "gives" : {
+        "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+        "hosts" : [
+          "192.0.2.10",
+          "fe80::1%en0",
+          "studio-mac.local"
+        ],
+        "mac" : "lHhIvtApCRQ",
+        "name" : "Studio Mac",
+        "port" : 47117,
+        "secret" : "1oTgVOpul2y-AcCXej-tKg"
+      },
+      "name" : "a field nobody knows is ignored",
+      "ok" : true,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local&z=1"
+    },
+    {
+      "gives" : {
+        "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+        "hosts" : [
+          "192.0.2.10",
+          "fe80::1%en0",
+          "studio-mac.local"
+        ],
+        "mac" : "lHhIvtApCRQ",
+        "name" : "Ana’s Mac 🎹",
+        "port" : 47117,
+        "secret" : "1oTgVOpul2y-AcCXej-tKg"
+      },
+      "name" : "a name with an emoji",
+      "ok" : true,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Ana%E2%80%99s%20Mac%20%F0%9F%8E%B9&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    },
+    {
+      "fault" : "otherVersion",
+      "name" : "version 2",
+      "ok" : false,
+      "text" : "avgen-remote:2?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    },
+    {
+      "fault" : "notACode",
+      "name" : "a web address",
+      "ok" : false,
+      "text" : "https://example.com/?k=1"
+    },
+    {
+      "fault" : "badValue",
+      "name" : "a short secret",
+      "ok" : false,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=AAAA&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    },
+    {
+      "fault" : "badValue",
+      "name" : "padding in the secret",
+      "ok" : false,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg%3D%3D&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    },
+    {
+      "fault" : "badValue",
+      "name" : "no secret",
+      "ok" : false,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    },
+    {
+      "fault" : "badValue",
+      "name" : "the secret twice",
+      "ok" : false,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Studio%20Mac&p=47117&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local&s=1oTgVOpul2y-AcCXej-tKg"
+    },
+    {
+      "fault" : "badValue",
+      "name" : "port 0",
+      "ok" : false,
+      "text" : "avgen-remote:1?k=8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk&s=1oTgVOpul2y-AcCXej-tKg&i=lHhIvtApCRQ&m=Studio%20Mac&p=0&h=192.0.2.10&h=fe80%3A%3A1%25en0&h=studio-mac.local"
+    }
+  ],
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}

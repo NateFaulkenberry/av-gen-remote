@@ -1,0 +1,9 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c9","name":"door.list","t":"cmd"}}
+{"dir":"mac","ms":0,"msg":{"data":{"earlier":[],"waiting":[{"from":{"known":true,"name":"Claude Code","signer":"Anthropic"},"id":"msg__Z9U8ZMcevaydg7HIHHG1A","received":39,"state":"waiting"}]},"id":"c9","seq":4,"t":"done"}}
+{"dir":"app","ms":1,"msg":{"args":{"id":"msg__Z9U8ZMcevaydg7HIHHG1A"},"id":"c10","name":"door.read","t":"cmd"}}
+{"dir":"mac","ms":2,"msg":{"data":{"from":{"known":true,"name":"Claude Code","signer":"Anthropic"},"hash":"C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ","hidden":[{"at":37,"code":"U+200B","length":1,"name":"zero width space"},{"at":62,"code":"U+202E","length":1,"name":"right to left"}],"id":"msg__Z9U8ZMcevaydg7HIHHG1A","received":39,"text":"Please use the palette from the brief​ and keep the lamp warm.‮ Thanks."},"id":"c10","seq":4,"t":"done"}}
+{"dir":"app","ms":2,"msg":{"args":{},"id":"c11","name":"face.challenge","t":"cmd"}}
+{"dir":"mac","ms":2,"msg":{"data":{"challenge":"XPiw8Hbq20L8Q0uGnNK5rLs9v3jhPJGJlNn7DFlEkSc","ends_ms":60000},"id":"c11","seq":4,"t":"done"}}
+{"dir":"app","ms":3,"msg":{"args":{"hash":"C4vdvThcuWuZGb7H4jivZBklKHoY_jl00a76q8-jbyQ","id":"msg__Z9U8ZMcevaydg7HIHHG1A","sig":"MEYCIQC30dShkA4da6qOfQKrn2CmUWCmoUq6Irss5TAZgUzjDQIhANk175j1jy6A4ffGdXTSI9LbIRWMJaUCBC-btjBZ7ejw"},"id":"c12","name":"door.approve","t":"cmd"}}
+{"dir":"mac","ms":4,"msg":{"id":"c12","seq":5,"t":"done"}}
+{"dir":"mac","ms":94,"msg":{"parts":{"messages":{"waiting":0}},"seq":5,"t":"state"}}

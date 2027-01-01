@@ -1,0 +1,2 @@
+{"dir":"app","ms":0,"msg":{"face_key":"BDkC25-SOxPSJOd6G2zp2wgCY0IrsoY_lNQ8l1wEMHGRQM10r-mJft7uH8j8CPpsJBYC2XYLSrAlGtg5_LKWkKo","key":"BOzkC4I-VbtT96mbZQUxKmEVicHvNBFkWuglYM67eTnoBrhOg2WO_2HdPMu5i74RUmj2n8WINLD6ocgZ9wdReS8","kind":"iphone","name":"Ben's iPad","proof":"Bw5QActThPo5zofK4VhrOnCLEtSqK0NVlE1rtePRcrk","t":"pair","v":1}}
+{"dir":"mac","ms":0,"msg":{"say":"The code is not right.","t":"bye","why":"bad_proof"}}

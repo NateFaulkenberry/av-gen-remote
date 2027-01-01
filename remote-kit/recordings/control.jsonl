@@ -1,0 +1,5 @@
+{"dir":"app","ms":0,"msg":{"args":{"id":"ctl_1","value":0.8},"id":"c1","name":"control.set","t":"cmd"}}
+{"dir":"mac","ms":1,"msg":{"id":"c1","seq":3,"t":"done"}}
+{"dir":"mac","ms":41,"msg":{"parts":{"controls":{"ctl_1":{"by":{"who":"you"},"held":{"who":"you"},"value":0.8}},"transport":{"clock":58}},"seq":4,"t":"state"}}
+{"dir":"mac","ms":341,"msg":{"parts":{"performance":{"fps":60.1}},"seq":4,"t":"state"}}
+{"dir":"mac","ms":1042,"msg":{"parts":{"controls":{"ctl_1":{"held":null}},"performance":{"fps":60.2}},"seq":6,"t":"state"}}

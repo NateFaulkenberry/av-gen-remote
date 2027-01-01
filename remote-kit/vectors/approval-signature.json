@@ -1,0 +1,69 @@
+{
+  "about" : "For door.approve: signed with the Face ID key, for one text only.",
+  "cases" : [
+    {
+      "bytes_hex" : "00000016617667656e2d72656d6f74652f3120617070726f766500000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d75567135670000001a6d73675f326a64725043774f4878584656584a4743333267746700000020c5410c85f593ebafb497af0f74a15589858e5b05d5a4082dc360e7290460961d",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "hash" : "xUEMhfWT66-0l68PdKFViYWOWwXVpAgtw2DnKQRglh0",
+      "message" : "msg_2jdrPCwOHxXFVXJGC32gtg",
+      "name" : "right",
+      "ok" : true,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIA2x5-TE4TPHzLWZQhA8a9wA8SvnGBQcP4mR6YbZ0y2ZAiEAvoZGfsiOQ0gt0obtU8NsdvlxELoOWFs41hmG_ZXVxik",
+      "text" : "Please keep the lamp warm.​ Thanks.\n"
+    },
+    {
+      "bytes_hex" : "00000016617667656e2d72656d6f74652f3120617070726f766500000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d75567135670000001a6d73675f326a64725043774f4878584656584a4743333267746700000020c5410c85f593ebafb497af0f74a15589858e5b05d5a4082dc360e7290460961d",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "hash" : "xUEMhfWT66-0l68PdKFViYWOWwXVpAgtw2DnKQRglh0",
+      "message" : "msg_2jdrPCwOHxXFVXJGC32gtg",
+      "name" : "the text was trimmed before it was hashed",
+      "ok" : false,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCICErsF4GEt89NwqCFgus5fOUnbIDJDj-ZCspBnF6d1szAiEAynAJduqnFSerFWIWG992TG1M3nInLsGSTxy3qStvZu8",
+      "text" : "Please keep the lamp warm.​ Thanks.\n"
+    },
+    {
+      "bytes_hex" : "00000016617667656e2d72656d6f74652f3120617070726f766500000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d75567135670000001a6d73675f326a64725043774f4878584656584a4743333267746700000020c5410c85f593ebafb497af0f74a15589858e5b05d5a4082dc360e7290460961d",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "hash" : "xUEMhfWT66-0l68PdKFViYWOWwXVpAgtw2DnKQRglh0",
+      "message" : "msg_2jdrPCwOHxXFVXJGC32gtg",
+      "name" : "signed for another message",
+      "ok" : false,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEUCIAd-SyX0rEiThwjOMtqjGTl0qJ-M6VmyGvjVpT5R_VVHAiEAsoqUCFZAocwBc1FeHXOQ508WziXG5SIAnHyoNA-Y30s",
+      "text" : "Please keep the lamp warm.​ Thanks.\n"
+    },
+    {
+      "bytes_hex" : "00000016617667656e2d72656d6f74652f3120617070726f766500000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b00000020c58e2a173736b2c0964dbad4846592412bd2c97446b4fc5b1d95b4ca72602f6200000018645f5f7337634b6d5068343841426e7855742d75567135670000001a6d73675f326a64725043774f4878584656584a4743333267746700000020c5410c85f593ebafb497af0f74a15589858e5b05d5a4082dc360e7290460961d",
+      "challenge" : "xY4qFzc2ssCWTbrUhGWSQSvSyXRGtPxbHZW0ynJgL2I",
+      "device" : "d__s7cKmPh48ABnxUt-uVq5g",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "hash" : "xUEMhfWT66-0l68PdKFViYWOWwXVpAgtw2DnKQRglh0",
+      "message" : "msg_2jdrPCwOHxXFVXJGC32gtg",
+      "name" : "an unlock signature used here",
+      "ok" : false,
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs",
+      "sig" : "MEQCIBBK8hEXI3f0m9k5zc61HirCYls3TU1cOTBwIwvRSma9AiAoBHVRPB4xplzmPZaKXScxwqmjEBADIattpV-g-KLD6g",
+      "text" : "Please keep the lamp warm.​ Thanks.\n"
+    }
+  ],
+  "keys" : {
+    "face" : {
+      "public" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "test_private" : "Lf2IJgm4ZBZcuyBNhcobMgGyyJ6GI8onjcBuipKOZ7M",
+      "test_seed" : "TEST KEY face"
+    }
+  },
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}

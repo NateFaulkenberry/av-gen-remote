@@ -1,0 +1,2 @@
+{"dir":"app","ms":0,"msg":{"args":{"id":"ctl_2","value":0.5},"id":"c11","name":"control.set","t":"cmd"}}
+{"dir":"mac","ms":1,"msg":{"id":"c11","say":"Someone is moving this at the Mac.","t":"no","why":"held_at_mac"}}

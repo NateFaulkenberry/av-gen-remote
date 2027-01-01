@@ -1,0 +1,3 @@
+{"dir":"mac","ms":104,"msg":{"parts":{"access":{"can":["watch","control","prompt","approve"]}},"seq":8,"t":"state"}}
+{"dir":"app","ms":104,"msg":{"args":{},"id":"c29","name":"show.stop","t":"cmd"}}
+{"dir":"mac","ms":106,"msg":{"id":"c29","say":"This device may not do that.","t":"no","why":"not_allowed"}}

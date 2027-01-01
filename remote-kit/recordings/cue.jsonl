@@ -1,0 +1,11 @@
+{"dir":"app","ms":0,"msg":{"args":{"id":"prj_2"},"id":"c1","name":"cue","seen":2,"t":"cmd"}}
+{"dir":"mac","ms":2,"msg":{"id":"c1","seq":3,"t":"done"}}
+{"dir":"mac","ms":11,"msg":{"parts":{"project":{"loading":{"id":"prj_2","name":"Glass Garden"}},"transport":{"clock":68}},"seq":4,"t":"state"}}
+{"dir":"app","ms":12,"msg":{"args":{"id":"ctl_1","value":0.1},"id":"c2","name":"control.set","t":"cmd"}}
+{"dir":"mac","ms":13,"msg":{"id":"c2","say":"A project is loading.","t":"no","why":"loading"}}
+{"dir":"mac","ms":311,"msg":{"parts":{"performance":{"fps":60.1}},"seq":4,"t":"state"}}
+{"dir":"mac","ms":1011,"msg":{"parts":{"performance":{"fps":60.2}},"seq":5,"t":"state"}}
+{"dir":"mac","ms":1159,"msg":{"parts":{"performance":{"frame_ms":15.7}},"seq":5,"t":"state"}}
+{"dir":"mac","ms":1760,"msg":{"parts":{"performance":{"fps":60.3}},"seq":5,"t":"state"}}
+{"dir":"mac","ms":2014,"msg":{"busy_ms":0,"clock":2062,"t":"pong"}}
+{"dir":"mac","ms":2020,"msg":{"parts":{"controls":{"ctl_1":null,"ctl_2":null,"ctl_3":null,"ctl_4":null,"ctl_5":null,"ctl_6":null,"ctl_7":null},"project":{"id":"prj_2","loading":null,"name":"Glass Garden","presets":[],"scene":"Garden","states":[]},"set_list":{"current":"prj_2"},"transport":{"clock":2074}},"seq":8,"t":"state"}}

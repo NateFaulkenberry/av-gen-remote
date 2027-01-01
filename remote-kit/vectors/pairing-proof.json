@@ -1,0 +1,103 @@
+{
+  "about" : "HMAC-SHA256 with the code's secret (16 bytes) over bytes_hex. bytes_hex is what the receiver builds from the other values.",
+  "cases" : [
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a78043250000004104ca121cf84d1cfc5fd78e28728375427246a73acb906a92e7ab25ed46e46afb394e7a43e73311e39a8f34d5e760e3e2f923b7064a992a3cf945bf8e61ee6edffa0000000c416e612773206950686f6e65000000066970686f6e65",
+      "device_name" : "Ana's iPhone",
+      "face_key" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "right",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : true,
+      "proof" : "41xluXUokMilU7JduY_V6p_JeTTVHn_CPyYmwKApKBE",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    },
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a7804325000000000000000c416e612773206950686f6e65000000066970686f6e65",
+      "device_name" : "Ana's iPhone",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "without a Face ID key: an empty field",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : true,
+      "proof" : "GQkCUrnWqhXRbZsxCmpIQlH0Cs6ztxiTmRfcQG-i8OM",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    },
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a78043250000004104ca121cf84d1cfc5fd78e28728375427246a73acb906a92e7ab25ed46e46afb394e7a43e73311e39a8f34d5e760e3e2f923b7064a992a3cf945bf8e61ee6edffa000000145a6fc3abe2809973206950686f6e6520f09f8eb9000000066970686f6e65",
+      "device_name" : "Zoë’s iPhone 🎹",
+      "face_key" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "a name with more than ASCII, in UTF-8",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : true,
+      "proof" : "VmUZK6dQQa7EB9f8iy2u1u9Krh1ROCekjY2SsXD7qxg",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    },
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a78043250000004104ca121cf84d1cfc5fd78e28728375427246a73acb906a92e7ab25ed46e46afb394e7a43e73311e39a8f34d5e760e3e2f923b7064a992a3cf945bf8e61ee6edffa0000000c416e612773206950686f6e65000000066970686f6e65",
+      "device_name" : "Ana's iPhone",
+      "face_key" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "made with another secret",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "proof" : "p4jVLS100X_St7SOGJ3ua4L7TDw8Vyh92jLZsAJD6pY",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    },
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a78043250000004104ca121cf84d1cfc5fd78e28728375427246a73acb906a92e7ab25ed46e46afb394e7a43e73311e39a8f34d5e760e3e2f923b7064a992a3cf945bf8e61ee6edffa0000000c416e612773206950686f6e65000000066970686f6e65",
+      "device_name" : "Ana's iPhone",
+      "face_key" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "made for another connection",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "proof" : "rFdtnKp5A-y7Pi2l1IHjEjl-umTaQJWCrNPQSh5nITE",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    },
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a78043250000004104ca121cf84d1cfc5fd78e28728375427246a73acb906a92e7ab25ed46e46afb394e7a43e73311e39a8f34d5e760e3e2f923b7064a992a3cf945bf8e61ee6edffa0000000c416e612773206950686f6e65000000066970686f6e65",
+      "device_name" : "Ana's iPhone",
+      "face_key" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "made with an old nonce",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "proof" : "tCyKa7JPrZajaZynVNX7fsBg4WpvMAUgdcip0qIqPeI",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    },
+    {
+      "bytes_hex" : "00000013617667656e2d72656d6f74652f31207061697200000020f132d40a9f2071d38f49f7fb311fb156fcce4fec6f960202430ba85301e4e2d900000020b7d31c9f5ecaf36fd5edf706591bec103e95f5cc57f1be4dfddb1f847e52263b000000204c24181dee20b02a1a6d021bab2dc578f202bfacd0efbfd47bb041201ae7354e00000041046e074b79a8d3c4d24eefe3547840bf727063d3351698b75fa73414f785467202eb932a01dcb1928bd70e3a927f6d3e46f0d0ded51575e46eafd8c415a78043250000004104ca121cf84d1cfc5fd78e28728375427246a73acb906a92e7ab25ed46e46afb394e7a43e73311e39a8f34d5e760e3e2f923b7064a992a3cf945bf8e61ee6edffa0000000c4576652773206950686f6e65000000066970686f6e65",
+      "device_name" : "Eve's iPhone",
+      "face_key" : "BMoSHPhNHPxf144ocoN1QnJGpzrLkGqS56sl7Ubkavs5TnpD5zMR45qPNNXnYOPi-SO3BkqZKjz5Rb-OYe5u3_o",
+      "fingerprint" : "8TLUCp8gcdOPSff7MR-xVvzOT-xvlgICQwuoUwHk4tk",
+      "key" : "BG4HS3mo08TSTu_jVHhAv3JwY9M1Fpi3X6c0FPeFRnIC65MqAdyxkovXDjqSf20-RvDQ3tUVdeRur9jEFaeAQyU",
+      "kind" : "iphone",
+      "name" : "the name was changed on the way",
+      "nonce" : "TCQYHe4gsCoabQIbqy3FePICv6zQ77_Ue7BBIBrnNU4",
+      "ok" : false,
+      "proof" : "41xluXUokMilU7JduY_V6p_JeTTVHn_CPyYmwKApKBE",
+      "secret" : "1oTgVOpul2y-AcCXej-tKg",
+      "session" : "t9Mcn17K82_V7fcGWRvsED6V9cxX8b5N_dsfhH5SJjs"
+    }
+  ],
+  "note" : "TEST KEYS. Made for these vectors only; the private keys are public."
+}
