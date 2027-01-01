@@ -36,7 +36,7 @@ If a step turns out to need one, it is written here and agreed first.
 
 1. Everything is merged and CI is green on `main`.
 2. Tag it: `git tag v1.0.0 && git push origin v1.0.0`.
-3. The Release workflow checks that the tag is on `main` with every check passed, makes the archive and the IPA, and uploads. The IPA and the symbols are kept for 90 days.
+3. The Release workflow checks that the tag is on `main` with every check passed, makes the archive and the IPA, and uploads. The IPA and the symbols are kept for 90 days. **Pushing the tag is the approval:** GitHub's approval step isn't in the current plan for private repositories.
 
 From a Mac, without GitHub: `scripts/release.sh --upload 1.0.0`. Use `--ipa` to stop before the upload and `--unsigned` only to prove that it builds.
 
