@@ -1,9 +1,15 @@
-# Public keys and example proofs in the kit's documents and recordings, by exact line. No private keys.
-remote-kit/HANDOFF-IOS.md:generic-api-key:208
-remote-kit/HANDOFF-IOS.md:generic-api-key:268
-remote-kit/index.html:generic-api-key:112
-remote-kit/index.html:generic-api-key:90
+# Public keys and example proofs in the kit's texts, messages and recordings, by exact line (edition 4). No private keys.
+remote-kit/HANDOFF-IOS.md:generic-api-key:301
+remote-kit/HANDOFF-IOS.md:generic-api-key:361
+remote-kit/index.html:generic-api-key:118
+remote-kit/index.html:generic-api-key:140
 remote-kit/recordings/bad-proof.jsonl:generic-api-key:1
 remote-kit/recordings/pairing.jsonl:generic-api-key:2
 remote-kit/standin/Sources/StandIn/Identity.swift:generic-api-key:13
 remote-kit/standin/Sources/StandIn/Identity.swift:generic-api-key:8
+remote-kit/vectors/messages.json:generic-api-key:22
+remote-kit/vectors/messages.json:generic-api-key:23
+remote-kit/vectors/messages.json:generic-api-key:913
+remote-kit/vectors/messages.json:generic-api-key:914
+remote-kit/vectors/messages.json:generic-api-key:928
+remote-kit/vectors/messages.json:generic-api-key:929

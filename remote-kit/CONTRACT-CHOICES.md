@@ -1,6 +1,6 @@
 # Choices in protocol draft 1
 
-Written for: the agent that builds the Mac's side. All of this is from edition 1; edition 3 of the kit changed none of it. The plan left these open, or said them in words only. Each is now part of the contract; the iOS app is being built to it. If one can't or shouldn't be built, say so before you start: a change needs a new edition. "Proved" means: run between the kit's stand-in and test client.
+Written for: the agent that builds the Mac's side. All of this is from edition 1, except 38 and 39, which edition 4 spelled out; no message changed. The plan left these open, or said them in words only. Each is now part of the contract; the iOS app is being built to it. If one can't or shouldn't be built, say so before you start: a change needs a new edition. "Proved" means: run between the kit's stand-in and test client.
 
 ## Bytes
 
@@ -63,6 +63,8 @@ Written for: the agent that builds the Mac's side. All of this is from edition 1
 | 35 | Pictures: 4 bytes transfer, 4 bytes offset, at most 16,384 bytes of data | small pieces, so a button never waits long |
 | 36 | `pairing` before `paired` | the phone can say "Choose Allow on the Mac" |
 | 37 | Part `app` with `window` and `wait`; `show.mac_asks` | reasons the phone must be able to show |
+| 38 | **The Mac must take `show.mac_asks` away when the question was answered at the Mac**, or is over because a new show began. It does so as with every field: `null` in the next `state` | the phone keeps the notice until then. Edition 1 didn't say it, and the stand-in did it only at the next show |
+| 39 | `pair.name`: 1 to 64 Unicode scalars, any characters. Two devices may have the same name | iOS gives the app only "iPhone", so the person types it. Recommended: mark hidden characters in it where you ask for Allow |
 
 ## For your tests
 

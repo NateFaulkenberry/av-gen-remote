@@ -6,21 +6,29 @@ import Network
 import Security
 
 public final class Link: @unchecked Sendable {
-    public enum End: Error, Equatable { case notTheMac, refused(String), closed }
+    public enum End: Error, Equatable { case notTheMac, localNetworkDenied, refused(String), closed }
+    /// What to do when the system says that a connection is waiting.
+    public enum Waiting: Equatable { case end, keep(localNetwork: Bool) }
     public let queue: DispatchQueue
     public var onReady: ((ConnectionValues) -> Void)?
     public var onMessage: ((JSON) -> Void)?
     public var onBinary: ((Data) -> Void)?
+    /// The connection can't be made yet and goes on waiting. True: the system says that AV Gen may not use the local network,
+    /// which is also so while its question is still on the screen. Show "waiting", not a failure. May come more than once.
+    public var onWaiting: ((_ localNetwork: Bool) -> Void)?
     /// Called once.
     public var onEnd: ((End) -> Void)?
     private let connection: NWConnection
     private let pin: Data
-    private var wrongMac = false, ended = false
+    private let wrong: Box, patience: Double
+    private var ended = false, denied = false, lastWait = "", limit: DispatchWorkItem?
 
-    public init(host: NWEndpoint.Host, port: NWEndpoint.Port, fingerprint pin: Data, queue: DispatchQueue) {
-        self.queue = queue; self.pin = pin
+    /// `patience`: how many seconds the connection may wait before it is given up. Leave it long for the first connection, so
+    /// that the person can answer the Local Network question. Use about 5 when you come back to a Mac you were connected to.
+    public init(host: NWEndpoint.Host, port: NWEndpoint.Port, fingerprint pin: Data, queue: DispatchQueue, patience: Double = 60) {
+        self.queue = queue; self.pin = pin; self.patience = patience
         let tls = NWProtocolTLS.Options()
-        let wrong = Box()
+        let wrong = Box(); self.wrong = wrong
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { _, trust, done in
             let t = sec_trust_copy_ref(trust).takeRetainedValue()
@@ -36,17 +44,43 @@ public final class Link: @unchecked Sendable {
         connection = NWConnection(to: Link.endpoint(host, port), using: p)
         connection.stateUpdateHandler = { [weak self] s in
             guard let self else { return }
+            self.handle(s, reason: self.connection.currentPath?.unsatisfiedReason)
+        }
+    }
+    /// For tests: act as if the system had reported this.
+    @_spi(Testing) public func pretend(_ s: NWConnection.State, reason: NWPath.UnsatisfiedReason?) { queue.async { self.handle(s, reason: reason) } }
+
+    /// Apple's TN3179: the system may refuse a local connection at once, before the person has answered the Local Network
+    /// question. So `.waiting` is not the end. It is the end only when the other side itself said no.
+    public static func rule(_ e: NWError, reason: NWPath.UnsatisfiedReason?) -> Waiting {
+        if reason == .localNetworkDenied { return .keep(localNetwork: true) }
+        switch e {
+        case .tls, .posix(.ECONNREFUSED), .posix(.ECONNRESET), .posix(.ECONNABORTED): return .end
+        default: return .keep(localNetwork: false)
+        }
+    }
+    private func handle(_ s: NWConnection.State, reason: NWPath.UnsatisfiedReason?) {
+            if ended { return }
             switch s {
             case .ready:
+                limit?.cancel()
                 let m = self.connection.metadata(definition: NWProtocolTLS.definition) as! NWProtocolTLS.Metadata
                 guard let v = sec_protocol_metadata_create_secret(m.securityProtocolMetadata, exporterLabel.utf8.count, exporterLabel, 32) else { self.finish(.refused("no session value")); return }
                 self.receive()
                 self.onReady?(ConnectionValues(fingerprint: pin, session: Data(v as DispatchData)))
-            case .waiting(let e), .failed(let e): self.finish(wrong.value ? .notTheMac : .refused("\(e)"))
+            case .waiting(let e):
+                if wrong.value { finish(.notTheMac); return }
+                guard case .keep(let localNetwork) = Link.rule(e, reason: reason) else { finish(.refused("\(e)")); return }
+                denied = localNetwork; lastWait = "\(e)"
+                if limit == nil {
+                    let w = DispatchWorkItem { [weak self] in guard let self else { return }; finish(denied ? .localNetworkDenied : .refused(lastWait)) }
+                    limit = w; queue.asyncAfter(deadline: .now() + patience, execute: w)
+                }
+                onWaiting?(localNetwork)
+            case .failed(let e): finish(wrong.value ? .notTheMac : .refused("\(e)"))
             case .cancelled: self.finish(.closed)
             default: break
             }
-        }
     }
     static func endpoint(_ host: NWEndpoint.Host, _ port: NWEndpoint.Port) -> NWEndpoint {
         let h = "\(host)".replacingOccurrences(of: "%", with: "%25")
@@ -54,6 +88,8 @@ public final class Link: @unchecked Sendable {
     }
     private final class Box: @unchecked Sendable { var value = false }
     public func start() { connection.start(queue: queue) }
+    /// Tries again now, if it is waiting. Call it when the app becomes active again, as it does after the question was answered.
+    public func retry() { queue.async { if !self.ended, case .waiting = self.connection.state { self.connection.restart() } } }
     public func send(_ m: JSON) { sendText(m.data) }
     public func sendText(_ d: Data) {
         let c = NWConnection.ContentContext(identifier: "message", metadata: [NWProtocolWebSocket.Metadata(opcode: .text)])
@@ -62,7 +98,7 @@ public final class Link: @unchecked Sendable {
     public func close() { connection.cancel() }
     /// As when the network goes away: no goodbye.
     public func cut() { connection.forceCancel() }
-    private func finish(_ e: End) { if ended { return }; ended = true; connection.cancel(); onEnd?(e) }
+    private func finish(_ e: End) { if ended { return }; ended = true; limit?.cancel(); connection.cancel(); onEnd?(e) }
     private func receive() {
         connection.receiveMessage { [weak self] d, c, _, e in
             guard let self else { return }

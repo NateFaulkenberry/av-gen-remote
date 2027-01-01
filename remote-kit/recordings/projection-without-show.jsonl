@@ -1,0 +1,6 @@
+{"dir":"app","ms":0,"msg":{"args":{},"id":"c9","name":"projection.start","seen":10,"t":"cmd"}}
+{"dir":"mac","ms":5,"msg":{"id":"c9","seq":11,"t":"done"}}
+{"dir":"mac","ms":97,"msg":{"parts":{"projection":{"on":true}},"seq":11,"t":"state"}}
+{"dir":"app","ms":97,"msg":{"args":{},"id":"c10","name":"projection.stop","t":"cmd"}}
+{"dir":"mac","ms":98,"msg":{"id":"c10","seq":12,"t":"done"}}
+{"dir":"mac","ms":197,"msg":{"parts":{"projection":{"on":false}},"seq":12,"t":"state"}}

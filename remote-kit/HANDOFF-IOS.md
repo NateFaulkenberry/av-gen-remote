@@ -1,6 +1,6 @@
 Written for: the agent that builds AV Gen for iPhone and iPad, in its own repository.
 
-# AV Gen for iPhone and iPad: hand-off, edition 3
+# AV Gen for iPhone and iPad: hand-off, edition 4
 
 AV Gen is a Mac app that draws pictures to music, live on a display or as a video. This kit describes its iPhone and iPad app, which controls it from across the room. **Both are called "AV Gen".** Where that could confuse, this kit writes "AV Gen on the Mac" and "the iPhone and iPad app"; "the app" alone is always the one you build. You need nothing else: no AV Gen code, no account, no cloud service.
 
@@ -18,7 +18,7 @@ The screens, the app icon and the app's name are settled: the owner of AV Gen ap
 
 **Not possible to test until the Mac's side exists:** a real show, real projects, real timing and load, and anything between the app and the real AV Gen on the Mac. Section 13 has the whole list.
 
-**Editions.** This is edition 3 of the kit. It describes protocol version 1, draft 1. Every change to the kit gets a new edition number and an entry in `CHANGES.md`, under Added, Changed, Removed or Clarified. The draft number moves only when the protocol itself changes, and then it becomes that edition's number. So it is still 1: edition 2 changed only the app's name, edition 3 three sentences. The Mac sends its draft number as `draft` in `hello`; when the contract is final, `draft` goes away. If `draft` is there and isn't 1, log it and go on. If you find something wrong or missing, write it down with the section number and send it back; don't work around it silently.
+**Editions.** This is edition 4 of the kit. It describes protocol version 1, draft 1. Every change to the kit gets a new edition number and an entry in `CHANGES.md`, under Added, Changed, Removed or Clarified. The draft number moves only when the protocol itself changes, and then it becomes that edition's number. So it is still 1: edition 2 changed only the app's name, edition 3 three sentences, edition 4 the rules for the screens and a fault in `Link`. The Mac sends its draft number as `draft` in `hello`; when the contract is final, `draft` goes away. If `draft` is there and isn't 1, log it and go on. If you find something wrong or missing, write it down with the section number and send it back; don't work around it silently.
 
 **In the kit.** The files below come in `remote-kit.zip`, handed over together with this page. If you only have the page, ask for the zip before you start.
 
@@ -61,26 +61,112 @@ There is no lock that stops all devices, and no "always allow" for messages. Don
 
 ## 2. Screens and states
 
-**The screens are approved (1 January 2027).** Build them as drawn, from `screens/`, dark and light. If something in them can't be built or doesn't work on a real phone, ask; don't redesign it.
+**The screens are approved (1 January 2027).** Build them as drawn, from `screens/`, dark and light. If something in them can't be built or doesn't work on a real phone, ask; don't redesign it. Where a case isn't drawn, 2.1 to 2.6 say in words what to build. **Where a picture and the text differ, the picture in `screens/` wins**, except for the projection row (2.1).
 
 **The app is called "AV Gen"**, the same as the Mac app, under its icon and wherever it names itself (the owner, 1 January 2027). In its own words on the screen, name the Mac whenever you mean the other side: "Studio Mac is busy", "Turn on at the Mac". The names inside the protocol keep "remote": `_avgen-remote._tcp`, `avgen.remote.v1`, `avgen-remote:` and the signed texts. Nobody sees them; don't change them.
 
 | Screen | Needs | States it must have |
 |---|---|---|
-| Macs and pairing | — | no Mac yet; scanning; waiting for Allow at the Mac; code expired; another Mac answers; not allowed at the Mac; the list of Macs |
+| Macs and pairing | — | no Mac yet; the device's name; scanning; waiting for Allow at the Mac; code expired; another Mac answers; not allowed at the Mac; the other failures (2.3); the list of Macs |
 | Show (read-out) | `watch` | connected by Wi-Fi, cable, Bluetooth or VPN; reconnecting, with old values greyed; the Mac is busy; AV Gen minimised; AV Gen closed; this device removed |
-| Show (start and stop) | `show` | what is ready and what is not; hold to start; running; hold to stop; permission off |
-| Controls | `control` | free; moved at the Mac; moved by another device; an agent is working; a take is playing; no controls in this project; permission off |
+| Show (start and stop) | `show` | no show, with the projection row (2.1); what is ready and what is not; hold to start; running; hold to stop; a question at the Mac (2.5); permission off |
+| Controls | `control` | free; held at the Mac; another device is moving it; an agent is working; a take is playing; no controls in this project; permission off |
 | Set list | `control` | the open project; loading; unsaved changes, with Save and switch; refused during a show; a file that is missing |
 | Orchestrator (planned) | `prompt` | permission off; locked until Face ID; open, with the time left; working; a question; a question that only the Mac can answer |
 | Messages (planned) | `approve` | permission off; none waiting; one or more waiting, whole text, hidden characters marked; expired or withdrawn |
 
-- Five tabs on the phone: Show, Controls, Set list, Orchestrator, Messages. On the iPad, controls and set list stand side by side and the show's state is always in view.
-- A permission that is off: the tab stays, and its page has one line saying where to turn it on ("Turn on at the Mac: Settings, Remote access"). Never an empty page.
+- Five tabs on the phone: Show, Controls, Set list, Orchestrator, Messages. On a wide iPad window, controls and set list stand side by side and the show's state is always in view (2.6).
+- A permission that is off: the tab stays, and its page says which one is off and where to turn it on, as drawn: **"Control" is off**, and under it "Turn it on for this iPhone at the Mac, in Settings, Remote access." On the Show page the same words stand in the Show card, in place of the buttons, and the read-out stays. On an iPad say "this iPad". Never an empty page.
 - **The Messages tab shows a dot when something waits, never a number**, on phone and iPad. The dot doesn't change the tab's width. Inside the page "1 of 3" is fine.
 - The transport (play or pause, stop, position) stays above the tabs on Show, Controls and Set list.
 - The connection's name and a coloured dot are always in view.
 - Keep the screen awake while a show runs and the app is open.
+
+### 2.1 The projection, also without a show
+
+The projection can be on with no show running, for example after a show was stopped. So the Show card always has the projection row and its hold button while this device has `show`:
+
+| | Row | Button |
+|---|---|---|
+| no show | Projection: the display's name, or "Off" | "Hold to start projection" or "Hold to stop projection", **above "Start show…"** |
+| a show is running | as drawn | as drawn, above "Hold to stop show" |
+
+- Hold 1 second to start, 2 seconds to stop. Use the parts of the screen "The show is on, no projection".
+- Greyed while it can't be used: the connection is lost or the Mac is busy; for starting also while a project loads or when `projection.found` is false. Then the row says "Studio Display not found".
+- `show` is off: the row stays, without buttons, as drawn.
+
+### 2.2 The name of this device
+
+iOS gives an app only "iPhone" or "iPad", not the name the person chose. Don't ask Apple for the entitlement that gives it. Ask the person instead, once, **before the camera opens or a code is pasted**, so that the code's 2 minutes don't run while they type:
+
+- Title "Name this iPhone" (or iPad), one text field, one button, "Continue". The field already has "iPhone" or "iPad", so one tap is enough. One line under it: "The Mac shows this name."
+- **The protocol allows 1 to 64 characters, counted as Unicode scalars, of any kind** (an "é" may be one or two, an emoji up to ten). The Mac closes with `bad_message` if it is empty or longer. Two devices may have the same name.
+- The app takes spaces and line ends off both ends, takes out line ends and control characters, stops at 64, and uses "iPhone" or "iPad" if nothing is left. Sign exactly the text that is sent.
+- Keep the name and fill it in for the next Mac. It can't be changed for a Mac that is paired; pair again for that.
+
+### 2.3 Every failure, its words and its button
+
+The layout is that of the drawn failure screens: mark, one sentence, one button. "Studio Mac" stands for the Mac's name; on an iPad say "this iPad". The marks are in `style/STYLE.md`.
+
+| Case | When | Mark | Sentence | Button |
+|---|---|---|---|---|
+| The code has expired (drawn) | `code_over`, `bad_proof` | clock | This code has expired | Scan a new code |
+| Another Mac answers (drawn) | the fingerprint differs | warning | This is not the Mac from the code. Under it: Nothing was sent to it. | Scan again |
+| Not allowed (drawn) | `not_allowed` | bad | Studio Mac didn't allow this iPhone | Scan again |
+| Removed (drawn) | `removed`, `unknown_device` | not allowed | This iPhone was removed at the Mac | Scan a new code; Other Macs |
+| AV Gen closed (drawn) | `closing` | unplugged | AV Gen was closed on the Mac | Connect; Other Macs |
+| Nobody answered | `no_answer` | clock | Nobody chose Allow on Studio Mac | Scan a new code |
+| The Mac is full | `devices_full` | warning | Studio Mac has 8 devices already, so one must be removed there first | Scan a new code |
+| Too many connected | `too_many_connected` | warning | Four devices are connected to Studio Mac already | Try again |
+| Too many tries | `too_many_tries` | clock | Too many tries, so wait 12 seconds | Try again, greyed until `retry_ms` is over; the seconds count down |
+| Turned off | `off` | unplugged | Remote access was turned off on Studio Mac | Connect |
+| The app is too old | 4.4, step 2 | warning | Update AV Gen on this iPhone | Open App Store |
+| The Mac is too old | 4.4, step 2 | warning | Update AV Gen on Studio Mac | Try again |
+| Login not accepted | `bad_signature` | bad | Studio Mac didn't accept this iPhone | Scan a new code |
+| Local Network refused | 3, "The Local Network question" | not allowed | AV Gen may not use the local network | Open Settings |
+| Camera refused | the camera permission is denied or restricted | not allowed | AV Gen may not use the camera | Open Settings. **"Paste the code" stays** under it |
+| The Mac can't be reached while pairing | no address answers | warning | Studio Mac doesn't answer | Try again |
+| Not our code | 4.3: not `avgen-remote:`, or a fault in it | warning | This is not a code from AV Gen | Scan again |
+| A code of another version | 4.3 | warning | Update AV Gen on this iPhone | Open App Store |
+| A fault | `bad_message`, `too_big` | warning | Something went wrong in AV Gen on this iPhone | Try again |
+
+- "Open Settings" opens the app's own page (`UIApplication.openSettingsURLString`). When the app is active again, look again and go on by itself if the permission is there now.
+- "Open App Store" can't work before the app is in the App Store. Until then leave the button out.
+- "Scan a new code" and "Scan again" open the camera; "Paste the code" is there too.
+- `too_slow`, `link_slow` and `quiet` have no screen: connect again and show "Reconnecting". `replaced` shows nothing when the app made the new connection itself.
+
+### 2.4 The list of Macs, and forgetting one
+
+- Tapping the Mac's name in the header opens the list. Give it a 44-point target and the VoiceOver name "Studio Mac, show all Macs". The connection stays until another Mac is chosen.
+- During a show the header has the show's time where the name was, as drawn, so there is no way to the list then.
+- Swipe a Mac to forget it. Then ask. Title: "Forget Studio Mac?" Text: "This iPhone must also be removed at the Mac, in Settings, Remote access." Buttons: **Forget**, in the system's colour for deleting, and Cancel.
+- Forget closes the connection and deletes the Mac, its two keys and the device id from this iPhone. There is no command that removes the device at the Mac; until somebody does, it counts as one of the 8.
+
+### 2.5 A question that waits at the Mac
+
+`show.mac_asks` has its words, for example "Keep the values?". Show the one-line notice at the top of the Show page (on a wide iPad window, where the show's state is): **"Keep the values? Answer at the Mac."** No button, and nothing to close it with.
+
+Keep it until the field is gone from part `show`. The Mac takes it away with `null` when the person has answered, or when the question is over because a new show began; after a resume it is simply not there. At most one notice is on a screen: "Reconnecting" and "busy" go first, and this one comes back after them.
+
+From `recordings/mac-asks.jsonl`:
+
+```
+app → {"args": {}, "id": "c15", "name": "show.stop", "t": "cmd"}
+Mac → {"id": "c15", "seq": 16, "t": "done"}
+Mac → {"parts": {"controls": {"ctl_1": {"by": {"who": "you"}, "held": {"who": "you"}, "value": 0.4}}, "show": {"mac_asks": "Keep the values?", "on": false, "since": null}, "transport": {"clock": 767}}, "seq": 17, "t": "state"}
+Mac → {"parts": {"controls": {"ctl_1": {"held": null}}}, "seq": 18, "t": "state"}
+Mac → {"parts": {"performance": {"fps": 60.3}, "show": {"mac_asks": null}}, "seq": 20, "t": "state"}
+```
+
+### 2.6 Sizes and turning
+
+- **iPhone: portrait only.**
+- **iPad, by the width of the window, not the device:** three columns as drawn from 1,100 points; two columns from 700; below that the phone's layout.
+- **Two columns are not drawn and not approved. Don't build them before the owner has said yes to pictures.** Until then use the phone's layout up to 1,100 points.
+
+### 2.7 Scene states and presets
+
+`scene_state.go` and `preset.recall` are part of the first version. Build and test the commands and read `project.states` and `project.presets`. **Show nothing of them** until a drawing is approved: no button, no list, no empty place.
 
 ## 3. Connections
 
@@ -102,6 +188,13 @@ Every connection carries the same TLS, login and messages. Wi-Fi, cable and VPN 
 - So a Bonjour result must become an address first. One way: open a plain TCP `NWConnection` to the result, read `currentPath?.remoteEndpoint`, close it. This step is not proved, because the tests here stay on one Mac.
 - Put an IPv6 address in square brackets and write `%` as `%25`.
 - `standin/Sources/RemoteContract/Link.swift` does all of this except Bonjour. You may use it as it is.
+
+**The Local Network question.** iOS asks the person at the first connection. Apple's TN3179 says: the system "may deny the operation immediately, before the user has responded to the alert", and to use an API that waits. So:
+- `.waiting` is not a failure. `Link` keeps waiting, up to 60 seconds for a first connection (`patience`), and tells the app with `onWaiting`. Only when the other side itself refuses, or TLS fails, does it end at once. For coming back to a known Mac give 5 seconds.
+- Show "Connecting to Studio Mac" meanwhile, with Cancel. While the question is on the screen the app is not active. When it is active again, call `retry()`.
+- If `onWaiting(true)` comes again, or `Link` is still waiting 2 seconds after `retry()`, show "AV Gen may not use the local network" (2.3). `Link` ends with `localNetworkDenied` if nobody does anything.
+- The code is good for 2 minutes, so a person who answers quickly needs no new one.
+- **The simulator never asks.** TN3179 says so. Only a real phone can prove this part; section 13 has the list. To be asked again, delete the app.
 
 **Info.plist**
 
@@ -195,8 +288,8 @@ Ignore fields you don't know. A field that stands twice (except `h`) is a fault.
 ### 4.4 Pairing, step by step (settled; names and fields proposed)
 
 1. Read the code. Connect. In the TLS verify block compare the fingerprint. If it is another one, stop at once and send nothing.
-2. The Mac sends `hello` with the versions it speaks and a `nonce`. Choose 1. If 1 is not there, say which one needs an update: "Update AV Gen on this iPhone" when all the Mac's versions are higher, else "Update AV Gen on the Mac".
-3. Make the two keys. Send `pair`, within 5 seconds.
+2. The Mac sends `hello` with the versions it speaks and a `nonce`. Choose 1. If 1 is not there, say which one needs an update: "Update AV Gen on this iPhone" when all the Mac's versions are higher, else "Update AV Gen on Studio Mac" (the Mac's name).
+3. Make the two keys. Send `pair`, with the name from 2.2, within 5 seconds.
 4. The Mac answers `pairing` and asks its owner. Show "Choose Allow on Studio Mac". This may take 2 minutes.
 5. `paired` brings the device id and a **new** nonce. Store the Mac. Now throw the secret away.
 6. Log in on the same connection with that nonce.
@@ -227,7 +320,7 @@ Mac → {"app": "1.2.0", "can": ["watch", "control"], "clock": 591, "epoch": "e_
 
 ### 4.6 When it fails
 
-The Mac says `bye` with a reason and closes. Section 8 lists them. After `removed` or `unknown_device` forget the Mac's device id and offer a new code. Never try again by itself after `bad_signature`, `unknown_device`, `removed` or `off`.
+The Mac says `bye` with a reason and closes. Section 8 lists the reasons, 2.3 has the screen for each. After `removed` or `unknown_device` forget the Mac's device id and offer a new code. Never try again by itself after `bad_signature`, `unknown_device`, `removed` or `off`.
 
 ## 5. Messages
 
@@ -313,7 +406,7 @@ After `welcome` the Mac sends everything this device may see, and after that onl
 | `app` | `watch` | proposed | What AV Gen on the Mac is doing as a whole. | `version`: text, `window`: `open` or `minimised`, `wait`?: `agent_working` or `take_playing` |
 | `access` | `watch` | proposed | What this device may do. It changes at once when a switch changes at the Mac. | `can`: list of `watch` or `control` or `show` or `prompt` or `approve`, `prompt_ends`?: whole number, `prompt_open_until`?: whole number |
 | `project` | `watch` | proposed | The open project, its scene, and the one that is loading. | `id`?: id, `name`?: text, `unsaved`?: true or false, `scene`?: text, `states`?: list of { `id`: id, `name`: text }, `presets`?: list of { `id`: id, `name`: text }, `loading`?: { `id`: id, `name`: text, `part`?: number 0 to 1 }, `load_error`?: { `name`: text, `say`: text } |
-| `show` | `watch` | proposed | Whether a show is running, and since when. | `on`: true or false, `since`?: whole number, `mac_asks`?: text |
+| `show` | `watch` | proposed | Whether a show is running, and since when. mac_asks: a question that waits at the Mac; the field goes away when it is answered. | `on`: true or false, `since`?: whole number, `mac_asks`?: text |
 | `projection` | `watch` | proposed | Whether the picture is on a display, and on which. | `on`: true or false, `display`?: text, `found`?: true or false |
 | `set_list` | `watch` | proposed | The projects of the set list, in order. | `items`: list of { `id`: id, `name`: text, `state`: `ready` or `missing`, `first_time`?: true or false }, `current`?: id |
 | `transport` | `watch` | proposed | Play state and position. See 6.4 for the running position. | `state`: `stopped` or `playing` or `paused`, `at`: number, `clock`: whole number, `length`?: number, `loop`?: true or false |
@@ -538,7 +631,18 @@ Mac → {"parts": {"controls": {"ctl_1": null, "ctl_2": null, "ctl_21": {"digits
 3. The person **holds for 1 second**. Then send `show.start` with the ticket. When the ticket is over, ask again and show the new answer before a new hold.
 4. To stop, the person **holds for 2 seconds**; the same for `projection.start` (1 second) and `projection.stop` (2 seconds). The hold is the app's job: the Mac can't see it. Use no Face ID here; it may fail in a dark hall.
 
-A phone can start a show that listens to an input only if that input is already open at the Mac. The show and the projection are two things: stopping the show doesn't close the projection. **If the phone is lost the show goes on.** After a stop the Mac may ask something of its own; `show.mac_asks` has the words. Show them: it can only be answered at the Mac.
+A phone can start a show that listens to an input only if that input is already open at the Mac. The show and the projection are two things: stopping the show doesn't close the projection, and the projection can be started and stopped without a show (2.1). **If the phone is lost the show goes on.** After a stop the Mac may ask something of its own; `show.mac_asks` has the words (2.5). It can only be answered at the Mac.
+
+From `recordings/projection-without-show.jsonl`:
+
+```
+app → {"args": {}, "id": "c9", "name": "projection.start", "seen": 10, "t": "cmd"}
+Mac → {"id": "c9", "seq": 11, "t": "done"}
+Mac → {"parts": {"projection": {"on": true}}, "seq": 11, "t": "state"}
+app → {"args": {}, "id": "c10", "name": "projection.stop", "t": "cmd"}
+Mac → {"id": "c10", "seq": 12, "t": "done"}
+Mac → {"parts": {"projection": {"on": false}}, "seq": 12, "t": "state"}
+```
 
 From `recordings/show-start.jsonl`:
 
@@ -799,19 +903,30 @@ All limits are proposed.
 | # | Build | Accepted when |
 |---|---|---|
 | 1 | Run the stand-in and the test client | `testclient` ends with 0 wrong |
-| 2 | Bytes, pairing code, state joining | every file in `vectors/` passes, the wrong ones too |
-| 3 | Pairing and login | pairs with the stand-in from the simulator; another fingerprint sends nothing; each case in 4.6 has its screen |
+| 2 | Bytes, pairing code, state joining | every file in `vectors/` passes, the wrong ones too. The files may be committed, in the test target only (see below) |
+| 3 | Pairing and login | pairs with the stand-in from the simulator; another fingerprint sends nothing; the name is asked for before the camera; each case in 2.3 has its screen; on a real phone, the Local Network question; forget a Mac |
 | 4 | The read-out | position within 0.15 s; old values are grey 5 s after `cut` |
-| 5 | Controls and transport | slider, switch, choice, button; `hold ctl_2`, `agent on` and `take on` show their lines; a button goes up when the app leaves the screen |
+| 5 | Controls and transport | slider, switch, choice, button; `hold ctl_2`, `agent on` and `take on` show their lines; a button goes up when the app leaves the screen; the two commands of 2.7 work in a test and show nothing |
 | 6 | Set list | loading, unsaved, missing file, end of list, a cue that is too late |
 | 7 | Coming back | `cut`, `busy 5`, `quit`, `remove`, and a stand-in that starts again with `--keep` |
-| 8 | Show and projection | needs the hold; a ticket that ran out; not ready; permission turned off in the middle |
-| 9 | iPad | controls and set list together; show state always in view |
-| 10 | Each permission off | every page with its one line; nothing empty |
+| 8 | Show and projection | needs the hold; a ticket that ran out; not ready; permission turned off in the middle; the projection stopped and started with no show; the notice stays until `answer` is typed into the stand-in |
+| 9 | iPad | three columns from 1,100 points, else the phone's layout; two columns only after the owner's yes |
+| 10 | Each permission off | every page with its words from section 2; nothing empty |
 | 11 | Writing and approving (planned) | hidden characters, wrong key, a text that changed, a question for the Mac |
 | 12 | Bluetooth (planned) | `--slow` first, then a device |
 
 For all: VoiceOver names on every control and meter, the largest text size, reduced motion, dark and light.
+
+### The test keys in your repository
+
+Some vectors hold private keys and secrets, made from public seed texts. They protect nothing. **These exact files may be committed**, and no other file with a key in it:
+
+| File in `vectors/` | Has |
+|---|---|
+| `fingerprint.json`, `login-signature.json`, `unlock-signature.json`, `approval-signature.json` | private test keys (`test_private`) |
+| `pairing-code.json`, `pairing-proof.json` | a test pairing secret |
+
+They belong to the **test target only**. They must never be in the app that ships: let a build check look into the finished app for these file names and for `test_private`, and fail if it finds one. If a scanner for secrets complains, allow these paths, not a pattern.
 
 ### Trying things with the stand-in
 
@@ -828,18 +943,21 @@ busy <seconds>, loadtime <seconds>
 cut                               drop every connection without a goodbye
 message | message hidden | message unknown, expire, project-closed
 question | question mac
+answer                            the person answers AV Gen's own question ("Keep the values?") at the Mac
 turn-off                          remote access is turned off
 quit                              AV Gen closes
 ```
 
 ## 13. What is proved, and what is not
 
-**Proved by running**, on one Mac over 127.0.0.1, with software keys: 157 checks of the test client; 1,962 checks of recorded messages against the schema; the vectors, with the kit's Swift code and again with Python and OpenSSL. `RemoteContract` and the style files compile for iOS 17.
+**Proved by running**, on one Mac over 127.0.0.1, with software keys: 175 checks of the test client; 1,978 checks of recorded messages against the schema; the vectors, with the kit's Swift code and again with Python and OpenSSL. `RemoteContract` and the style files compile for iOS 17.
 
 **Not proved:**
 - The Mac's side. It isn't written.
 - An app on an iPhone, an iPad or the simulator. None was built.
 - Secure Enclave keys and Face ID.
+- **The Local Network question.** Our test fakes the waiting: it tells `Link` "refused, local network denied" and then lets the connection through. Only a real phone can show whether iOS gives the reason `localNetworkDenied` while the question is open, whether it goes on by itself after Allow or needs `retry()`, and what it says after Don't Allow.
+- **Turning a Bonjour result into an address** (section 3). Not tried on any device. Report what you find.
 - Bonjour, and any network other than the Mac's own: Wi-Fi, cable, VPN.
 - Bluetooth. `--slow` only slows a local connection.
 - That the Mac can keep these rates while it draws a show.

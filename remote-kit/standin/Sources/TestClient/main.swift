@@ -2,7 +2,8 @@
 // Exit code 0: everything was as the contract says.
 import CryptoKit
 import Foundation
-import RemoteContract
+import Network
+@_spi(Testing) import RemoteContract
 
 setvbuf(stdout, nil, _IOLBF, 0)
 if let i = CommandLine.arguments.firstIndex(of: "--record"), CommandLine.arguments.count > i + 1 { recordings = URL(fileURLWithPath: CommandLine.arguments[i + 1]); try! FileManager.default.createDirectory(at: recordings!, withIntermediateDirectories: true) }
@@ -51,6 +52,29 @@ do {
     let t = StandIn("--allow"), s = Phone("Ana's iPhone", t.code()); var last: JSON?
     for _ in 0..<7 where why(last) != "too_many_tries" { s.connect(); if s.end == nil && s.nonce.count == 32 { s.send(s.loginMessage(device: "d_AAAAAAAAAAAAAAAAAAAAAA")) }; last = s.wait("bye") }
     check("six wrong logins: a pause", why(last) == "too_many_tries" && (last?["retry_ms"]?.int ?? 0) > 0); t.quit()
+}
+
+heading("The phone's name")
+do {
+    let m = StandIn("--allow"); func with(_ n: String) -> JSON? { let p = Phone(n, m.newCode()); p.connect(); p.send(p.pairMessage()); let a = p.wait(); let r = a?["t"] == "bye" ? a : p.wait("paired"); p.link.close(); return r }
+    _ = m.code(); check("iPhone, as it is filled in", with("iPhone")?["t"] == "paired"); check("a second one with the same name", with("iPhone")?["t"] == "paired")
+    check("64 characters", with(String(repeating: "é", count: 64))?["t"] == "paired"); check("letters of any script, and emoji", with("Zoë の iPhone 🎹")?["t"] == "paired")
+    expect("65 characters", with(String(repeating: "a", count: 65)), "bad_message"); expect("an empty name", with(""), "bad_message"); m.quit()
+}
+
+heading("Waiting for the Local Network question (the waiting is faked)")
+do {
+    let m = StandIn("--allow"), c = m.code(), q = DispatchQueue(label: "wait"), no = NWConnection.State.waiting(.posix(.EHOSTUNREACH))
+    func link(_ patience: Double, port: UInt16? = nil) -> Link { Link(host: .init(c.hosts[0]), port: .init(rawValue: port ?? c.port)!, fingerprint: c.fingerprint, queue: q, patience: patience) }
+    final class Seen: @unchecked Sendable { var waits: [Bool] = [], end: Link.End?, hello = false }
+    func watch(_ l: Link) -> Seen { let s = Seen(); l.onWaiting = { s.waits.append($0) }; l.onEnd = { s.end = $0 }; l.onMessage = { if $0["t"] == "hello" { s.hello = true } }; return s }
+    func until(_ n: Double, _ f: @escaping () -> Bool) -> Bool { let u = Date().addingTimeInterval(n); while !q.sync(execute: f) { if Date() > u { return false }; Thread.sleep(forTimeInterval: 0.02) }; return true }
+    let a = link(5), s = watch(a); a.pretend(no, reason: .localNetworkDenied); a.pretend(no, reason: .localNetworkDenied); Thread.sleep(forTimeInterval: 1)
+    check("refused while the question is open: still waiting, and the app is told", q.sync { s.end == nil && s.waits == [true, true] })
+    a.start(); check("then allowed: the same connection opens and hello comes", until(5) { s.hello }); Thread.sleep(forTimeInterval: 4.5); check("the time limit doesn't end it later", q.sync { s.end == nil }); a.close()
+    let b = link(1), t = watch(b); b.pretend(no, reason: .localNetworkDenied); check("never allowed: it ends after its patience as localNetworkDenied", until(3) { t.end == .localNetworkDenied })
+    let d = link(1), u = watch(d); d.pretend(no, reason: nil); check("no way there, and no reason given: it waits too", q.sync { true } && until(1) { u.waits == [false] } && q.sync { u.end == nil }); check("and then ends as refused", until(3) { if case .refused = u.end { return true }; return false })
+    let e = link(60, port: 1), v = watch(e); e.start(); check("nobody listens there (not faked): it ends at once", until(3) { if case .refused = v.end { return true }; return false }); m.quit()
 }
 
 heading("Controls and the transport")
@@ -111,6 +135,10 @@ do {
     expect("start", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!, "save": true]), "done"); check("it runs, and the project was saved", p.until { $0.parts["show"]?["on"] == true && $0.parts["project"]?["unsaved"] == false }); p.stopRecord("show-start")
     expect("look while it runs", p.cmd("show.prepare"), "show_on"); m.type("unsaved on"); _ = p.until { $0.parts["project"]?["unsaved"] == true }; expect("a cue with unsaved changes during a show", p.cmd("cue.next"), "unsaved_in_show")
     expect("project it", p.cmd("projection.start"), "done"); expect("stop projecting", p.cmd("projection.stop"), "done"); p.startRecord(); expect("stop the show", p.cmd("show.stop"), "done"); _ = p.until { $0.parts["show"]?["on"] == false }; p.stopRecord("show-stop"); expect("stop it again", p.cmd("show.stop"), "show_off")
+    p.startRecord(); expect("project without a show", p.cmd("projection.start"), "done"); _ = p.until { $0.parts["projection"]?["on"] == true }; expect("stop it without a show", p.cmd("projection.stop"), "done"); _ = p.until { $0.parts["projection"]?["on"] == false }; p.stopRecord("projection-without-show")
+    p.cmd("projection.start"); p.cmd("show.start", ["ticket": p.cmd("show.prepare")!["data"]!["ticket"]!]); _ = p.until { $0.parts["show"]?["on"] == true }; p.cmd("control.set", ["id": "ctl_1", "value": 0.4]); p.startRecord(); p.cmd("show.stop")
+    check("the show stops, the projection stays, and the Mac asks something", p.until { $0.parts["show"]?["on"] == false && $0.parts["show"]?["mac_asks"] == "Keep the values?" && $0.parts["projection"]?["on"] == true })
+    Thread.sleep(forTimeInterval: 1); check("the words stay until it is answered", p.look { $0.parts["show"]?["mac_asks"] != nil }); m.type("answer"); check("answered at the Mac: the words are taken away", p.until { $0.parts["show"]?["mac_asks"] == nil && $0.parts["show"]?["on"] == false }); p.stopRecord("mac-asks"); p.cmd("projection.stop")
     m.type("display off"); _ = p.until { $0.parts["projection"]?["found"] == false }; expect("no display", p.cmd("projection.start"), "display_missing"); m.type("display on")
     t = p.cmd("show.prepare"); m.type("agent on"); expect("something changed after the look", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!]), "changed"); p.startRecord(); t = p.cmd("show.prepare"); p.stopRecord("show-not-ready"); check("not ready, and why", t?["data"]?["ready"] == false); expect("start anyway", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!]), "not_ready"); m.type("agent off")
     t = p.cmd("show.prepare"); p.startRecord(); Thread.sleep(forTimeInterval: 15.2); expect("a ticket after 15 seconds", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!]), "ticket_over"); p.stopRecord("show-ticket-over")
