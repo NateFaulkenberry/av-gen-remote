@@ -77,6 +77,13 @@ import Testing
         #expect(opener.calls.withLock { $0 }.isEmpty)
     }
 
+    /// The person chose "Don't Allow Paste", or there is no text on the clipboard. The app can't tell which.
+    @Test func nothingToPaste() {
+        let model = model(paste: nil)
+        model.paste()
+        #expect(model.failure?.sentence() == "AV Gen couldn't read the code" && model.failure?.button == .scanAgain)
+    }
+
     @Test func pairing() async {
         let model = model()
         model.read(code.text)

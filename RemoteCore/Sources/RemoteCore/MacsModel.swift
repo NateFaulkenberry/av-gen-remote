@@ -133,7 +133,9 @@ public protocol Camera: Sendable {
         }
     }
 
-    public func paste() { read(clipboard() ?? "") }
+    public func paste() {
+        if let text = clipboard() { read(text) } else { fail(.pasteRefused) }
+    }
 
     /// Text from the camera or the clipboard.
     public func read(_ text: String) {

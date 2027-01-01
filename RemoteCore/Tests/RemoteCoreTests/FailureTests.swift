@@ -25,6 +25,7 @@ import Testing
             (.cameraRefused, .notAllowed, "AV Gen may not use the camera", .openSettings, .pasteCode),
             (.connecting(.unreachable), .warning, "Studio Mac doesn't answer", .tryAgain, nil),
             (.notOurCode, .warning, "This is not a code from AV Gen", .scanAgain, nil),
+            (.pasteRefused, .warning, "AV Gen couldn't read the code", .scanAgain, nil),
             (.codeOfAnotherVersion, .warning, "Update AV Gen on this iPhone", .scanAgain, nil),
             (bye(.badMessage), .warning, "Something went wrong in AV Gen on this iPhone", .tryAgain, nil),
             (bye(.tooBig), .warning, "Something went wrong in AV Gen on this iPhone", .tryAgain, nil),
