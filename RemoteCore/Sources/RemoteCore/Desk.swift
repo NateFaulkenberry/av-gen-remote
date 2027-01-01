@@ -79,6 +79,9 @@ struct Desk {
 
     // MARK: Hearing
 
+    /// The command that an answer is about.
+    func command(_ id: String) -> Command? { waiting[id] }
+
     mutating func done(_ done: MacMessage.Done, joined seq: Int) {
         switch waiting.removeValue(forKey: done.id) {
         case .set(let control, _):

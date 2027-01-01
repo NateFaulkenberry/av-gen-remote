@@ -1,7 +1,7 @@
 import RemoteCore
 import SwiftUI
 
-/// An open connection: the header, the pages in their tabs, and the transport above the tabs. The set list comes with section 12, step 6.
+/// An open connection: the header, the pages in their tabs, and the transport above the tabs.
 struct ConnectedView: View {
     let model: MacsModel
     @Environment(\.dynamicTypeSize) private var textSize
@@ -16,6 +16,7 @@ struct ConnectedView: View {
             TabView {
                 Tab("Show", systemImage: "dot.radiowaves.left.and.right") { page(ShowPage(model: model)) }
                 Tab("Controls", systemImage: "slider.horizontal.3") { page(ControlsPage(model: model)) }
+                Tab("Set list", systemImage: "music.note.list") { page(SetListPage(model: model)) }
             }
             .tint(Color.avgen.accent)
             // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
@@ -57,7 +58,16 @@ struct ConnectedView: View {
         }
     }
 
-    private var project: some View { Text(model.readOut.project ?? "No project").font(.avgen.title).lineLimit(2).accessibilityAddTraits(.isHeader) }
+    /// With a dot while it has unsaved changes.
+    private var project: some View {
+        let name = model.readOut.project ?? "No project"
+        return HStack(spacing: AVGenSpace.group) {
+            Text(name).font(.avgen.title).lineLimit(2)
+            if model.readOut.isUnsaved { Circle().fill(Color.avgen.dirty).frame(width: 8, height: 8) }
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(model.readOut.isUnsaved ? "\(name), unsaved changes" : name)
+        .accessibilityAddTraits([.isHeader, .isStaticText])
+    }
     private var link: some View { LinkLabel(link: model.shown?.link, liveness: model.liveness) }
 
     private var macs: some View {

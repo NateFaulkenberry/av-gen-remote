@@ -376,6 +376,95 @@ import Testing
         #expect(model.value(of: model.readOut.controls[0]) == 0.5 && !model.isUsable)
     }
 
+    // MARK: the set list (handoff 7.4)
+
+    private func withSetList(current: String = "b", _ project: [String: JSON] = [:], _ more: [String: JSON] = [:]) async -> MacsModel {
+        let open: [String: JSON] = ["id": .string(current), "name": "Night Harbor", "unsaved": false]
+        let items: JSON = [["id": "a", "name": "Tidal", "state": "missing"], ["id": "b", "name": "Night Harbor", "state": "ready"], ["id": "c", "name": "Glass Garden", "state": "ready"]]
+        return await withControls(["project": .object(open.merging(project) { $1 }), "set_list": ["items": items, "current": .string(current)]].merging(more) { $1 })
+    }
+
+    private func refuse(_ why: String) { opener.say(["t": "no", "id": commands().last?["id"] ?? "", "why": .string(why), "say": "No."]) }
+
+    @Test func aCueSaysWhatWasSeen() async {
+        let model = await withSetList()
+        model.cue("c")
+        #expect(commands().last?["name"]?.string == "cue" && commands().last?["args"] == ["id": "c"] && commands().last?["seen"]?.int == 24)
+        model.cueNext()
+        #expect(commands().last?["name"]?.string == "cue.next" && commands().last?["args"] == [:])
+    }
+
+    /// What is open, what isn't found and what isn't there can't be cued.
+    @Test func whatCannotBeCued() async {
+        let model = await withSetList()
+        #expect(!model.canCuePrevious && model.canCueNext)
+        model.cuePrevious()
+        model.cue("a")
+        model.cue("b")
+        #expect(commands().isEmpty)
+        let last = await withSetList(current: "c")
+        #expect(last.canCuePrevious && !last.canCueNext)
+    }
+
+    @Test func unsavedChangesAreAskedAbout() async {
+        let model = await withSetList(["unsaved": true])
+        model.cueNext()
+        refuse("unsaved")
+        await until { model.unsavedQuestion != nil }
+        #expect(model.unsavedQuestion?.open == "Night Harbor" && model.unsavedQuestion?.next == "Glass Garden" && model.said == nil)
+        let first = commands().last?["id"]
+        model.saveAndSwitch()
+        #expect(commands().last?["name"]?.string == "cue.next" && commands().last?["args"] == ["unsaved": "save"] && commands().last?["id"] != first)
+        #expect(model.unsavedQuestion == nil)
+    }
+
+    @Test func cancelLeavesEverythingAsItWas() async {
+        let model = await withSetList(["unsaved": true])
+        model.cue("c")
+        refuse("unsaved")
+        await until { model.unsavedQuestion != nil }
+        model.keepOpen()
+        #expect(model.unsavedQuestion == nil && commands().count == 1)
+    }
+
+    /// Somebody at the Mac was faster: the question is about a project that isn't open any more.
+    @Test func theQuestionGoesWithItsProject() async {
+        let model = await withSetList(["unsaved": true])
+        model.cue("c")
+        refuse("unsaved")
+        await until { model.unsavedQuestion != nil }
+        opener.say(["t": "state", "seq": 30, "parts": ["project": ["id": "c", "name": "Glass Garden", "unsaved": false], "set_list": ["current": "c"]]])
+        await until { model.unsavedQuestion == nil }
+        model.saveAndSwitch()
+        #expect(commands().count == 1)
+    }
+
+    @Test func aCueThatIsTooLateChangesNothing() async {
+        let model = await withSetList()
+        model.cue("c")
+        refuse("changed")
+        opener.say(["t": "state", "seq": 31, "parts": ["project": ["scene": "Later"]]])
+        await until { model.readOut.scene == "Later" }
+        #expect(commands().count == 1 && model.said == nil && model.unsavedQuestion == nil)
+    }
+
+    /// During a show nothing can be saved, and there is no way past it from here.
+    @Test func unsavedDuringAShow() async {
+        let model = await withSetList(["unsaved": true], ["show": ["on": true, "since": 1]])
+        #expect(model.setListWaitsForTheShow && !model.canCueNext)
+        model.cue("c")
+        #expect(commands().isEmpty)
+    }
+
+    @Test func loadingCanBeCanceledAndNothingElse() async {
+        let model = await withSetList(["loading": ["id": "c", "name": "Glass Garden"]])
+        #expect(!model.canCueNext && model.canCancelOpening)
+        model.cue("c")
+        #expect(commands().isEmpty)
+        model.cancelOpening()
+        #expect(commands().map { $0["name"]?.string } == ["open.cancel"])
+    }
+
     // MARK: the Local Network question (handoff 3)
 
     @Test func allowedAfterTheQuestion() async {

@@ -124,6 +124,8 @@ struct PageNotice: View {
     let model: MacsModel
     /// On the page with the controls: why they are grayed.
     var saysWhoWaits = false
+    /// What the page itself has to say.
+    var more: String?
 
     var body: some View {
         switch model.liveness {
@@ -140,6 +142,8 @@ struct PageNotice: View {
                 }
             } else if model.readOut.isMinimized {
                 Notice(symbol: "desktopcomputer", text: "AV Gen is minimized on the Mac, so nothing moves.")
+            } else if let more {
+                Notice(symbol: "exclamationmark.triangle", text: more)
             } else if let said = model.said {
                 Notice(symbol: "exclamationmark.triangle", text: said).onAppear { AccessibilityNotification.Announcement(said).post() }
             }

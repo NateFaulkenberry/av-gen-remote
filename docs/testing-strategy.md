@@ -46,3 +46,4 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | `RemoteCore`, 123 tests: also every command of step 5 against a real stand-in | pass |
 | 1 January 2027 | UI tests of steps 3 to 5, iPhone 18 Pro and iPad Pro 11-inch, iOS 27.3 simulators, 14 tests on each. The first run on the iPad found that a tap in the open "Look" menu was lost when the Mac sent something at that moment; the menu is now made anew only for its own values | pass |
 | 1 January 2027 | **Controls on the iPhone 11:** the owner was given a list to try by hand (sliders, menu, switch, buttons, leaving the app with a button down, the transport) and had no complaints. Seen for certain: "Held at the Mac" under Fog, and all controls held while an agent worked and while a take played | works; not tried on the iPad |
+| 1 January 2027 | Step 6: `RemoteCore`, 133 tests; UI tests, 17 on each of the two simulators | pass |

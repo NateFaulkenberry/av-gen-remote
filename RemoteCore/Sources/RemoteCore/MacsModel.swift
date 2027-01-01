@@ -80,6 +80,13 @@ public protocol Camera: Sendable {
     public private(set) var meters: [Meter] = []
     /// What the Mac said to the last command, for a few seconds.
     public private(set) var said: String?
+    /// A cue that waits for the person, because the open project has unsaved changes.
+    public struct UnsavedQuestion: Equatable, Sendable {
+        public let open: String, next: String
+        fileprivate let project: String?, cue: Command
+    }
+
+    public private(set) var unsavedQuestion: UnsavedQuestion?
     private var desk = Desk()
 
     private let opener: any Opener
@@ -293,6 +300,53 @@ public protocol Camera: Sendable {
     public func go(toState id: String) { if isUsable { send(.goToState(id)) } }
     public func recall(preset id: String) { if isUsable { send(.recallPreset(id)) } }
 
+    // MARK: The set list (section 7.4)
+
+    /// Unsaved changes can't be saved during a show, so no other project can be opened.
+    public var setListWaitsForTheShow: Bool { readOut.isShowOn && readOut.isUnsaved }
+
+    public func canCue(_ entry: ReadOut.Entry) -> Bool { isUsable && !setListWaitsForTheShow && !entry.isMissing && entry.id != readOut.openEntry }
+    public var canCueNext: Bool { neighbor(1).map(canCue) ?? false }
+    public var canCuePrevious: Bool { neighbor(-1).map(canCue) ?? false }
+    /// Also while everything else waits for the loading.
+    public var canCancelOpening: Bool { current != nil && liveness == .live && readOut.can?.contains(.control) == true && readOut.loading != nil }
+
+    public func cue(_ id: String) { if readOut.setList.contains(where: { $0.id == id && canCue($0) }) { send(.cue(project: id)) } }
+    public func cueNext() { if canCueNext { send(.cueNext()) } }
+    public func cuePrevious() { if canCuePrevious { send(.cuePrevious()) } }
+    public func cancelOpening() { if canCancelOpening { send(.cancelOpening) } }
+
+    /// "Save and switch": the same cue again, as a new command.
+    public func saveAndSwitch() {
+        guard let question = unsavedQuestion else { return }
+        unsavedQuestion = nil
+        guard isUsable else { return }
+        switch question.cue {
+        case .cue(let id, _): send(.cue(project: id, saving: true))
+        case .cueNext: send(.cueNext(saving: true))
+        case .cuePrevious: send(.cuePrevious(saving: true))
+        default: break
+        }
+    }
+
+    public func keepOpen() { unsavedQuestion = nil }
+
+    private func neighbor(_ step: Int) -> ReadOut.Entry? {
+        guard let index = readOut.setList.firstIndex(where: { $0.id == readOut.openEntry }), readOut.setList.indices.contains(index + step) else { return nil }
+        return readOut.setList[index + step]
+    }
+
+    private func ask(about cue: Command) {
+        let next: ReadOut.Entry? = switch cue {
+        case .cue(let id, _): readOut.setList.first { $0.id == id }
+        case .cueNext: neighbor(1)
+        case .cuePrevious: neighbor(-1)
+        default: nil
+        }
+        guard let next else { return }
+        unsavedQuestion = UnsavedQuestion(open: readOut.project ?? "The open project", next: next.name, project: readOut.openEntry, cue: cue)
+    }
+
     private func send(_ command: Command) {
         guard let current else { return }
         said = nil
@@ -501,6 +555,7 @@ public protocol Camera: Sendable {
     private func refused(_ no: MacMessage.Refusal) {
         // The app's own faults (section 8.1). Nothing of the person's is in them.
         if let reason = no.reason, [.badArguments, .idReused, .wrongKind, .badValue, .tooFast].contains(reason) { Self.log.fault("refused: \(reason.rawValue, privacy: .public)") }
+        if no.reason == .unsaved, let cue = desk.command(no.id) { ask(about: cue) }
         if let sentence = desk.no(no) { say(sentence) }
     }
 
@@ -514,6 +569,7 @@ public protocol Camera: Sendable {
         desk.joined(state.seq)
         desk.keepOnly(Set(readOut.controls.filter(\.isFree).map(\.id)))
         if !transportIsUsable { desk.endSong() }
+        if let question = unsavedQuestion, question.project != readOut.openEntry || !isUsable { unsavedQuestion = nil }
         if !isUsable { desk.dropAll() }
     }
 
@@ -586,6 +642,7 @@ public protocol Camera: Sendable {
         nextMove?.cancel()
         nextMove = nil
         said = nil
+        unsavedQuestion = nil
         desk = Desk()
         current = nil
     }

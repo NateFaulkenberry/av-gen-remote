@@ -74,6 +74,8 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 | K28 | 4 | §3, "The Local Network question" | If Local Network was refused earlier, iOS asks nothing and refuses at once. Pairing with a new Mac then shows "Connecting" for up to 60 seconds, because the app never stops being active and so `retry()` is never called. | **Decided by the owner, 1 January 2027:** if the app has stayed active for 5 seconds after the refusal, no question is on the screen, so "AV Gen may not use the local network" is shown then. A question is never hurried: while it is there, the app isn't active. With a known Mac it is 5 seconds already, as §3 says. |
 | K29 | 4 | `screens/2`, §6.3 (`performance`) | "0 dropped" and "99% even" are green on the drawing. Nothing says at which values they stop being green, or what color comes then. | **Decided by the owner, 1 January 2027:** dropped is amber (`warning`) from 1, even is amber below 95%; otherwise green. The percent is cut, not rounded, so that 94.9 doesn't read as an amber 95. |
 | K30 | 4 | `screens/2`, §5.2 (`meters`) | "Left" and "Right" are drawn, but `channels` may have another count. | **Decided by the owner, 1 January 2027:** "Channel 1", "Channel 2" and so on, if there aren't exactly two. |
+| K31 | 4 | §6.3 (`project.load_error`), `screens/4` | A project that fails to open isn't drawn, and the stand-in never sends it. | **Asked, not decided.** Until then the Notice part on the Set list page: "Tidal didn't open." and the Mac's own sentence. Tested only in the core, with a made-up message. |
+| K32 | 4 | §6.3 (`set_list.items[].first_time`) | What it means and what the app shows for it isn't said. | It is ignored. |
 
 ## Edition 4 against the answers
 

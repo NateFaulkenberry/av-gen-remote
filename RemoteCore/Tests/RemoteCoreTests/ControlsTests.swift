@@ -37,8 +37,17 @@ import Testing
             "access": ["can": ["watch", "control", "fly"]], "app": ["wait": "take_playing"],
         ])
         #expect(all.states == [.init(id: "sta_1", name: "Calm")] && all.presets == [.init(id: "pre_1", name: "Soft")])
-        #expect(all.can == [.watch, .control] && all.wait == .takePlaying && all.loading == "Glass Garden")
+        #expect(all.can == [.watch, .control] && all.wait == .takePlaying && all.loading == .init(id: "prj_2", name: "Glass Garden"))
         #expect(readOut([:]).can == nil)
+    }
+
+    @Test func theSetList() {
+        let all = readOut([
+            "project": ["id": "prj_1", "unsaved": true, "load_error": ["name": "Tidal", "say": "The file can't be read."]], "show": ["on": true],
+            "set_list": ["items": [["id": "prj_1", "name": "Night Harbor", "state": "ready"], ["id": "prj_3", "name": "Tidal", "state": "missing"], ["name": "?"]], "current": "prj_1"],
+        ])
+        #expect(all.setList == [.init(id: "prj_1", name: "Night Harbor", isMissing: false), .init(id: "prj_3", name: "Tidal", isMissing: true)])
+        #expect(all.openEntry == "prj_1" && all.isUnsaved && all.isShowOn && all.loadError == .init(name: "Tidal", say: "The file can't be read."))
     }
 }
 
@@ -225,6 +234,29 @@ import Testing
             model.stop()
             try await until { model.readOut.transport?.state == .stopped && model.position(at: .now) == 0 }
             #expect(model.said == nil)
+        }
+
+        @Test func theSetList() async throws {
+            let mac = try StandIn("--allow"), model = try await connected(mac)
+            defer { model.wentToBackground() }
+            try await mac.type("loadtime 0.5")
+            model.cueNext()
+            try await until { model.readOut.loading?.name == "Glass Garden" }
+            model.cancelOpening()
+            try await until { model.readOut.loading == nil }
+            #expect(model.readOut.project == "Night Harbour")
+            try await mac.type("unsaved on")
+            try await until { model.readOut.isUnsaved }
+            model.cue("prj_4")
+            try await until { model.unsavedQuestion != nil }
+            model.saveAndSwitch()
+            try await until { model.readOut.project == "Paper Birds" && model.readOut.openEntry == "prj_4" }
+            #expect(model.readOut.controls.map(\.label) == ["Wind", "Flock"] && !model.readOut.isUnsaved)
+            // Tidal, before it, has no file; Last Train is the end.
+            #expect(!model.canCuePrevious && model.canCueNext)
+            model.cueNext()
+            try await until { model.readOut.project == "Last Train" }
+            #expect(model.canCuePrevious && !model.canCueNext && model.said == nil)
         }
 
         @Test func aControlHeldAtTheMac() async throws {

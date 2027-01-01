@@ -30,18 +30,37 @@ public struct ReadOut: Equatable, Sendable {
     public private(set) var can: Set<Permission>?
     public private(set) var wait: Wait?
     /// The project that is being opened.
-    public private(set) var loading: String?
+    public private(set) var loading: Named?
+    public private(set) var loadError: LoadError?
+    public private(set) var isUnsaved = false
+    public private(set) var isShowOn = false
+    public private(set) var setList: [Entry] = []
+    /// The one of the set list that is open.
+    public private(set) var openEntry: String?
     public private(set) var controls: [Control] = []
     public private(set) var states: [Named] = []
     public private(set) var presets: [Named] = []
 
     /// Why nothing can be moved for now.
     public enum Wait: String, Sendable { case agentWorking = "agent_working", takePlaying = "take_playing" }
+    /// The old project stayed open.
+    public struct LoadError: Equatable, Sendable { public let name: String, say: String }
+    public struct Entry: Identifiable, Equatable, Sendable { public let id: String, name: String, isMissing: Bool }
     public struct Named: Identifiable, Equatable, Sendable {
         public let id: String, name: String
 
+        init(id: String, name: String) {
+            self.id = id
+            self.name = name
+        }
+
+        init?(_ part: JSON?) {
+            guard let id = part?["id"]?.string, let name = part?["name"]?.string else { return nil }
+            self.init(id: id, name: name)
+        }
+
         static func all(_ part: JSON?) -> [Named] {
-            (part?.array ?? []).compactMap { one in one["id"]?.string.flatMap { id in one["name"]?.string.map { Named(id: id, name: $0) } } }
+            (part?.array ?? []).compactMap { Named($0) }
         }
     }
 
@@ -60,7 +79,14 @@ public struct ReadOut: Equatable, Sendable {
         }
         can = parts["access"]?["can"]?.array.map { Set($0.compactMap { $0.string.flatMap(Permission.init) }) }
         wait = parts["app"]?["wait"]?.string.flatMap(Wait.init)
-        loading = parts["project"]?["loading"]?["name"]?.string
+        loading = Named(parts["project"]?["loading"])
+        if let error = parts["project"]?["load_error"], let name = error["name"]?.string, let say = error["say"]?.string { loadError = LoadError(name: name, say: say) }
+        isUnsaved = parts["project"]?["unsaved"]?.bool ?? false
+        isShowOn = parts["show"]?["on"]?.bool ?? false
+        setList = (parts["set_list"]?["items"]?.array ?? []).compactMap { one in
+            Named(one).map { Entry(id: $0.id, name: $0.name, isMissing: one["state"]?.string == "missing") }
+        }
+        openEntry = parts["set_list"]?["current"]?.string
         controls = Control.all(parts["controls"])
         states = Named.all(parts["project"]?["states"])
         presets = Named.all(parts["project"]?["presets"])
