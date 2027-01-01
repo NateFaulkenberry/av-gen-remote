@@ -13,7 +13,7 @@
 
 **Network framework**
 - The newer `NetworkConnection` needs iOS 26 ([WWDC25](https://developer.apple.com/videos/play/wwdc2025/250/)). A developer reports that its WebSocket receive fails on ping and pong ([forum](https://developer.apple.com/forums/thread/808899)). We stay with `NWConnection`, which the handoff names and the stand-in proves.
-- Developers report that iOS 26.0 and the 26.1 beta cancelled TLS connections to local devices with self-signed certificates while iCloud Private Relay was on ([forum](https://developer.apple.com/forums/topics/app-and-system-services?page=3&sortBy=newest&sortOrder=DESC)). No answer from Apple was found. This is exactly our kind of connection, so it is a device test.
+- Developers report that iOS 26.0 and the 26.1 beta canceled TLS connections to local devices with self-signed certificates while iCloud Private Relay was on ([forum](https://developer.apple.com/forums/topics/app-and-system-services?page=3&sortBy=newest&sortOrder=DESC)). No answer from Apple was found. This is exactly our kind of connection, so it is a device test.
 
 **Background.** A connection doesn't survive suspension ([Apple DTS on the forum](https://developer.apple.com/forums/thread/757385)). Handoff §9 already closes it on leaving and resumes on return. We ask for no background mode.
 
@@ -51,7 +51,7 @@ GitHub's `xcode-27` image ([contents](https://github.com/actions/runner-images/b
 | Keys, signatures | CryptoKit, Security | named by the handoff |
 | QR code | VisionKit or AVFoundation, Apple's | no library needed; choose in step 3 |
 | Byte formats, state joining | the kit's `RemoteContract`, as a local package | the same code that both sides are tested with |
-| Project file | an Xcode project with synchronised folders | no generator to install |
+| Project file | an Xcode project with synchronized folders | no generator to install |
 | Format | SwiftFormat, in CI and locally | already on the build machine |
 
 **No third-party code goes into the app.**
