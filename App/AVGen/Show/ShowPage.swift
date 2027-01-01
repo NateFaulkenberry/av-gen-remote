@@ -10,7 +10,7 @@ struct ShowPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: AVGenSpace.inset) {
-                notice
+                PageNotice(model: model)
                 now
                 // Nothing is drawn while the window is minimized, so these say nothing then.
                 if let performance = readOut.performance, !readOut.isMinimized { tiles(performance) }
@@ -24,18 +24,6 @@ struct ShowPage: View {
 
     private var readOut: ReadOut { model.readOut }
     private var isOld: Bool { model.liveness != .live }
-
-    /// At most one: the most important (STYLE, "Notice").
-    @ViewBuilder private var notice: some View {
-        switch model.liveness {
-        case .lost:
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.")
-            }
-        case .busy: Notice(symbol: "hourglass", text: "\(model.shown?.name ?? "The Mac") is busy")
-        case .live: if readOut.isMinimized { Notice(symbol: "desktopcomputer", text: "AV Gen is minimized on the Mac, so nothing moves.") }
-        }
-    }
 
     private var now: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -131,17 +119,46 @@ struct Card: ViewModifier {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: AVGenRadius.card) }
 }
 
-/// One line with a mark. At most one on a screen.
+/// What the person must know before they read the page. At most one: the most important (STYLE, "Notice").
+struct PageNotice: View {
+    let model: MacsModel
+    /// On the page with the controls: why they are grayed.
+    var saysWhoWaits = false
+
+    var body: some View {
+        switch model.liveness {
+        case .lost:
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.")
+            }
+        case .busy: Notice(symbol: "hourglass", text: "\(model.shown?.name ?? "The Mac") is busy")
+        case .live:
+            if saysWhoWaits, let wait = model.readOut.wait {
+                switch wait {
+                case .agentWorking: Notice(symbol: "sparkles", text: "An agent is working. Controls are back when it finishes.", isWarning: false)
+                case .takePlaying: Notice(symbol: "play", text: "A take is playing. Stop it at the Mac to use the controls.", isWarning: false)
+                }
+            } else if model.readOut.isMinimized {
+                Notice(symbol: "desktopcomputer", text: "AV Gen is minimized on the Mac, so nothing moves.")
+            } else if let said = model.said {
+                Notice(symbol: "exclamationmark.triangle", text: said).onAppear { AccessibilityNotification.Announcement(said).post() }
+            }
+        }
+    }
+}
+
+/// One line with a mark.
 struct Notice: View {
     let symbol: String, text: String
+    var isWarning = true
 
     var body: some View {
         HStack(spacing: AVGenSpace.inset) {
-            Image(systemName: symbol).foregroundStyle(Color.avgen.warning)
+            Image(systemName: symbol).foregroundStyle(isWarning ? Color.avgen.warning : Color.avgen.textMuted)
             Text(text).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(AVGenSpace.inset).frame(minHeight: AVGenSpace.touch)
-        .background(Color.avgen.card, in: shape).overlay { shape.stroke(Color.avgen.warning) }
+        .background(Color.avgen.card, in: shape).overlay { shape.stroke(isWarning ? Color.avgen.warning : Color.avgen.border) }
         .accessibilityElement(children: .combine)
     }
 
@@ -150,5 +167,5 @@ struct Notice: View {
 
 extension View {
     /// An old value: 42 % (STYLE, "Old values").
-    func old(_ isOld: Bool) -> some View { opacity(isOld ? 0.42 : 1) }
+    func old(_ isOld: Bool) -> some View { compositingGroup().opacity(isOld ? 0.42 : 1) }
 }

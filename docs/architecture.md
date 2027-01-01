@@ -20,6 +20,8 @@ App (SwiftUI, main actor)      screens, parts, adaptive layout
 | `MacsModel` (`@Observable`) | from "No Mac yet" to an open connection: which page is shown, and why |
 | `Failure` | the table of §2.3: mark, sentence and button for each failure |
 | `ReadOut`, `Transport` | the joined JSON as typed values for the Show page, and where the song is now. What the Mac didn't say is nil |
+| `Control` | one of the project's controls. A kind that isn't known, or a slider without a range, is left out |
+| `Desk` | the commands on their way. It keeps the finger's value on the screen until the Mac's state has it (`done.seq`), sends at most 30 slider moves a second (10 over Bluetooth, the newest only), and knows which buttons are down |
 | `Pulse` | pings, silence, busy, and the Mac's clock |
 | `Needle` | how a meter moves |
 | `AppModel` (`@Observable`) | what the screens read, and what they may offer |

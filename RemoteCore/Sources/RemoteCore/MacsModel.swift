@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 import RemoteContract
 
 /// What opens a connection to a Mac. `Handshake`, or a fake in a test.
@@ -77,6 +78,9 @@ public protocol Camera: Sendable {
     public private(set) var shown: Shown?
     public private(set) var readOut = ReadOut()
     public private(set) var meters: [Meter] = []
+    /// What the Mac said to the last command, for a few seconds.
+    public private(set) var said: String?
+    private var desk = Desk()
 
     private let opener: any Opener
     private let vault: any Vault
@@ -96,6 +100,8 @@ public protocol Camera: Sendable {
     private var session: Task<Void, Never>?
     private var ping: Task<Void, Never>?
     private var pulse: Pulse?
+    private var nextMove: Task<Void, Never>?
+    private var saying: Task<Void, Never>?
     /// False after a login until the whole state is there. Until then the screen shows old values.
     private var hasState = false
     private var wantsMeters = false
@@ -189,7 +195,10 @@ public protocol Camera: Sendable {
         home()
     }
 
-    public func showList() { page = .list }
+    public func showList() {
+        letGo()
+        page = .list
+    }
 
     public func choose(_ mac: PairedMac) {
         if current?.mac.id == mac.id { page = .open } else { go(to: .mac(mac)) }
@@ -217,17 +226,114 @@ public protocol Camera: Sendable {
     /// Seconds into the song. It stands still when the Mac is gone.
     public func position(at now: Pulse.Moment) -> Double? {
         guard let pulse, let transport = readOut.transport else { return nil }
+        if let song = desk.song { return song }
         return transport.position(macClock: pulse.macClock(at: liveness == .lost ? pulse.lastHeard : now))
     }
 
     /// Since the Mac was last heard.
     public func silence(at now: Pulse.Moment) -> Duration { pulse?.silence(at: now) ?? .zero }
 
+    // MARK: Controls and transport (sections 7.1 and 7.2)
+
+    /// Whether the controls, states and presets do anything now.
+    public var isUsable: Bool {
+        current != nil && liveness == .live && readOut.can?.contains(.control) == true && readOut.wait == nil && readOut.loading == nil
+    }
+
+    /// The engine stands still while the window is minimized.
+    public var transportIsUsable: Bool { isUsable && !readOut.isMinimized && readOut.transport != nil }
+
+    /// The finger's value as long as the Mac doesn't have it yet, otherwise the Mac's.
+    public func value(of control: Control) -> Double { desk.value(of: control.id) ?? control.value }
+
+    /// A slider under the finger. `endMove` when it lifts.
+    public func move(_ control: String, to value: Double) {
+        guard isUsable, readOut.controls.contains(where: { $0.id == control && $0.isFree }) else { return }
+        desk.move(control, to: value)
+        sendMoves()
+    }
+
+    public func endMove(_ control: String) {
+        desk.endMove(control)
+        sendMoves()
+    }
+
+    /// A switch or a choice.
+    public func set(_ control: String, to value: Double) {
+        move(control, to: value)
+        endMove(control)
+    }
+
+    public func press(_ control: String) {
+        guard isUsable, !desk.held.contains(control) else { return }
+        send(.press(control: control))
+    }
+
+    public func isHeld(_ control: String) -> Bool { desk.held.contains(control) }
+
+    /// Always sent when it was pressed, whatever has changed since.
+    public func release(_ control: String) {
+        if desk.held.contains(control) { send(.release(control: control)) }
+    }
+
+    public func play() { if transportIsUsable { send(.play) } }
+    public func pause() { if transportIsUsable { send(.pause) } }
+    public func stop() { if transportIsUsable { send(.stop) } }
+
+    /// The position under the finger. It is sent once, by `endMoveSong`.
+    public func moveSong(to seconds: Double) {
+        guard transportIsUsable, let length = readOut.transport?.length else { return }
+        desk.moveSong(to: min(max(0, seconds), length))
+    }
+
+    public func endMoveSong() {
+        if let seconds = desk.endMoveSong() { send(.seek(to: seconds)) }
+    }
+
+    public func go(toState id: String) { if isUsable { send(.goToState(id)) } }
+    public func recall(preset id: String) { if isUsable { send(.recallPreset(id)) } }
+
+    private func send(_ command: Command) {
+        guard let current else { return }
+        said = nil
+        current.send(desk.request(command, seen: state.seq))
+    }
+
+    /// The newest value of each slider, and not more of them than the Mac takes.
+    private func sendMoves() {
+        guard let current else { return }
+        while let message = desk.nextMove(at: moment(), seen: state.seq) { current.send(message) }
+        guard nextMove == nil, let wait = desk.wait(at: moment()) else { return }
+        nextMove = Task { [weak self, sleep] in
+            try? await sleep(wait)
+            guard !Task.isCancelled else { return }
+            self?.nextMove = nil
+            self?.sendMoves()
+        }
+    }
+
+    /// Buttons go up and sliders are let go.
+    private func letGo() {
+        for control in desk.held { release(control) }
+        desk.dropAll()
+    }
+
+    /// For a few seconds, long enough to read one sentence.
+    private func say(_ sentence: String) {
+        said = sentence
+        saying?.cancel()
+        saying = Task { [weak self, sleep] in
+            try? await sleep(.seconds(4))
+            if !Task.isCancelled { self?.said = nil }
+        }
+    }
+
     // MARK: What the app does
 
     /// Also while a question of the system is on the screen.
     public func becameInactive() {
         isActive = false
+        letGo()
         unasked?.cancel()
     }
 
@@ -257,6 +363,7 @@ public protocol Camera: Sendable {
     public func wentToBackground() {
         if let current { target = .mac(current.mac) } else if page != .open { return }
         returnsWhenActive = page == .open
+        letGo()
         stopAttempt()
         closeCurrent()
     }
@@ -337,6 +444,8 @@ public protocol Camera: Sendable {
         hasState = false
         shown = Shown(name: open.welcome.macName, link: open.welcome.link)
         pulse = Pulse(clock: open.welcome.clock, at: moment())
+        desk = Desk()
+        if open.welcome.link == .bluetooth { desk.movesEvery = .milliseconds(100) }
         // Somebody who looks at the list meanwhile stays there.
         if page != .list { page = .open }
         if wantsMeters { choose(meters: true) }
@@ -349,7 +458,8 @@ public protocol Camera: Sendable {
                 guard let self, !Task.isCancelled else { return }
                 if pulse?.isLost(at: moment()) == true { return lost(.unreachable) }
                 second += 1
-                if .seconds(second) >= Pulse.interval {
+                // The Mac lets go of a button after 3 seconds of silence.
+                if .seconds(second) >= Pulse.interval || !desk.held.isEmpty {
                     second = 0
                     sendPing()
                 }
@@ -364,6 +474,8 @@ public protocol Camera: Sendable {
                 switch message {
                 case .state(let change): self?.join(change)
                 case .meters(let new): self?.move(new)
+                case .done(let done): self?.done(done)
+                case .no(let no): self?.refused(no)
                 case .bye(let bye):
                     end = bye.failure
                     break reading
@@ -382,6 +494,14 @@ public protocol Camera: Sendable {
     private func heard(_ message: MacMessage?) {
         pulse?.heard(message, at: moment())
         if hasState { liveness = pulse?.isBusy == true ? .busy : .live }
+        if !isUsable { desk.dropAll() }
+    }
+
+    private func done(_ done: MacMessage.Done) { desk.done(done, joined: state.seq) }
+    private func refused(_ no: MacMessage.Refusal) {
+        // The app's own faults (section 8.1). Nothing of the person's is in them.
+        if let reason = no.reason, [.badArguments, .idReused, .wrongKind, .badValue, .tooFast].contains(reason) { Self.log.fault("refused: \(reason.rawValue, privacy: .public)") }
+        if let sentence = desk.no(no) { say(sentence) }
     }
 
     private func join(_ change: JSON) {
@@ -391,6 +511,10 @@ public protocol Camera: Sendable {
         readOut = ReadOut(state)
         hasState = true
         liveness = pulse?.isBusy == true ? .busy : .live
+        desk.joined(state.seq)
+        desk.keepOnly(Set(readOut.controls.filter(\.isFree).map(\.id)))
+        if !transportIsUsable { desk.endSong() }
+        if !isUsable { desk.dropAll() }
     }
 
     private func move(_ new: MacMessage.Meters) {
@@ -411,6 +535,7 @@ public protocol Camera: Sendable {
         current?.send(["t": "sub", "parts": .array(Self.parts.map { .string($0) }), "rate": 10, "meters": meters ? 10 : 0])
     }
 
+    private static let log = Logger(subsystem: "com.avgen.app", category: "commands")
     private static let parts = [
         "app", "access", "project", "show", "projection", "set_list", "transport", "controls", "audio", "midi", "camera", "performance", "devices",
     ]
@@ -458,6 +583,10 @@ public protocol Camera: Sendable {
         ping?.cancel()
         current?.close()
         if current != nil { liveness = .lost }
+        nextMove?.cancel()
+        nextMove = nil
+        said = nil
+        desk = Desk()
         current = nil
     }
 

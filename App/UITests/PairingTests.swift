@@ -1,46 +1,7 @@
 import XCTest
 
 @MainActor
-final class PairingTests: XCTestCase {
-    private let app = XCUIApplication()
-    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    private var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
-
-    override func setUp() async throws { continueAfterFailure = false }
-
-    // MARK: Steps
-
-    /// As on the first day, with this on the clipboard.
-    private func launch(clipboard: String = "") {
-        app.terminate()
-        app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard]
-        app.launch()
-        see("No Mac yet")
-    }
-
-    private func see(_ text: String, _ line: UInt = #line) {
-        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 20), "\(text) isn't there", line: line)
-    }
-
-    private func picture(_ name: String) {
-        let picture = XCTAttachment(screenshot: app.screenshot())
-        picture.name = name
-        picture.lifetime = .keepAlways
-        add(picture)
-    }
-
-    private func paste(_ code: String) {
-        launch(clipboard: code)
-        app.buttons["Paste the code"].tap()
-        see("Name this \(this)")
-        app.buttons["Continue"].tap()
-    }
-
-    private func pair(_ mac: StandIn) {
-        paste(mac.code)
-        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 20))
-    }
-
+final class PairingTests: AppTest {
     // MARK: The first page
 
     /// After the opening only the letters stay on the first page, without the bars (K27). With them the logo is 2.2 times as wide as high.
@@ -110,7 +71,7 @@ final class PairingTests: XCTestCase {
     func testTheReadOut() async throws {
         let mac = try await StandIn("--allow")
         pair(mac)
-        let scene = app.otherElements["Scene"].firstMatch, position = app.otherElements["Position"].firstMatch
+        let scene = app.otherElements["Scene"].firstMatch, position = element("Position")
         XCTAssertTrue(scene.waitForExistence(timeout: 10))
         XCTAssertEqual(scene.value as? String, "Harbour")
         XCTAssertEqual(app.otherElements["Tempo"].value as? String, "118.0")

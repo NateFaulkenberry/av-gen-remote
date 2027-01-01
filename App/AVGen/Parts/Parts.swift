@@ -4,6 +4,7 @@ import SwiftUI
 /// A button as the screens have it. At most one primary button on a screen.
 struct AVGenButton: ButtonStyle {
     var isPrimary = false
+    var height = AVGenSpace.touch
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -13,7 +14,7 @@ struct AVGenButton: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, AVGenSpace.card)
             .padding(.vertical, AVGenSpace.group)
-            .frame(maxWidth: .infinity, minHeight: AVGenSpace.touch)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(configuration.isPressed ? Color.avgen.active : isPrimary ? Color.avgen.primary : Color.avgen.raised, in: shape)
             .overlay { if !isPrimary { shape.stroke(Color.avgen.border) } }
             .opacity(isPrimary && !isEnabled ? 0.5 : 1)
