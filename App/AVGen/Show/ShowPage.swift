@@ -1,7 +1,7 @@
 import RemoteCore
 import SwiftUI
 
-/// What the Mac is doing now (handoff section 2, "Show (read-out)"). The Show card comes with section 12, step 8.
+/// The show, and what the Mac is doing now (handoff section 2, "Show").
 struct ShowPage: View {
     let model: MacsModel
     @Environment(\.dynamicTypeSize) private var textSize
@@ -10,7 +10,8 @@ struct ShowPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: AVGenSpace.inset) {
-                PageNotice(model: model)
+                PageNotice(model: model, saysWhatTheMacAsks: true)
+                if readOut.can != nil { ShowCard(model: model) }
                 now
                 // Nothing is drawn while the window is minimized, so these say nothing then.
                 if let performance = readOut.performance, !readOut.isMinimized { tiles(performance) }
@@ -124,6 +125,8 @@ struct PageNotice: View {
     let model: MacsModel
     /// On the page with the controls: why they are grayed.
     var saysWhoWaits = false
+    /// On the page with the show: a question that only the Mac can answer (section 2.5).
+    var saysWhatTheMacAsks = false
     /// What the page itself has to say.
     var more: String?
 
@@ -131,11 +134,13 @@ struct PageNotice: View {
         switch model.liveness {
         case .lost:
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.")
+                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.\(model.readOut.isShowOn ? " The show goes on." : "")")
             }
         case .busy: Notice(symbol: "hourglass", text: "\(model.shown?.name ?? "The Mac") is busy")
         case .live:
-            if saysWhoWaits, let wait = model.readOut.wait {
+            if saysWhatTheMacAsks, let question = model.readOut.macAsks {
+                Notice(symbol: "questionmark.circle", text: "\(question) Answer at the Mac.")
+            } else if saysWhoWaits, let wait = model.readOut.wait {
                 switch wait {
                 case .agentWorking: Notice(symbol: "sparkles", text: "An agent is working. Controls are back when it finishes.", isWarning: false)
                 case .takePlaying: Notice(symbol: "play", text: "A take is playing. Stop it at the Mac to use the controls.", isWarning: false)

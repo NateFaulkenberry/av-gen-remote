@@ -15,6 +15,9 @@ import Testing
 
     @Test func withoutATicketThereIsNoStart() { #expect(ShowCheck(["ready": true, "ends_ms": 15000]) == nil && ShowCheck(nil) == nil) }
 
+    @Test(arguments: [(0.0, "0:00:00"), (2530.9, "0:42:10"), (36061, "10:01:01"), (-3, "0:00:00"), (.nan, "0:00:00")])
+    func time(_ seconds: Double, _ text: String) { #expect(ShowTime.text(seconds) == text) }
+
     /// "save" is left out only when nothing is unsaved.
     @Test func whatIsSaidAboutSaving() {
         #expect([nil, true, false].map { Request(id: "c", command: .startShow(ticket: "t", save: $0), seen: 1).json["args"] }

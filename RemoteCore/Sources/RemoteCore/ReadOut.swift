@@ -139,3 +139,11 @@ public struct Transport: Equatable, Sendable {
         return String(format: "%02d:%02d", all / 60, all % 60)
     }
 }
+
+public enum ShowTime {
+    /// 0:42:10
+    public static func text(_ seconds: Double) -> String {
+        let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999)) : 0
+        return String(format: "%d:%02d:%02d", all / 3600, all / 60 % 60, all % 60)
+    }
+}

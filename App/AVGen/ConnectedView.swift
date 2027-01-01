@@ -12,7 +12,7 @@ struct ConnectedView: View {
                 .padding(.horizontal, AVGenSpace.section).padding(.top, AVGenSpace.inset)
                 // It is always in view, so it can't grow without end: the page under it needs the room.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            Rectangle().fill(Color.avgen.line).frame(height: 1)
+            Rectangle().fill(model.readOut.isShowOn ? Color.avgen.live : Color.avgen.line).frame(height: model.readOut.isShowOn ? 3 : 1)
             TabView {
                 Tab("Show", systemImage: "dot.radiowaves.left.and.right") { page(ShowPage(model: model)) }
                 Tab("Controls", systemImage: "slider.horizontal.3") { page(ControlsPage(model: model)) }
@@ -22,6 +22,9 @@ struct ConnectedView: View {
             // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
             .environment(\.horizontalSizeClass, .compact)
         }
+        // The screen stays on while a show runs (section 2).
+        .onChange(of: model.readOut.isShowOn, initial: true) { UIApplication.shared.isIdleTimerDisabled = $1 }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     private func page(_ content: some View) -> some View {
@@ -43,14 +46,14 @@ struct ConnectedView: View {
             VStack(alignment: .leading, spacing: 0) {
                 project
                 link
-                macs
+                below
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 0) {
                     project
-                    macs
+                    below
                 }
                 Spacer()
                 link.padding(.top, AVGenSpace.grid)
@@ -69,6 +72,22 @@ struct ConnectedView: View {
         .accessibilityAddTraits([.isHeader, .isStaticText])
     }
     private var link: some View { LinkLabel(link: model.shown?.link, liveness: model.liveness) }
+
+    /// During a show its time stands where the Mac's name was, so there is no way to the list then (section 2.4).
+    @ViewBuilder private var below: some View { if model.readOut.isShowOn { showTime } else { macs } }
+
+    private var showTime: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+            let time = ShowTime.text(model.showTime(at: .now) ?? 0)
+            HStack(spacing: AVGenSpace.group) {
+                Text("SHOW ON").font(.avgen.caption.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, AVGenSpace.group).padding(.vertical, 2).background(Color.avgen.live, in: .rect(cornerRadius: AVGenSpace.grid))
+                Text(time).font(.avgen.value).foregroundStyle(Color.avgen.textMuted).old(model.liveness != .live)
+            }
+            .frame(minHeight: AVGenSpace.touch, alignment: .topLeading).padding(.top, AVGenSpace.grid)
+            .accessibilityElement(children: .ignore).accessibilityLabel("Show on").accessibilityValue(time).accessibilityAddTraits(.updatesFrequently)
+        }
+    }
 
     private var macs: some View {
         Button(action: model.showList) {

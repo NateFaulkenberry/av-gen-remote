@@ -133,22 +133,23 @@ import Testing
                 let now = ContinuousClock.now
                 if case .pong(_, let clock, _) = message {
                     if pongs > 0 { #expect(abs(pulse.macClock(at: now) - Double(clock)) < 150) }
-                    // Not before it was seen to play: two changes close together come as one.
-                    if playing != nil { pongs += 1 }
-                    if pongs == 20 { try await mac.type("mac pause") }
+                    pongs += 1
                     open.send(pulse.ping(at: now))
                 }
                 pulse.heard(message, at: now)
                 guard case .state(let change) = message else { continue }
                 state.join(change)
                 guard let transport = ReadOut(state).transport else { continue }
-                if transport.state == .playing { playing = transport }
-                if transport.state == .paused, let playing {
+                guard transport.state == .playing else { continue }
+                // Both while it plays: when paused, the stand-in's "clock" is the moment of sending, not of the pause.
+                if let playing, transport.clock - playing.clock > 1000 {
                     #expect(abs(playing.position(macClock: Double(transport.clock)) - transport.at) < 0.15)
+                    #expect(pongs > 1)
                     return
                 }
+                if playing == nil { playing = transport }
             }
-            Issue.record("It never paused")
+            Issue.record("The position never came again")
         }
     }
 #endif

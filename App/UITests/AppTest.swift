@@ -7,7 +7,11 @@ class AppTest: XCTestCase {
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        // A test that failed in the dark never got to turn the light on again.
+        XCUIDevice.shared.appearance = .light
+    }
 
     /// Whatever kind the system takes it for.
     func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
