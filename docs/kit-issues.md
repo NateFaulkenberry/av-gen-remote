@@ -51,7 +51,7 @@ Edition 4 has arrived and was compared with these, one by one. The two points wh
 | K10, K11, K12 | Follow the approved screens. |
 | K13 | Our own connection code stays, if it passes all the kit's checks and test files. `Link.swift` is being fixed in the kit. |
 | K14 | Yes, only for the kit's own test files, and only in the test target. Never in the shipped app. A secret scan allows those exact files, not private keys in general. |
-| K15 | Prove it on a real device in step 3 and report the result. |
+| K15 | Prove it on a real device in step 3 and report the result. **So far:** works on the Mac (1 January 2027); the device is open. |
 
 Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the app.
 

@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct AVGenApp: App {
     @State private var model = MacsModel(
-        kind: UIDevice.current.userInterfaceIdiom == .pad ? .ipad : .iphone, opener: Handshake(keys: DeviceKeys()), vault: KeychainVault(), camera: DeviceCamera(),
+        kind: UIDevice.current.userInterfaceIdiom == .pad ? .ipad : .iphone, opener: Handshake(keys: DeviceKeys(), finder: BonjourFinder()), vault: KeychainVault(), camera: DeviceCamera(),
         clipboard: Self.clipboard
     )
     @Environment(\.scenePhase) private var phase
