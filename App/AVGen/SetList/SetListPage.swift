@@ -4,8 +4,6 @@ import SwiftUI
 /// The projects of the set list, and the way from one to the next (handoff sections 2 and 7.4).
 struct SetListPage: View {
     let model: MacsModel
-    @Environment(\.dynamicTypeSize) private var textSize
-    @ScaledMetric(relativeTo: .body) private var numberWidth = 24.0
 
     private var readOut: ReadOut { model.readOut }
 
@@ -29,27 +27,46 @@ struct SetListPage: View {
     private var page: some View {
         ScrollView {
             VStack(spacing: AVGenSpace.inset) {
-                PageNotice(model: model, saysWhoWaits: true, more: notice)
-                card
-                if readOut.loading != nil { Button("Cancel", action: model.cancelOpening).buttonStyle(.avgen).disabled(!model.canCancelOpening) }
+                PageNotice(model: model, saysWhoWaits: true, more: model.setListNotice)
+                SetListCard(model: model)
             }
             .padding(AVGenSpace.card)
             .frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .sheet(isPresented: Binding { model.unsavedQuestion != nil } set: { if !$0 { model.keepOpen() } }) { UnsavedSheet(model: model) }
     }
+}
 
-    private var notice: String? {
-        if model.setListWaitsForTheShow { return "\(readOut.project ?? "The project") has unsaved changes. It can't be saved during a show, so the set list waits." }
+extension MacsModel {
+    /// What the set list has to say, above everything that is less urgent.
+    var setListNotice: String? {
+        if setListWaitsForTheShow { return "\(readOut.project ?? "The project") has unsaved changes. It can't be saved during a show, so the set list waits." }
         // Not drawn (kit issue K31): the Mac's own words.
         return readOut.loadError.map { "\($0.name) didn't open. \($0.say)" }
     }
+}
+
+struct SetListCard: View {
+    let model: MacsModel
+    /// Where it stands beside other cards.
+    var title: String?
+    @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .body) private var numberWidth = 24.0
+
+    private var readOut: ReadOut { model.readOut }
+
+    var body: some View {
+        VStack(spacing: AVGenSpace.inset) {
+            card
+            if readOut.loading != nil { Button("Cancel", action: model.cancelOpening).buttonStyle(.avgen).disabled(!model.canCancelOpening) }
+        }
+    }
 
     private var card: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            if let title { CardTitle(title) }
             ForEach(Array(readOut.setList.enumerated()), id: \.element.id) { index, entry in
-                if index > 0 { Rectangle().fill(Color.avgen.line).frame(height: 1) }
+                if index > 0 || title != nil { Rectangle().fill(Color.avgen.line).frame(height: 1) }
                 row(index + 1, entry)
             }
             Rectangle().fill(Color.avgen.line).frame(height: 1)
@@ -104,7 +121,7 @@ struct SetListPage: View {
 }
 
 /// The open project has unsaved changes. There is no "Don't save" on the phone.
-private struct UnsavedSheet: View {
+struct UnsavedSheet: View {
     let model: MacsModel
     @State private var height = 260.0
 

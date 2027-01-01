@@ -11,7 +11,7 @@ final class ComingBackTests: AppTest {
         let arguments = ["--allow", "--keep", kept, "--port", "\(Int.random(in: 49500 ... 61000))"]
         let first = try await StandIn(arguments)
         pair(first)
-        app.buttons["Controls"].firstMatch.tap()
+        open("Controls")
         await see("Glow", is: "0.62")
         try await first.stop()
         XCTAssertTrue(notice.waitForExistence(timeout: 10))
@@ -31,7 +31,7 @@ final class ComingBackTests: AppTest {
     func testTheConnectionIsCutAndTheAppIsLeft() async throws {
         let mac = try await StandIn("--allow")
         pair(mac)
-        app.buttons["Controls"].firstMatch.tap()
+        open("Controls")
         await see("Glow", is: "0.62")
         try await mac.type("cut")
         try await mac.wait("LOGIN \(this) resumed")

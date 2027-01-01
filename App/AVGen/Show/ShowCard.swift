@@ -25,7 +25,6 @@ struct ShowCard: View {
         }
         .padding(.horizontal, AVGenSpace.card).padding(.vertical, AVGenSpace.grid)
         .frame(maxWidth: .infinity, alignment: .leading).modifier(Card())
-        .sheet(isPresented: Binding { model.showStart != nil } set: { if !$0 { model.closeShowStart() } }) { ShowSheet(model: model) }
     }
 
     private var line: some View { Rectangle().fill(Color.avgen.line).frame(height: 1) }
@@ -61,7 +60,7 @@ struct ShowCard: View {
 }
 
 /// What is ready and what isn't, and the hold that starts the show.
-private struct ShowSheet: View {
+struct ShowSheet: View {
     let model: MacsModel
     @State private var height = 460.0
     @Environment(\.dynamicTypeSize) private var textSize

@@ -4,23 +4,33 @@ import SwiftUI
 /// The show, and what the Mac is doing now (handoff section 2, "Show").
 struct ShowPage: View {
     let model: MacsModel
-    @Environment(\.dynamicTypeSize) private var textSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
             VStack(spacing: AVGenSpace.inset) {
                 PageNotice(model: model, saysWhatTheMacAsks: true)
-                if readOut.can != nil { ShowCard(model: model) }
-                now
-                // Nothing is drawn while the window is minimized, so these say nothing then.
-                if let performance = readOut.performance, !readOut.isMinimized { tiles(performance) }
+                if model.readOut.can != nil { ShowCard(model: model) }
+                NowCards(model: model)
             }
             .padding(AVGenSpace.card)
             .frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
-        .onAppear { model.showMeters(true) }
-        .onDisappear { model.showMeters(false) }
+    }
+}
+
+/// What the Mac is doing now: the scene, the tempo, the meters and how fast it draws.
+struct NowCards: View {
+    let model: MacsModel
+    var tilesInARow = 2
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: AVGenSpace.inset) {
+            now
+            // Nothing is drawn while the window is minimized, so these say nothing then.
+            if let performance = readOut.performance, !readOut.isMinimized { tiles(performance) }
+        }
     }
 
     private var readOut: ReadOut { model.readOut }
@@ -63,7 +73,7 @@ struct ShowPage: View {
     }
 
     private func tiles(_ all: ReadOut.Performance) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : 2), spacing: AVGenSpace.inset) {
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : tilesInARow), spacing: AVGenSpace.inset) {
             if let rate = all.framesPerSecond { tile("\(Int(rate.rounded())) fps", all.frameTime.map { "\(decimal($0)) ms a frame" } ?? "frame rate") }
             if let time = all.gpuTime { tile("\(decimal(time)) ms", "GPU") }
             if let dropped = all.dropped { tile("\(dropped)", "dropped", isGood: all.droppedIsGood) }

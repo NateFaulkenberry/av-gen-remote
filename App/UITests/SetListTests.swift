@@ -5,7 +5,7 @@ import XCTest
 final class SetListTests: AppTest {
     private func openSetList(_ mac: StandIn) {
         pair(mac)
-        app.buttons["Set list"].firstMatch.tap()
+        open("Set list")
         see("1, Night Harbor")
     }
 

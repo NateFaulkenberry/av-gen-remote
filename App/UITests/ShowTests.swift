@@ -27,10 +27,10 @@ final class ShowTests: AppTest {
         picture("The show is on")
         // Something moved during the show, so the Mac asks about it afterward.
         try await mac.type("minimize off")
-        app.buttons["Controls"].firstMatch.tap()
+        open("Controls")
         app.switches["Rain"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         await see("Rain", is: "0")
-        app.buttons["Show"].firstMatch.tap()
+        open("Show")
 
         hold("Hold to stop show", 1)
         XCTAssertTrue(element("Show on").exists, "One second isn't enough to stop it")
@@ -79,11 +79,11 @@ final class ShowTests: AppTest {
         XCTAssertTrue(element("Show on").waitForExistence(timeout: 15))
         picture("The show is on, dark")
         try await mac.type("unsaved on")
-        app.buttons["Set list"].firstMatch.tap()
+        open("Set list")
         see("Night Harbor has unsaved changes. It can't be saved during a show, so the set list waits.")
         XCTAssertFalse(app.buttons["Next"].isEnabled)
         picture("The set list waits, dark")
-        app.buttons["Show"].firstMatch.tap()
+        open("Show")
 
         try await mac.type("permission show off")
         see("\"Start and stop the show\" is off. Turn it on for this \(this) at the Mac, in Settings, Remote access.")

@@ -5,7 +5,7 @@ import XCTest
 final class ControlsTests: AppTest {
     private func openControls(_ mac: StandIn) {
         pair(mac)
-        app.buttons["Controls"].firstMatch.tap()
+        open("Controls")
         XCTAssertTrue(element("Glow").waitForExistence(timeout: 10))
     }
 
@@ -40,7 +40,7 @@ final class ControlsTests: AppTest {
         app.buttons["Hard light"].firstMatch.tap()
         await see("Glow", is: "0.90")
         app.buttons["Storm"].firstMatch.tap()
-        app.buttons["Show"].firstMatch.tap()
+        open("Show")
         await see("Scene", is: "Storm")
         try await mac.stop()
     }

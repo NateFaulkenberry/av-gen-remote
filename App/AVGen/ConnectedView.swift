@@ -1,42 +1,59 @@
 import RemoteCore
 import SwiftUI
 
-/// An open connection: the header, the pages in their tabs, and the transport above the tabs.
+/// An open connection: the header, the pages in their tabs or side by side, and the transport under them.
 struct ConnectedView: View {
+    private enum Page { case show, controls, setList }
+
     let model: MacsModel
+    /// Kept while the window is wide, for when it is narrow again.
+    @State private var page = Page.show
+    @State private var width: CGFloat?
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 0) {
             header
-                .padding(.horizontal, AVGenSpace.section).padding(.top, AVGenSpace.inset)
+                .padding(.horizontal, arrangement?.margin ?? AVGenSpace.section).padding(.top, AVGenSpace.inset)
                 // It is always in view, so it can't grow without end: the page under it needs the room.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Rectangle().fill(model.readOut.isShowOn ? Color.avgen.live : Color.avgen.line).frame(height: model.readOut.isShowOn ? 3 : 1)
-            TabView {
-                Tab("Show", systemImage: "dot.radiowaves.left.and.right") { page(ShowPage(model: model)) }
-                Tab("Controls", systemImage: "slider.horizontal.3") { page(ControlsPage(model: model)) }
-                Tab("Set list", systemImage: "music.note.list") { page(SetListPage(model: model)) }
+            switch arrangement {
+            case nil: Color.clear
+            case .tabs: tabs
+            case let arrangement?: ColumnsPage(model: model, arrangement: arrangement).background(Color.avgen.panel.ignoresSafeArea())
             }
-            .tint(Color.avgen.accent)
-            // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
-            .environment(\.horizontalSizeClass, .compact)
         }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onChange(of: arrangement != nil && (arrangement != .tabs || page == .show), initial: true) { model.showMeters($1) }
+        .onDisappear { model.showMeters(false) }
+        // Here and not on the cards, so that a sheet stays when the iPad is turned.
+        .sheet(isPresented: Binding { model.showStart != nil } set: { if !$0 { model.closeShowStart() } }) { ShowSheet(model: model) }
+        .sheet(isPresented: Binding { model.unsavedQuestion != nil } set: { if !$0 { model.keepOpen() } }) { UnsavedSheet(model: model) }
         // The screen stays on while a show runs (section 2).
         .onChange(of: model.readOut.isShowOn, initial: true) { UIApplication.shared.isIdleTimerDisabled = $1 }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    private func page(_ content: some View) -> some View {
+    /// Nil until the window's width is known.
+    private var arrangement: Arrangement? { width.map { Arrangement(width: $0, hasLargestText: textSize.isAccessibilitySize) } }
+
+    private var tabs: some View {
+        TabView(selection: $page) {
+            Tab("Show", systemImage: "dot.radiowaves.left.and.right", value: .show) { tab(ShowPage(model: model)) }
+            Tab("Controls", systemImage: "slider.horizontal.3", value: .controls) { tab(ControlsPage(model: model)) }
+            Tab("Set list", systemImage: "music.note.list", value: .setList) { tab(SetListPage(model: model)) }
+        }
+        .tint(Color.avgen.accent)
+        // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
+        .environment(\.horizontalSizeClass, .compact)
+    }
+
+    private func tab(_ content: some View) -> some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                PositionBar(model: model).background {
-                    // What scrolls under the transport and the tabs fades away.
-                    LinearGradient(stops: [.init(color: Color.avgen.panel.opacity(0), location: 0), .init(color: Color.avgen.panel, location: 0.5)], startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea().allowsHitTesting(false)
-                }
-            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { BottomBar { PositionBar(model: model) } }
             .background(Color.avgen.panel.ignoresSafeArea())
     }
 
@@ -51,7 +68,9 @@ struct ConnectedView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 0) {
+                // Beside the name where there is room, as drawn.
+                let layout = (width ?? 0) >= 900 ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AVGenSpace.inset)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                layout {
                     project
                     below
                 }

@@ -4,6 +4,8 @@ import SwiftUI
 /// Play or pause, stop, and where the song is, above the tabs. Not there without the permission "Control".
 struct PositionBar: View {
     let model: MacsModel
+    /// As wide as the page above it.
+    var maxWidth = 700 - 2 * AVGenSpace.card, margin = AVGenSpace.card
     @State private var start = 0.0
     @State private var width = 1.0
     @Environment(\.dynamicTypeSize) private var textSize
@@ -25,8 +27,8 @@ struct PositionBar: View {
             .background(Color.avgen.raised, in: shape)
             .overlay { shape.stroke(Color.avgen.line) }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .frame(maxWidth: 700 - 2 * AVGenSpace.card)
-            .padding(.horizontal, AVGenSpace.card).padding(.vertical, AVGenSpace.group)
+            .frame(maxWidth: maxWidth)
+            .padding(.horizontal, margin).padding(.vertical, AVGenSpace.group)
         }
     }
 
