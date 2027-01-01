@@ -6,6 +6,8 @@
 	<array>
 		<string>_avgen-remote._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>AV Gen scans the code that your Mac shows.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>AV Gen finds your Mac on this network and connects to it.</string>
 	<key>UIAppFonts</key>

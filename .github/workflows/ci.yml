@@ -47,15 +47,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build and test
-        run: >
-          set -o pipefail; xcodebuild test -project App/AVGenRemote.xcodeproj -scheme AVGenRemote
-          -destination 'platform=iOS Simulator,OS=27.2,name=${{ matrix.device }}'
-          -derivedDataPath build/dd -resultBundlePath build/App.xcresult | xcbeautify --renderer github-actions
-      - run: ./scripts/check-app-contents.sh build/dd/Build/Products/Debug-iphonesimulator/AVGenRemote.app
-      - run: ./scripts/check-app-identity.sh build/dd/Build/Products/Debug-iphonesimulator/AVGenRemote.app
+        run: set -o pipefail; ./scripts/test-app.sh '${{ matrix.device }}' 27.2 | xcbeautify --renderer github-actions
+      - name: The app's contents and identity
+        run: |
+          app=$(echo build/dd-*/Build/Products/Debug-iphonesimulator/AVGenRemote.app)
+          ./scripts/check-app-contents.sh "$app"
+          ./scripts/check-app-identity.sh "$app"
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "app-${{ strategy.job-index }}", path: build/App.xcresult, retention-days: 14 }
+        with: { name: "app-${{ strategy.job-index }}", path: build/App-*.xcresult, retention-days: 14 }
   archive:
     name: Release archive, unsigned
     runs-on: xcode-27

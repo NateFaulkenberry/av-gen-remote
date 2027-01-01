@@ -13,9 +13,11 @@ App (SwiftUI, main actor)      screens, parts, adaptive layout
 | `MacConnection` | one `NWConnection`: TLS 1.3, fingerprint, WebSocket, session value. Gives a stream of events. Nothing is sent before the fingerprint matched |
 | `MacSession` (actor) | login, resume, ping, silence, commands and their answers, joined state |
 | `Reconnector` | the places to try, in the handoff's order, with its waits |
-| `Pairing` | the steps of §4.4 as explicit states |
-| `KeyVault` | login key and Face ID key. Secure Enclave on a device; software keys compiled for the simulator only |
-| `MacStore` | paired Macs in the Keychain, this device only. Never the code's secret |
+| `Handshake` | pairing and login (§4.4, §4.5) over all addresses at the same time |
+| `DeviceKeys` (app) | login key and Face ID key. Secure Enclave on a device; software keys compiled for the simulator only |
+| `KeychainVault` | name of the device and paired Macs in the Keychain, this device only. Never the code's secret. iOS keeps it when the app is deleted |
+| `MacsModel` (`@Observable`) | from "No Mac yet" to an open connection: which page is shown, and why |
+| `Failure` | the table of §2.3: mark, sentence and button for each failure |
 | `MacState` | the joined JSON as typed values. The only place with field names |
 | `AppModel` (`@Observable`) | what the screens read, and what they may offer |
 

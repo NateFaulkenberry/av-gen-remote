@@ -7,7 +7,7 @@ Follows handoff §12, edition 4. Each step is a branch and a pull request; `main
 | 1 | Stand-in and test client | **done, 1 January 2027:** see `docs/testing-strategy.md` | – |
 | 1b | Repository, project, CI, ADRs | **done, 1 January 2027** (pull request 1) | – |
 | 2 | Bytes, pairing code, state joining | **done, 1 January 2027:** every vector passes, wrong ones too | – |
-| 3 | Pairing and login | pairs from the simulator; another fingerprint sends nothing; the name is asked for before the camera; each case of §2.3 has its screen; forget a Mac. Then the same on a device, with the Bonjour address (K15) proved and reported | signing; the devices |
+| 3 | Pairing and login | **Simulator part done, 1 January 2027; the device part is open.** Pairs from the simulator; another fingerprint sends nothing; the name is asked for before the camera; each case of §2.3 has its screen; forget a Mac. Then the same on a device, with the Bonjour address (K15) proved and reported | signing; the devices |
 | 4 | Read-out | position within 0.15 s; gray 5 s after `cut` | 3 |
 | 5 | Controls and transport | all four kinds; held, agent and take lines; a button goes up when the app leaves | 4; also the two cards for states and presets, as in the approved drawing (K6) |
 | 6 | Set list | loading, unsaved, missing, end of list, a late cue | 5 |

@@ -1,20 +1,64 @@
+import RemoteCore
 import SwiftUI
 
 @main
 struct AVGenApp: App {
+    @State private var model = MacsModel(
+        kind: UIDevice.current.userInterfaceIdiom == .pad ? .ipad : .iphone, opener: Handshake(keys: DeviceKeys()), vault: KeychainVault(), camera: DeviceCamera(),
+        clipboard: Self.clipboard
+    )
+    @Environment(\.scenePhase) private var phase
+
+    init() {
+        #if DEBUG
+            // For UI tests: as on the first day.
+            if ProcessInfo.processInfo.environment["AVGEN_FORGET_ALL"] != nil { try? KeychainVault().save(Kept()) }
+        #endif
+    }
+
+    /// The system asks the person before it gives text that another app copied.
+    private static func clipboard() -> String? {
+        #if DEBUG
+            // For UI tests: the simulator can't show that question and refuses at once.
+            if let text = ProcessInfo.processInfo.environment["AVGEN_CLIPBOARD"] { return text }
+        #endif
+        return UIPasteboard.general.string
+    }
+
     var body: some Scene {
-        WindowGroup { NoMacView() }
+        WindowGroup {
+            RootView(model: model)
+                .task { model.start() }
+                .onChange(of: phase) { _, new in
+                    switch new {
+                    case .active: model.becameActive()
+                    case .background: model.wentToBackground()
+                    default: break
+                    }
+                }
+        }
     }
 }
 
-/// The first screen. Its buttons come with pairing (handoff section 12, step 3).
-struct NoMacView: View {
+struct RootView: View {
+    let model: MacsModel
+
     var body: some View {
-        VStack(spacing: AVGenSpace.section) {
-            Image(.logo).resizable().scaledToFit().frame(width: 200).accessibilityLabel("AV Gen")
-            Text("No Mac yet").font(.avgen.title).foregroundStyle(Color.avgen.text).accessibilityAddTraits(.isHeader)
+        Group {
+            switch model.page {
+            case .start: NoMacView(model: model)
+            case .list: MacListView(model: model)
+            case .naming: NameView(model: model)
+            case .scanning: ScanView(model: model)
+            case .connecting(let mac): WaitView(text: "Connecting to \(mac.isEmpty ? "the Mac" : mac)", cancel: model.cancel)
+            case .waitingForAllow(let mac): WaitView(text: "Choose Allow on \(mac.isEmpty ? "the Mac" : mac)", cancel: model.cancel)
+            case .failed(let failure, let until): FailureView(model: model, failure: failure, until: until)
+            case .open: ConnectedView(model: model)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.avgen.panel)
+        .background(Color.avgen.panel.ignoresSafeArea())
+        .font(.avgen.body)
+        .foregroundStyle(Color.avgen.text)
     }
 }
