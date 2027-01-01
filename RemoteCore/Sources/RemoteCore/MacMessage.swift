@@ -90,5 +90,5 @@ public enum MacMessage: Equatable, Sendable {
 /// What the Mac lets this device do (handoff section 1).
 public enum Permission: String, CaseIterable, Sendable { case watch, control, show, prompt, approve }
 
-/// How the Mac sees the connection.
-public enum LinkKind: String, CaseIterable, Sendable { case wifi, cable, bluetooth, vpn, local }
+/// How the Mac sees the connection. Nil in `Welcome` for one that this app has no name for.
+public enum LinkKind: String, CaseIterable, Sendable { case wifi, cable, bluetooth, local }

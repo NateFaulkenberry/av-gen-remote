@@ -65,6 +65,7 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 | K19 | 4 | §5.2 (`welcome.link`), `screens/2` | `link` can be `local` (the app and AV Gen on the same Mac), which has no word and no mark. Only the stand-in and the simulator give it. | "Local" with the Mac's mark. Nobody sees it on a real phone. |
 | K20 | 4 | §2.3, "Paste the code" | iOS asks "Allow Paste?" before the app may read a code copied in another app. If the person says no, the app gets nothing, and the table has no row for that. An empty clipboard looks the same. | **Decided by the owner, 1 January 2027:** "AV Gen couldn't read the code", with "Scan again". |
 | K21 | 4 | `style/AVGenColors.swift` | The app crashed when a color was drawn off the main thread: the file's closure belongs to the main actor if the project has "Default Actor Isolation: MainActor", as new Xcode projects do. | We turned that setting off. The kit's file is unchanged. The kit should say so, or mark the closure `@Sendable`. |
+| K22 | 4 | §3, §5.2 (`link`), `screens/2` ("The four connections"), `STYLE.md` "Icons" | The kit plans VPN as a fourth connection. **The owner, 1 January 2027: the app won't support VPN.** | Left out of the app and the plan. If a Mac still sends `link: "vpn"`, the login goes on and the header says "Connected". The next edition of the kit should drop it. |
 
 ## Edition 4 against the answers
 

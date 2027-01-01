@@ -83,31 +83,31 @@ struct LinkLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(Color.avgen.success).frame(width: 8, height: 8)
-            Image(systemName: symbol)
-            Text(name)
+            if let symbol { Image(systemName: symbol) }
+            Text(name ?? "Connected")
         }
         .font(.avgen.caption).foregroundStyle(Color.avgen.textMuted)
-        .accessibilityElement(children: .ignore).accessibilityLabel("Connected, \(name)")
+        .accessibilityElement(children: .ignore).accessibilityLabel(name.map { "Connected, \($0)" } ?? "Connected")
     }
 
-    private var name: String {
+    private var name: String? {
         switch link {
         case .wifi: "Wi-Fi"
         case .cable: "Cable"
         case .bluetooth: "Bluetooth"
-        case .vpn: "VPN"
         // Only from a stand-in on the same Mac (kit issue K19).
-        case .local, nil: "Local"
+        case .local: "Local"
+        case nil: nil
         }
     }
 
-    private var symbol: String {
+    private var symbol: String? {
         switch link {
         case .wifi: "wifi"
         case .cable: "cable.connector"
         case .bluetooth: "wave.3.right"
-        case .vpn: "network"
-        case .local, nil: "desktopcomputer"
+        case .local: "desktopcomputer"
+        case nil: nil
         }
     }
 }

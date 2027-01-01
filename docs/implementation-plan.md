@@ -17,7 +17,7 @@ Follows handoff §12, edition 4. Each step is a branch and a pull request; `main
 | 10 | Each permission off | every page says where to turn it on | 5–9 |
 | – | First version: TestFlight, device tests | the owner's iPhone and iPad | App Store Connect; an iOS 26 simulator |
 | 11 | Writing and approving (planned) | as §12 | all above |
-| 12 | Bluetooth, then VPN (planned) | `--slow`, then a device | Bluetooth needs a service id from a later edition (§3) |
+| 12 | Bluetooth (planned) | `--slow`, then a device | Bluetooth needs a service id from a later edition (§3) |
 
 Until step 11, the Orchestrator and Messages tabs are there and show their "is off" page, as §2 requires.
 
