@@ -16,3 +16,11 @@ Test first: a failing test, the least code that passes, tidy, all tests again, c
 **What the simulator can't show:** Local Network permission, Secure Enclave keys as on a device, camera, a real network. Passing there never counts as a device test.
 
 The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft other than 1 by a typed command. Those are unit tests with made-up messages.
+
+## Results so far
+
+| Date | What | Result |
+|---|---|---|
+| 1 January 2027 | the kit's checks, edition 4 (`scripts/check-kit.sh`) | vectors 53 right, 0 wrong; test client 175 right, 0 wrong |
+| 1 January 2027 | `RemoteCore`, 24 tests, every file in `vectors/`, all 63 of `messages.json` against the schema | pass |
+| – | any device | not tried |

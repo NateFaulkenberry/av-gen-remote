@@ -38,10 +38,11 @@ Sizes are the base for Dynamic Type; they grow with the phone's setting. Values 
 
 ## Parts
 
-- **Slider:** the name on the left, the value on the right, the track under both. The whole 44-point row takes the finger, and a drag moves from where the value is: a touch never makes it jump. Held by somebody else: greyed, with one line, "Moved at the Mac" or "Moved by Ben's iPad".
+- **Slider:** the name on the left, the value on the right, the track under both. The whole 44-point row takes the finger, and a drag moves from where the value is: a touch never makes it jump. Held by somebody else: greyed, with one line, "Held at the Mac" or "Studio iPad is moving this" (the device's name). The pictures in `examples/` still have older words there; the screens are right.
 - **Meter:** green on `track`, with a thin peak line. Up in 50 ms, down 22 dB a second. Empty when nothing plays.
 - **Hold button:** fills from left to right while it is held, and empties when the finger lifts early. A light tap when it begins, a firm one when it is done.
-- **Notice:** one line with a mark, edge in `warning` or `error`. At most one on a screen.
+- **Notice:** one line with a mark, edge in `warning` or `error`. At most one on a screen. First "Reconnecting", then "busy", then what the page itself has to say, such as "Keep the values? Answer at the Mac."
+- **Failure screen:** the mark at 40 points, one sentence in `title`, one button. The words are in the hand-off, 2.3.
 - **Status line:** project, the Mac, a dot and the connection's name. During a show: SHOW ON, the time, and a red line under it.
 - **Messages tab: a dot, never a number**, on phone and iPad. The dot sits over the icon's corner and doesn't change the tab's width.
 - **Old values** (connection lost): at 42 % opacity, all of them, with "Reconnecting. Last seen 8 s ago."
@@ -62,16 +63,19 @@ AV Gen on the Mac uses Lucide. On the iPhone and iPad use SF Symbols:
 
 | For | Lucide | SF Symbol |
 |---|---|---|
-| Show | monitor-play | `play.rectangle` |
-| Controls | sliders | `slider.horizontal.3` |
-| Set list | list | `list.bullet` |
-| Orchestrator | message bubbles | `bubble.left.and.bubble.right` |
-| Messages | message | `envelope` |
-| Play, pause, stop | play, pause, square | `play.fill`, `pause.fill`, `stop.fill` |
-| Wi-Fi, cable, Bluetooth, VPN | wifi, cable, bluetooth, network | `wifi`, `cable.connector`, `dot.radiowaves.left.and.right`, `network` |
+| Show | radio | `dot.radiowaves.left.and.right` |
+| Controls | sliders-horizontal | `slider.horizontal.3` |
+| Set list | list-music | `music.note.list` |
+| Orchestrator | sparkles | `sparkles` |
+| Messages | message-square | `message` |
+| Play, pause, stop | play, pause, square | `play`, `pause`, `stop` (outlined, not filled) |
+| Wi-Fi, cable, VPN | wifi, cable, network | `wifi`, `cable.connector`, `network` |
+| Bluetooth | bluetooth | `wave.3.right`. Apple has no Bluetooth symbol; the word always stands beside it |
+| The projection | monitor | `display` |
 | The Mac, another device | monitor, smartphone | `desktopcomputer`, `iphone`, `ipad` |
 | Warning, good, bad | triangle, circle-check, circle-x | `exclamationmark.triangle`, `checkmark.circle`, `xmark.circle` |
+| Expired, not allowed, unplugged | clock, ban, unplug | `clock`, `nosign`, `powerplug` |
 | Face ID | scan-face | `faceid` |
 | Code, paste | qr-code, clipboard-paste | `qrcode`, `doc.on.clipboard` |
 
-All of these names exist on the Mac this was made on; check them against the oldest iOS you support.
+This table follows the approved screens. All of these names exist on the Mac this was made on; check them against the oldest iOS you support.

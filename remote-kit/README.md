@@ -1,4 +1,4 @@
-# AV Gen for iPhone and iPad: kit, edition 3
+# AV Gen for iPhone and iPad: kit, edition 4
 
 Begin with `HANDOFF-IOS.md`, or open `index.html`. The Mac's side of the connection isn't built yet; this is the contract for both sides.
 

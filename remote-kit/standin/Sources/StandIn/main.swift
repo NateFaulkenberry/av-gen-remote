@@ -34,6 +34,7 @@ busy <seconds>, loadtime <seconds>
 cut                               drop every connection without a goodbye
 message | message hidden | message unknown, expire, project-closed
 question | question mac
+answer                            the person answers AV Gen's own question ("Keep the values?") at the Mac
 turn-off                          remote access is turned off
 quit                              AV Gen closes
 """
@@ -73,6 +74,7 @@ func run(_ line: String) {
     case ("expire", _), ("project-closed", _): for k in v.waiting.indices where v.waiting[k].state == "waiting" { v.waiting[k].state = c == "expire" ? "expired" : "closed" }; v.touch("messages")
     case ("question", "mac"): v.question = ["id": "qst_2", "text": "May I delete the three old crane models from this project?", "options": [["id": "opt_1", "text": "Delete them", "mac_only": true], ["id": "opt_2", "text": "Keep them"]], "mac_only": true]; v.touch("conversation")
     case ("question", _): v.question = ["id": "qst_1", "text": "Which water do you mean: the harbour basin in front, or the open sea behind the quay?", "options": [["id": "opt_1", "text": "The harbour basin"], ["id": "opt_2", "text": "The open sea"], ["id": "opt_3", "text": "Both"]], "words": true]; v.touch("conversation")
+    case ("answer", _): if v.macAsks != nil { v.macAsks = nil; v.touch("show") }
     case ("turn-off", _), ("quit", _):
         for x in server.sessions { x.bye(c == "quit" ? "closing" : "off") }
         server.listener.cancel(); server.queue.asyncAfter(deadline: .now() + 0.5) { exit(0) }

@@ -37,6 +37,7 @@ busy <seconds>, loadtime <seconds>
 cut                               drop every connection without a goodbye
 message | message hidden | message unknown, expire, project-closed
 question | question mac
+answer                            the person answers AV Gen's own question ("Keep the values?") at the Mac
 turn-off                          remote access is turned off
 quit                              AV Gen closes
 ```

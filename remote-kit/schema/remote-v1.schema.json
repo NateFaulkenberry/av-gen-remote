@@ -2446,7 +2446,7 @@
    "required": [
     "on"
    ],
-   "description": "Whether a show is running, and since when.",
+   "description": "Whether a show is running, and since when. mac_asks: a question that waits at the Mac; the field goes away when it is answered.",
    "x-permission": "watch",
    "x-status": "proposed"
   },

@@ -9,7 +9,8 @@ description = "A P-256 private key in JSON"
 regex = '''"[A-Za-z_]*private[A-Za-z_]*"\s*:\s*"[A-Za-z0-9_-]{43}"'''
 keywords = ["private"]
 
-# The owner allowed the kit's own test files on 1 January 2027 (K14): these exact files, nothing else.
+# The owner allowed the kit's own test files on 1 January 2027 (K14): the six files
+# that handoff section 12 names (edition 4), nothing else.
 [[allowlists]]
 description = "Test keys of the remote kit"
 paths = [
@@ -19,5 +20,4 @@ paths = [
   '''^remote-kit/vectors/unlock-signature\.json$''',
   '''^remote-kit/vectors/pairing-code\.json$''',
   '''^remote-kit/vectors/pairing-proof\.json$''',
-  '''^remote-kit/vectors/messages\.json$''',
 ]

@@ -1,0 +1,6 @@
+--swiftversion 6.2
+--exclude remote-kit,build,App/AVGen/Style
+--indent 4
+--maxwidth none
+--disable all
+--enable indent,trailingSpace,consecutiveSpaces,consecutiveBlankLines,linebreakAtEndOfFile,semicolons,sortImports,redundantSelf,redundantReturn,spaceAroundOperators,spaceInsideBraces,duplicateImports,strongOutlets,void,anyObjectProtocol

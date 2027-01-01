@@ -1,6 +1,6 @@
 # Problems found in the remote kit
 
-K1 to K15 were found in edition 2 and are also in edition 3. The kit's author has them and will settle them in edition 4. New problems start at K16 and name the edition they were found in.
+K1 to K15 were found in edition 2 and are **answered in edition 4** (its `CHANGES.md` has each number). New problems start at K16 and name the edition they were found in.
 
 Reported as handoff section 0 asks. "Blocks" is the step of handoff section 12 that can't be finished without an answer.
 
@@ -16,7 +16,7 @@ Reported as handoff section 0 asks. "Blocks" is the step of handoff section 12 t
 | K6 | §7.2 (`scene_state.go`, `preset.recall`), §1 | Both are first-version commands, and §1 says Control includes states and presets. No screen draws them. | Leave them out of the screens until drawn; build and test them in the protocol layer. | 5 |
 | K7 | §7.5 (`show.mac_asks`) | The words must be shown. No screen draws them. | Use the Notice part from `STYLE.md`: the Mac's words, then "Answer at the Mac". | 8 |
 | K8 | `screens/`, all | iPad portrait, narrow iPad windows and iPhone landscape aren't drawn. iPadOS 26 and later ignores the full-screen key, so the iPad app is resizable whatever we choose. | iPad: three columns when wide, two when medium, the phone's layout when narrow. iPhone: portrait only. | 9 |
-| K9 | `brand/USE.md` (fonts) | The font licences must be in the app's credits. No screen draws credits. | Put them in the app's page of the Settings app (a Settings bundle); no new screen. | release |
+| K9 | `brand/USE.md` (fonts) | The font licenses must be in the app's credits. No screen draws credits. | Put them in the app's page of the Settings app (a Settings bundle); no new screen. | release |
 
 ## Contradictions: a default is proposed
 
@@ -36,18 +36,18 @@ Reported as handoff section 0 asks. "Blocks" is the step of handoff section 12 t
 
 ## The owner's answers, 1 January 2027
 
-These count until edition 4. When it arrives, read its `CHANGES.md` first. **If it says something different from an answer here, stop and ask the owner.**
+Edition 4 has arrived and was compared with these, one by one. Where it says something different, the point is listed under "Edition 4 against the answers" and waits for the owner.
 
 | # | Answer |
 |---|---|
-| K1 | Yes. The projection row is visible whenever this phone has the show permission; its button is grey when it can't be used. Hold 1 second to start, 2 seconds to stop. |
+| K1 | Yes. The projection row is visible whenever this phone has the show permission; its button is gray when it can't be used. Hold 1 second to start, 2 seconds to stop. |
 | K2 | Yes. The name is filled in with "iPhone" or "iPad", so one tap accepts it. |
 | K3, K4 | Yes, the approved layout. One plain sentence and one useful button on each. |
 | K5 | Yes. Ask before forgetting a Mac, and say that the phone must also be removed at the Mac. |
 | K6 | Build the commands; show nothing for them. **Send the owner a drawing first.** |
 | K7 | Yes. Say that the question is answered at the Mac. The notice stays until it has been answered. |
 | K8 | Yes. iPhone portrait only. **Show the owner pictures of the two-column iPad layout before building it.** |
-| K9 | Yes, the font licences go on the app's page in the Settings app. |
+| K9 | Yes, the font licenses go on the app's page in the Settings app. |
 | K10, K11, K12 | Follow the approved screens. |
 | K13 | Our own connection code stays, if it passes all the kit's checks and test files. `Link.swift` is being fixed in the kit. |
 | K14 | Yes, only for the kit's own test files, and only in the test target. Never in the shipped app. A secret scan allows those exact files, not private keys in general. |
@@ -60,3 +60,11 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 | # | Edition | Where | Problem | What we do |
 |---|---|---|---|---|
 | K16 | 3 | §12 step 2; `MakeVectors/main.swift` | "Every file in `vectors/` passes", but `make-vectors --check` skips `messages.json` (63 messages, right and wrong). "53 right, 0 wrong" says nothing about it. §13 speaks of a check against the schema, but the kit has no program for it. | Our tests check all 63 against the schema. |
+| K17 | 4 | `screens/2` ("minimised"), `brand/USE.md`, `style/STYLE.md`, `say` of `minimised` in §8.1, sample names ("Night Harbour") | The owner wants American spelling everywhere. The kit is British: minimised, colour, grey, licence, normalised, Harbour. | The app's own words are American ("AV Gen is minimized on the Mac"). Where the kit's texts are shown as they come, such as an unknown `say`, they stay as sent. **The protocol's values must not change** (`why: "minimised"`, `window: "minimised"`). |
+
+## Edition 4 against the answers
+
+| Where | The answer | Edition 4 | State |
+|---|---|---|---|
+| §2.3, "The app is too old" and "A code of another version" | one useful button on each failure screen | "Open App Store", left out until the app is in the App Store: then there is no button | **waits for the owner**; step 3 |
+| §2.5 | keep the notice until the question has been answered | it also goes away when a new show begins, and steps aside while "Reconnecting" or "busy" is shown | **waits for the owner**; step 8 |
