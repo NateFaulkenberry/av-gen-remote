@@ -1,0 +1,14 @@
+#!/bin/bash
+# The app's UI tests on one simulator, against real stand-ins: scripts/test-app.sh "iPhone 18 Pro" [OS] [more for xcodebuild]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+device="$1"; os="${2:-latest}"; shift; [ $# -gt 0 ] && shift
+[ -x build/standin/debug/standin ] || swift build --package-path remote-kit/standin --scratch-path "$PWD/build/standin" -q
+# A port of its own for each device, so that two can run at the same time.
+port=$((47200 + $(printf '%s' "$device" | cksum | cut -d' ' -f1) % 500))
+python3 scripts/standin-helper.py "$port" & helper=$!
+trap 'kill "$helper" 2>/dev/null || true' EXIT
+name="$(printf '%s' "$device" | tr -cd 'A-Za-z0-9')"
+rm -rf "build/App-$name.xcresult"
+TEST_RUNNER_STANDIN_PORT="$port" xcodebuild test -project App/AVGenRemote.xcodeproj -scheme AVGenRemote \
+  -destination "platform=iOS Simulator,OS=$os,name=$device" -derivedDataPath "build/dd-$name" -resultBundlePath "build/App-$name.xcresult" "$@"

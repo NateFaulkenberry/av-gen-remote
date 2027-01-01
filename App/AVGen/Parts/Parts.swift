@@ -1,0 +1,113 @@
+import RemoteCore
+import SwiftUI
+
+/// A button as the screens have it. At most one primary button on a screen.
+struct AVGenButton: ButtonStyle {
+    var isPrimary = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(isPrimary ? .avgen.bodyStrong : .avgen.body)
+            .foregroundStyle(isPrimary ? Color.avgen.onPrimary : isEnabled ? Color.avgen.text : Color.avgen.textDisabled)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, AVGenSpace.card)
+            .padding(.vertical, AVGenSpace.group)
+            .frame(maxWidth: .infinity, minHeight: AVGenSpace.touch)
+            .background(configuration.isPressed ? Color.avgen.active : isPrimary ? Color.avgen.primary : Color.avgen.raised, in: shape)
+            .overlay { if !isPrimary { shape.stroke(Color.avgen.border) } }
+            .opacity(isPrimary && !isEnabled ? 0.5 : 1)
+            .contentShape(shape)
+    }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: AVGenRadius.button) }
+}
+
+extension ButtonStyle where Self == AVGenButton {
+    static var avgen: AVGenButton { AVGenButton() }
+    static var avgenPrimary: AVGenButton { AVGenButton(isPrimary: true) }
+}
+
+extension View {
+    /// The width that the screens draw for a button in the middle. It grows with the text, so that no word is broken.
+    func centerButtonWidth() -> some View { modifier(CenterButtonWidth()) }
+}
+
+private struct CenterButtonWidth: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var width = 210.0
+    func body(content: Content) -> some View { content.frame(maxWidth: width) }
+}
+
+/// Something in the middle of the screen. It scrolls when the text is too large for it.
+struct CenteredPage<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { space in
+            ScrollView {
+                VStack(spacing: AVGenSpace.section) { content }
+                    .padding(AVGenSpace.section)
+                    .frame(maxWidth: 420)
+                    .frame(maxWidth: .infinity, minHeight: space.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+struct PageTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).font(.avgen.title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The Mac's name over a line, as on the list and on two of the failure screens.
+struct TitleBar: View {
+    let text: String
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(text).font(.avgen.title).accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, AVGenSpace.section).padding(.vertical, AVGenSpace.inset)
+            Rectangle().fill(Color.avgen.line).frame(height: 1)
+        }
+    }
+}
+
+/// How the Mac is reached, with a dot. The word says it too, so the color never stands alone.
+struct LinkLabel: View {
+    let link: LinkKind?
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(Color.avgen.success).frame(width: 8, height: 8)
+            Image(systemName: symbol)
+            Text(name)
+        }
+        .font(.avgen.caption).foregroundStyle(Color.avgen.textMuted)
+        .accessibilityElement(children: .ignore).accessibilityLabel("Connected, \(name)")
+    }
+
+    private var name: String {
+        switch link {
+        case .wifi: "Wi-Fi"
+        case .cable: "Cable"
+        case .bluetooth: "Bluetooth"
+        case .vpn: "VPN"
+        // Only from a stand-in on the same Mac (kit issue K19).
+        case .local, nil: "Local"
+        }
+    }
+
+    private var symbol: String {
+        switch link {
+        case .wifi: "wifi"
+        case .cable: "cable.connector"
+        case .bluetooth: "wave.3.right"
+        case .vpn: "network"
+        case .local, nil: "desktopcomputer"
+        }
+    }
+}

@@ -1,0 +1,326 @@
+import Foundation
+import RemoteContract
+@testable import RemoteCore
+import Synchronization
+import Testing
+
+@MainActor @Suite("From the code to the Mac", .timeLimit(.minutes(1))) struct MacsModelTests {
+    let opener = FakeOpener(), vault = MemoryVault(), camera = FakeCamera(), sleeper = Sleeper()
+    let code = PairingCode(fingerprint: Data(count: 32), secret: Data(count: 16), mac: "k2YP3NRzQgk", name: "Studio Mac", port: 1, hosts: ["127.0.0.1"])
+
+    private func model(_ kind: DeviceKind = .iphone, paste: String? = nil) -> MacsModel {
+        let sleeper = sleeper
+        return MacsModel(kind: kind, opener: opener, vault: vault, camera: camera, clipboard: { paste }, sleep: { try await sleeper.sleep($0) })
+    }
+
+    /// Waits until this is so. The time limit of the suite ends it if it never is.
+    private func until(_ condition: () -> Bool) async { while !condition() { await Task.yield() } }
+
+    private func connected() async -> MacsModel {
+        vault.kept.withLock { $0 = Kept(name: "Ana", macs: [.test("one", "Studio Mac")]) }
+        let model = model()
+        model.start()
+        await until { opener.waits }
+        opener.answer(.success(opener.open(.test("one", "Studio Mac"))))
+        await until { model.page == .open }
+        return model
+    }
+
+    @Test func noMacYet() {
+        let model = model()
+        model.start()
+        #expect(model.page == .start)
+    }
+
+    @Test func theNameIsAskedBeforeTheCamera() async {
+        let model = model(.ipad)
+        model.start()
+        model.add(by: .camera)
+        #expect(model.page == .naming && model.typedName == "iPad" && !camera.asked.withLock { $0 })
+        model.typedName = " Stage \n"
+        model.nameGiven()
+        await until { model.page == .scanning }
+        #expect(vault.kept.withLock { $0.name } == "Stage")
+        // It is filled in for the next Mac.
+        model.cancel()
+        model.add(by: .camera)
+        #expect(model.typedName == "Stage")
+    }
+
+    @Test func theNameIsAskedBeforePasting() async {
+        let model = model(paste: code.text)
+        model.add(by: .clipboard)
+        #expect(model.page == .naming)
+        model.nameGiven()
+        #expect(model.page == .connecting("Studio Mac"))
+        await until { opener.waits }
+        #expect(opener.calls.withLock { $0 } == ["pair Studio Mac as iPhone"])
+    }
+
+    @Test func cameraRefusedAndAllowedLater() async {
+        camera.set(.refused)
+        let model = model()
+        model.add(by: .camera)
+        model.nameGiven()
+        await until { model.failure != nil }
+        #expect(model.failure?.button == .openSettings && model.failure?.extra == .pasteCode)
+        camera.set(.allowed)
+        model.becameActive()
+        #expect(model.page == .scanning)
+    }
+
+    @Test(arguments: [("https://example.com", "This is not a code from AV Gen"), ("avgen-remote:2?k=a", "Update AV Gen on this iPhone"), ("avgen-remote:1?k=a", "This is not a code from AV Gen")])
+    func otherCodes(_ text: String, _ sentence: String) {
+        let model = model()
+        model.read(text)
+        #expect(model.failure?.sentence() == sentence)
+        #expect(opener.calls.withLock { $0 }.isEmpty)
+    }
+
+    @Test func pairing() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.step(.waitingForAllow(macName: "Studio Mac"))
+        await until { model.page == .waitingForAllow("Studio Mac") }
+        let mac = PairedMac.test("one", "Studio Mac")
+        try? await opener.store(mac)
+        #expect(vault.kept.withLock { $0.macs.map(\.id) } == ["one"])
+        opener.answer(.success(opener.open(mac)))
+        await until { model.page == .open }
+        #expect(model.macs.first?.lastUsed != nil)
+    }
+
+    @Test func afterStoringItLogsInAndDoesNotPairAgain() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        try? await opener.store(.test("one", "Studio Mac"))
+        opener.answer(.failure(.unreachable))
+        await until { model.failure != nil }
+        model.press(.tryAgain)
+        await until { opener.waits }
+        #expect(opener.calls.withLock { $0 }.last == "connect Studio Mac")
+    }
+
+    @Test func tryAgainUsesTheSameCode() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.answer(.failure(.unreachable))
+        await until { model.failure != nil }
+        model.press(.tryAgain)
+        await until { opener.waits }
+        #expect(opener.calls.withLock { $0.count } == 2)
+    }
+
+    @Test func cancelWhilePairing() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        model.cancel()
+        #expect(model.page == .start)
+        await until { opener.canceled.withLock { $0 } }
+        #expect(model.page == .start)
+    }
+
+    @Test func atTheNextStartItConnectsToTheLastMac() async {
+        var old = PairedMac.test("old", "Tour Mac"), new = PairedMac.test("new", "Studio Mac")
+        old.lastUsed = .init(timeIntervalSince1970: 1)
+        new.lastUsed = .init(timeIntervalSince1970: 2)
+        vault.kept.withLock { $0 = Kept(name: nil, macs: [old, new]) }
+        let model = model()
+        model.start()
+        #expect(model.page == .connecting("Studio Mac") && model.macs.map(\.id) == ["new", "old"])
+        model.cancel()
+        #expect(model.page == .list)
+    }
+
+    @Test func removedAtTheMac() async {
+        let model = await connected()
+        opener.say(["t": "bye", "why": "removed", "say": "This device was removed at the Mac."])
+        await until { model.failure != nil }
+        #expect(model.failure?.mark == .notAllowed && model.macs.isEmpty && vault.kept.withLock { $0.macs.isEmpty })
+    }
+
+    @Test func closedOnTheMacKeepsItAndConnectIsAsked() async {
+        let model = await connected()
+        opener.say(["t": "bye", "why": "closing", "say": "AV Gen is closing on the Mac."])
+        await until { model.failure != nil }
+        #expect(model.macs.count == 1 && model.failure?.button == .connect)
+        model.press(.connect)
+        #expect(model.page == .connecting("Studio Mac"))
+    }
+
+    @Test func aLostConnectionIsTriedOnceByItself() async {
+        let model = await connected()
+        opener.end()
+        await until { model.page == .connecting("Studio Mac") && opener.waits }
+        opener.answer(.failure(.unreachable))
+        await until { model.failure != nil }
+        #expect(model.failure?.sentence() == "Studio Mac doesn't answer")
+    }
+
+    @Test func theListKeepsTheConnection() async {
+        let model = await connected()
+        model.showList()
+        #expect(model.page == .list && model.current != nil && !opener.closed.withLock { $0 })
+        model.choose(model.macs[0])
+        #expect(model.page == .open && opener.calls.withLock { $0.count } == 1)
+    }
+
+    @Test func forgetClosesAndDeletes() async {
+        let model = await connected()
+        model.showList()
+        model.forget(model.macs[0])
+        #expect(model.page == .start && model.current == nil && opener.closed.withLock { $0 } && vault.kept.withLock { $0.macs.isEmpty })
+        #expect(vault.kept.withLock { $0.name } == "Ana")
+    }
+
+    // MARK: the Local Network question (handoff 3)
+
+    @Test func allowedAfterTheQuestion() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.step(.waiting(localNetwork: true))
+        await until { model.isWaiting }
+        #expect(model.page == .connecting("Studio Mac"))
+        model.becameActive()
+        #expect(opener.retries.withLock { $0 } == 1)
+        opener.step(.waitingForAllow(macName: "Studio Mac"))
+        await until { model.page == .waitingForAllow("Studio Mac") }
+        await until { sleeper.sleeps }
+        sleeper.wake()
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(model.page == .waitingForAllow("Studio Mac"))
+    }
+
+    @Test func refused() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.step(.waiting(localNetwork: true))
+        await until { model.isWaiting }
+        model.becameActive()
+        opener.step(.waiting(localNetwork: true))
+        await until { model.failure != nil }
+        #expect(model.failure?.button == .openSettings)
+    }
+
+    @Test func stillWaitingAfterTwoSeconds() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.step(.waiting(localNetwork: false))
+        await until { model.isWaiting }
+        model.becameActive()
+        await until { sleeper.sleeps }
+        #expect(model.failure == nil && sleeper.last.withLock { $0 } == .seconds(2))
+        sleeper.wake()
+        await until { model.failure != nil }
+        #expect(model.failure?.sentence() == "AV Gen may not use the local network")
+    }
+
+    @Test func itGoesOnByItselfAfterSettings() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.answer(.failure(.localNetworkDenied))
+        await until { model.failure != nil }
+        model.becameActive()
+        await until { opener.waits }
+        #expect(model.failure != nil) // the screen stays until it is known that it works
+        opener.step(.waitingForAllow(macName: "Studio Mac"))
+        await until { model.page == .waitingForAllow("Studio Mac") }
+    }
+}
+
+extension PairedMac {
+    static func test(_ id: String, _ name: String) -> PairedMac {
+        PairedMac(id: id, name: name, device: "d_1", fingerprint: Data(count: 32), hosts: [], port: 1, loginKey: Data(), faceKey: nil)
+    }
+}
+
+final class MemoryVault: Vault {
+    let kept = Mutex(Kept())
+    func load() throws -> Kept { kept.withLock { $0 } }
+    func save(_ new: Kept) throws { kept.withLock { $0 = new } }
+}
+
+final class FakeCamera: Camera {
+    let asked = Mutex(false)
+    private let now = Mutex(CameraAccess.notAsked)
+    var access: CameraAccess { now.withLock { $0 } }
+    func set(_ access: CameraAccess) { now.withLock { $0 = access } }
+    func ask() async -> Bool {
+        asked.withLock { $0 = true }
+        now.withLock { if $0 == .notAsked { $0 = .allowed } }
+        return access == .allowed
+    }
+}
+
+/// A sleep that ends when the test says so.
+final class Sleeper: Sendable {
+    let last = Mutex<Duration?>(nil)
+    private let waiting = Mutex<[CheckedContinuation<Void, Never>]>([])
+    var sleeps: Bool { waiting.withLock { !$0.isEmpty } }
+    func sleep(_ time: Duration) async throws {
+        // The ping of an open connection never comes due in these tests.
+        last.withLock { $0 = time }
+        await withCheckedContinuation { next in waiting.withLock { $0.append(next) } }
+        try Task.checkCancellation()
+    }
+
+    func wake() { for one in waiting.withLock({ all in defer { all = [] }; return all }) { one.resume() } }
+    deinit { wake() }
+}
+
+final class FakeOpener: Opener {
+    typealias Answer = Result<OpenMac, ConnectFailure>
+    let calls = Mutex<[String]>([]), retries = Mutex(0), canceled = Mutex(false), closed = Mutex(false)
+    private let waiting = Mutex<CheckedContinuation<Answer, Never>?>(nil)
+    private let steps = Mutex<(@Sendable (Handshake.Step) -> Void)?>(nil), stores = Mutex<(@Sendable (PairedMac) async throws -> Void)?>(nil)
+    private let feed = Mutex<AsyncStream<MacConnection.Event>.Continuation?>(nil)
+
+    var waits: Bool { waiting.withLock { $0 != nil } }
+    func step(_ step: Handshake.Step) { steps.withLock { $0 }?(step) }
+    func store(_ mac: PairedMac) async throws { try await stores.withLock { $0 }?(mac) }
+    func answer(_ answer: Answer) { waiting.withLock { next in defer { next = nil }; return next }?.resume(returning: answer) }
+    func say(_ message: JSON) { _ = feed.withLock { $0 }?.yield(.message(message)) }
+    func end() {
+        _ = feed.withLock { $0 }?.yield(.ended(.closed))
+        feed.withLock { $0 }?.finish()
+    }
+
+    func open(_ mac: PairedMac) -> OpenMac {
+        let (events, new) = AsyncStream.makeStream(of: MacConnection.Event.self)
+        feed.withLock { $0 = new }
+        let welcome = MacMessage.Welcome(appVersion: "1", macName: mac.name, deviceName: "Ana", epoch: "e", seq: 0, resumed: false, permissions: [.watch], link: .wifi, clock: 0)
+        return OpenMac(mac: mac, welcome: welcome, values: .init(fingerprint: Data(), session: Data()), events: events, send: { _ in }, close: { [self] in closed.withLock { $0 = true } })
+    }
+
+    func retry() { retries.withLock { $0 += 1 } }
+
+    func pair(code: PairingCode, name: String, kind: DeviceKind, step: @escaping @Sendable (Handshake.Step) -> Void,
+              store: @escaping @Sendable (PairedMac) async throws -> Void) async throws(ConnectFailure) -> OpenMac {
+        stores.withLock { $0 = store }
+        return try await wait("pair \(code.name) as \(name)", step)
+    }
+
+    func connect(to mac: PairedMac, resume: Handshake.Resume?, step: @escaping @Sendable (Handshake.Step) -> Void) async throws(ConnectFailure) -> OpenMac {
+        try await wait("connect \(mac.name)", step)
+    }
+
+    private func wait(_ call: String, _ step: @escaping @Sendable (Handshake.Step) -> Void) async throws(ConnectFailure) -> OpenMac {
+        calls.withLock { $0.append(call) }
+        steps.withLock { $0 = step }
+        let answer = await withTaskCancellationHandler {
+            await withCheckedContinuation { next in waiting.withLock { $0 = next } }
+        } onCancel: {
+            canceled.withLock { $0 = true }
+            self.answer(.failure(.canceled))
+        }
+        return try answer.get()
+    }
+}

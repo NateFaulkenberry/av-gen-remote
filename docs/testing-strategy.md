@@ -9,11 +9,13 @@ Test first: a failing test, the least code that passes, tidy, all tests again, c
 | UI | iPhone and iPad simulator, against a stand-in | the acceptance column of handoff §12, each permission off, VoiceOver names, largest text |
 | Device | the owner's iPhone and iPad | Secure Enclave, camera, Local Network alert, Bonjour, Wi-Fi, cable |
 
-**The stand-in in UI tests.** A test inside the simulator can't start a Mac program. A small Mac helper, on 127.0.0.1 only, starts stand-ins and types commands into them for the test. It is test equipment and never part of the app.
+**The stand-in in UI tests.** A test inside the simulator can't start a Mac program. `scripts/standin-helper.py`, on 127.0.0.1 only, starts stand-ins and types commands into them for the test. It is test equipment and never part of the app. `scripts/test-app.sh "iPhone 18 Pro"` starts it, runs the UI tests and stops it.
+
+**Two settings for UI tests, in Debug builds only:** `AVGEN_FORGET_ALL` starts the app as on the first day, and `AVGEN_CLIPBOARD` gives it the text to paste. The simulator can't show iOS's "Allow Paste" question and refuses at once, so **real pasting is tried on a device only**.
 
 **Steady tests:** each test has its own stand-in on a free port; no fixed sleeps; time is a fake clock in unit tests.
 
-**What the simulator can't show:** Local Network permission, Secure Enclave keys as on a device, camera, a real network. Passing there never counts as a device test.
+**What the simulator can't show:** Local Network permission, Secure Enclave keys as on a device, camera, "Allow Paste", a real network. Passing there never counts as a device test.
 
 The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft other than 1 by a typed command. Those are unit tests with made-up messages.
 
@@ -23,4 +25,7 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 |---|---|---|
 | 1 January 2027 | the kit's checks, edition 4 (`scripts/check-kit.sh`) | vectors 53 right, 0 wrong; test client 175 right, 0 wrong |
 | 1 January 2027 | `RemoteCore`, 24 tests, every file in `vectors/`, all 63 of `messages.json` against the schema | pass |
+| 1 January 2027 | the kit's test client over our own connection (`scripts/check-connection.sh`) | 175 right, 0 wrong |
+| 1 January 2027 | `RemoteCore`, 66 tests: also pairing, login and every failure of §2.3, against a real stand-in | pass |
+| 1 January 2027 | UI tests of step 3, iPhone 18 Pro and iPad Pro 11-inch, iOS 27.3 simulators, 7 tests on each | pass |
 | – | any device | not tried |
