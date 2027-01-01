@@ -292,6 +292,90 @@ import Testing
         #expect(model.page == .list)
     }
 
+    // MARK: controls (handoff 7.1 and 9)
+
+    private func commands() -> [JSON] { opener.sent.withLock { $0.filter { $0["t"]?.string == "cmd" } } }
+
+    private func withControls(_ more: [String: JSON] = [:]) async -> MacsModel {
+        let model = await connected()
+        let parts: [String: JSON] = [
+            "access": ["can": ["watch", "control"]], "transport": ["state": "stopped", "at": 0, "clock": 0, "length": 252],
+            "controls": ["ctl_1": ["pos": 0, "label": "Glow", "kind": "slider", "value": 0.5, "min": 0, "max": 1], "ctl_6": ["pos": 1, "label": "Flash", "kind": "button", "value": 0]],
+        ]
+        opener.say(["t": "state", "seq": 24, "full": true, "parts": .object(parts.merging(more) { $1 })])
+        await until { model.readOut.can != nil }
+        return model
+    }
+
+    @Test func playSaysWhatWasSeen() async {
+        let model = await withControls()
+        model.play()
+        #expect(commands().last?["name"]?.string == "play" && commands().last?["seen"]?.int == 24)
+    }
+
+    /// The Mac would refuse it anyway. What can't work isn't sent.
+    @Test func nothingIsSentWhileItCannotWork() async {
+        for parts: [String: JSON] in [["access": ["can": ["watch"]]], ["app": ["wait": "agent_working"]], ["app": ["wait": "take_playing"]], ["project": ["loading": ["id": "p", "name": "P"]]]] {
+            let model = await withControls(parts)
+            #expect(!model.isUsable && !model.transportIsUsable)
+            model.play()
+            model.press("ctl_6")
+            model.move("ctl_1", to: 1)
+            model.moveSong(to: 9)
+            model.endMoveSong()
+            #expect(commands().isEmpty && model.value(of: model.readOut.controls[0]) == 0.5)
+            model.cancel()
+            opener.sent.withLock { $0 = [] }
+        }
+    }
+
+    @Test func minimizedStopsOnlyTheTransport() async {
+        let model = await withControls(["app": ["window": "minimised"]])
+        #expect(model.isUsable && !model.transportIsUsable)
+    }
+
+    @Test func aHeldButtonGoesUpWhenTheAppLeavesTheScreen() async {
+        let model = await withControls()
+        model.press("ctl_6")
+        model.becameInactive()
+        #expect(commands().compactMap { $0["name"]?.string } == ["control.press", "control.release"])
+        // The finger lifts afterward; it is up already.
+        model.release("ctl_6")
+        #expect(commands().count == 2)
+    }
+
+    @Test func whileAButtonIsHeldItPingsEverySecond() async {
+        let model = await withControls()
+        let pings = { opener.sent.withLock { $0.count { $0["t"]?.string == "ping" } } }
+        let before = pings()
+        model.press("ctl_6")
+        for n in 1 ... 2 {
+            await until { sleeper.sleeps }
+            sleeper.wake()
+            await until { pings() == before + n }
+        }
+    }
+
+    @Test func whatTheMacSaysGoesAwayAgain() async {
+        let model = await withControls()
+        model.pause()
+        opener.say(["t": "no", "id": commands()[0]["id"] ?? "", "why": "failed", "say": "That did not work."])
+        await until { model.said != nil }
+        #expect(model.said == "That did not work.")
+        await until { sleeper.last.withLock { $0 } == .seconds(4) }
+        sleeper.wake()
+        await until { model.said == nil }
+    }
+
+    @Test func aLostConnectionEndsTheDrag() async {
+        let model = await withControls()
+        model.move("ctl_1", to: 0.9)
+        #expect(model.value(of: model.readOut.controls[0]) == 0.9)
+        opener.end()
+        await until { model.liveness == .lost }
+        #expect(model.value(of: model.readOut.controls[0]) == 0.5 && !model.isUsable)
+    }
+
     // MARK: the Local Network question (handoff 3)
 
     @Test func allowedAfterTheQuestion() async {

@@ -1,0 +1,54 @@
+import XCTest
+
+/// What the tests of every page do.
+@MainActor
+class AppTest: XCTestCase {
+    let app = XCUIApplication()
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    /// Whatever kind the system takes it for.
+    func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
+
+    /// Until its value is so.
+    func see(_ name: String, is value: String, _ line: UInt = #line) async {
+        let element = element(name)
+        let result = await XCTWaiter().fulfillment(of: [expectation(for: NSPredicate { _, _ in element.exists && element.value as? String == value }, evaluatedWith: nil)], timeout: 10)
+        XCTAssertEqual(result, .completed, "\(name) is \(element.exists ? element.value ?? "nothing" : "not there"), not \(value)", line: line)
+    }
+
+    // MARK: Steps
+
+    /// As on the first day, with this on the clipboard.
+    func launch(clipboard: String = "") {
+        app.terminate()
+        app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard]
+        app.launch()
+        see("No Mac yet")
+    }
+
+    func see(_ text: String, _ line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 20), "\(text) isn't there", line: line)
+    }
+
+    func picture(_ name: String) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    func paste(_ code: String) {
+        launch(clipboard: code)
+        app.buttons["Paste the code"].tap()
+        see("Name this \(this)")
+        app.buttons["Continue"].tap()
+    }
+
+    func pair(_ mac: StandIn) {
+        paste(mac.code)
+        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 20))
+    }
+}

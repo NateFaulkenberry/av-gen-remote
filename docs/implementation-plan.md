@@ -8,8 +8,8 @@ Follows handoff §12, edition 4. Each step is a branch and a pull request; `main
 | 1b | Repository, project, CI, ADRs | **done, 1 January 2027** (pull request 1) | – |
 | 2 | Bytes, pairing code, state joining | **done, 1 January 2027:** every vector passes, wrong ones too | – |
 | 3 | Pairing and login | **Done, 1 January 2027, on the simulators, an iPhone 11 and an iPad (10th generation).** Pairs from the simulator; another fingerprint sends nothing; the name is asked for before the camera; each case of §2.3 has its screen; forget a Mac. Then the same on a device, with the Bonjour address (K15) proved and reported | signing; the devices |
-| 4 | Read-out | **Done on the simulators, 1 January 2027:** position within 0.15 s; gray at once after a lost connection, and after 5 s of silence; busy; minimized. A lost connection is tried once; the waits of §9 come with step 7. The position only shows; its buttons come with step 5. Not tried on a device yet | 3 |
-| 5 | Controls and transport | all four kinds; held, agent and take lines; a button goes up when the app leaves | 4; also the two cards for states and presets, as in the approved drawing (K6) |
+| 4 | Read-out | **Done on the simulators, 1 January 2027:** position within 0.15 s; gray at once after a lost connection, and after 5 s of silence; busy; minimized. A lost connection is tried once; the waits of §9 come with step 7. Not tried on a device yet | 3 |
+| 5 | Controls and transport | **Done on the simulators, 1 January 2027:** all four kinds; held, agent and take lines; "Control" off; no controls; play, pause, stop and moving in the song; states and presets. That a button goes up when the app leaves the screen is proved by a core test with a fake connection, not by hand. Not tried on a device yet. Two tabs so far: Show and Controls | 4; also the two cards for states and presets, as in the approved drawing (K6) |
 | 6 | Set list | loading, unsaved, missing, end of list, a late cue | 5 |
 | 7 | Coming back | `cut`, `busy 5`, `quit`, `remove`, restart with `--keep` | 4 |
 | 8 | Show and projection | hold; old ticket; not ready; permission off in the middle | 7 |

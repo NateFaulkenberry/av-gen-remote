@@ -14,6 +14,10 @@ public struct ReadOut: Equatable, Sendable {
             self.dropped = dropped
             self.even = even
         }
+
+        /// The owner's limits (K29). Nil when the Mac didn't say.
+        public var droppedIsGood: Bool? { dropped.map { $0 == 0 } }
+        public var evenIsGood: Bool? { even.map { $0 >= 95 } }
     }
 
     public private(set) var project: String?, scene: String?, tempo: Double?
@@ -21,6 +25,25 @@ public struct ReadOut: Equatable, Sendable {
     public private(set) var isMinimized = false
     public private(set) var performance: Performance?
     public private(set) var transport: Transport?
+
+    /// What this device may do. Nil until the Mac has said it.
+    public private(set) var can: Set<Permission>?
+    public private(set) var wait: Wait?
+    /// The project that is being opened.
+    public private(set) var loading: String?
+    public private(set) var controls: [Control] = []
+    public private(set) var states: [Named] = []
+    public private(set) var presets: [Named] = []
+
+    /// Why nothing can be moved for now.
+    public enum Wait: String, Sendable { case agentWorking = "agent_working", takePlaying = "take_playing" }
+    public struct Named: Identifiable, Equatable, Sendable {
+        public let id: String, name: String
+
+        static func all(_ part: JSON?) -> [Named] {
+            (part?.array ?? []).compactMap { one in one["id"]?.string.flatMap { id in one["name"]?.string.map { Named(id: id, name: $0) } } }
+        }
+    }
 
     public init() {}
 
@@ -35,6 +58,12 @@ public struct ReadOut: Equatable, Sendable {
                 framesPerSecond: all["fps"]?.number, frameTime: all["frame_ms"]?.number, gpuTime: all["gpu_ms"]?.number, dropped: all["dropped"]?.int, even: all["even"]?.number
             )
         }
+        can = parts["access"]?["can"]?.array.map { Set($0.compactMap { $0.string.flatMap(Permission.init) }) }
+        wait = parts["app"]?["wait"]?.string.flatMap(Wait.init)
+        loading = parts["project"]?["loading"]?["name"]?.string
+        controls = Control.all(parts["controls"])
+        states = Named.all(parts["project"]?["states"])
+        presets = Named.all(parts["project"]?["presets"])
         transport = parts["transport"].flatMap(Transport.init)
     }
 }
