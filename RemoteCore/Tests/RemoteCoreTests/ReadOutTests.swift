@@ -126,7 +126,8 @@ import Testing
                 let now = ContinuousClock.now
                 if case .pong(_, let clock, _) = message {
                     if pongs > 0 { #expect(abs(pulse.macClock(at: now) - Double(clock)) < 150) }
-                    pongs += 1
+                    // Not before it was seen to play: two changes close together come as one.
+                    if playing != nil { pongs += 1 }
                     if pongs == 20 { try await mac.type("mac pause") }
                     open.send(pulse.ping(at: now))
                 }

@@ -56,7 +56,7 @@ struct MacListView: View {
 
     /// The open project of the connected Mac; of the others, when they were used.
     private func note(_ mac: PairedMac) -> String? {
-        if model.current?.mac.id == mac.id { return model.state.parts["project"]?["name"]?.string }
+        if model.current?.mac.id == mac.id { return model.readOut.project }
         guard let day = mac.lastUsed else { return nil }
         if Calendar.current.isDateInToday(day) { return "Last used today" }
         if Calendar.current.isDateInYesterday(day) { return "Last used yesterday" }

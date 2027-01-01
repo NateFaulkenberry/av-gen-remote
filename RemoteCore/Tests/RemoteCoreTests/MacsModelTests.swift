@@ -5,12 +5,14 @@ import Synchronization
 import Testing
 
 @MainActor @Suite("From the code to the Mac", .timeLimit(.minutes(1))) struct MacsModelTests {
+    let time = Time()
     let opener = FakeOpener(), vault = MemoryVault(), camera = FakeCamera(), sleeper = Sleeper()
     let code = PairingCode(fingerprint: Data(count: 32), secret: Data(count: 16), mac: "k2YP3NRzQgk", name: "Studio Mac", port: 1, hosts: ["127.0.0.1"])
 
     private func model(_ kind: DeviceKind = .iphone, paste: String? = nil) -> MacsModel {
-        let sleeper = sleeper
-        return MacsModel(kind: kind, opener: opener, vault: vault, camera: camera, clipboard: { paste }, sleep: { try await sleeper.sleep($0) })
+        let sleeper = sleeper, time = time
+        return MacsModel(kind: kind, opener: opener, vault: vault, camera: camera, clipboard: { paste }, sleep: { try await sleeper.sleep($0) },
+                         moment: { time.now.withLock { $0 } })
     }
 
     /// Waits until this is so. The time limit of the suite ends it if it never is.
@@ -162,7 +164,8 @@ import Testing
     @Test func aLostConnectionIsTriedOnceByItself() async {
         let model = await connected()
         opener.end()
-        await until { model.page == .connecting("Studio Mac") && opener.waits }
+        await until { opener.waits }
+        #expect(model.page == .open && model.liveness == .lost)
         opener.answer(.failure(.unreachable))
         await until { model.failure != nil }
         #expect(model.failure?.sentence() == "Studio Mac doesn't answer")
@@ -206,6 +209,87 @@ import Testing
         model.forget(model.macs[0])
         #expect(model.page == .start && model.current == nil && opener.closed.withLock { $0 } && vault.kept.withLock { $0.macs.isEmpty })
         #expect(vault.kept.withLock { $0.name } == "Ana")
+    }
+
+    // MARK: what the Show page reads (handoff 6 and 9)
+
+    private func harbor(_ scene: String = "Harbour", more: Bool = false) -> JSON {
+        ["t": "state", "seq": 1, "full": true, "more": .bool(more), "parts": ["project": ["id": "prj_1", "name": "Night Harbour", "scene": .string(scene)]]]
+    }
+
+    @Test func theReadOutIsLiveAndStaysOldUntilTheMacIsBack() async {
+        let model = await connected()
+        opener.say(harbor())
+        await until { model.readOut.scene == "Harbour" }
+        #expect(model.liveness == .live && model.shown == .init(name: "Studio Mac", link: .wifi))
+        opener.end()
+        await until { opener.waits }
+        #expect(model.page == .open && model.liveness == .lost && model.readOut.scene == "Harbour" && model.shown?.name == "Studio Mac")
+        opener.answer(.success(opener.open(model.macs[0])))
+        await until { model.current != nil }
+        // Logged in, but what is on the screen is still old.
+        opener.say(harbor("Storm", more: true))
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(model.liveness == .lost && model.readOut.scene == "Harbour")
+        opener.say(harbor("Storm"))
+        await until { model.liveness == .live }
+        #expect(model.readOut.scene == "Storm" && model.page == .open)
+    }
+
+    @Test func fiveSecondsOfSilence() async {
+        let model = await connected()
+        opener.say(harbor())
+        await until { model.readOut.scene != nil && sleeper.sleeps }
+        time.now.withLock { $0 += .milliseconds(4900) }
+        sleeper.wake()
+        await until { sleeper.sleeps }
+        #expect(model.liveness == .live)
+        time.now.withLock { $0 += .milliseconds(200) }
+        sleeper.wake()
+        await until { model.liveness == .lost }
+        #expect(model.page == .open && opener.closed.withLock { $0 } && model.silence(at: time.now.withLock { $0 }) == .milliseconds(5100))
+    }
+
+    @Test func busy() async {
+        let model = await connected()
+        opener.say(harbor())
+        opener.say(["t": "pong", "clock": 1, "busy_ms": 2000])
+        await until { model.liveness == .busy }
+        opener.say(["t": "pong", "clock": 1, "busy_ms": 0])
+        await until { model.liveness == .live }
+    }
+
+    @Test func metersOnlyWhileTheyAreShown() async {
+        let model = await connected()
+        model.showMeters(true)
+        opener.say(["t": "meters", "channels": [["level": -6, "peak": -3], ["level": -12, "peak": -9]]])
+        await until { model.meters.count == 2 }
+        #expect(model.meters[0].level.part > model.meters[1].level.part && model.meters[0].peak > model.meters[0].level.part - 0.001)
+        model.showMeters(false)
+        let asked = opener.sent.withLock { $0.filter { $0["t"]?.string == "sub" } }
+        #expect(asked.map { $0["meters"]?.number } == [10, 0] && asked.allSatisfy { $0["parts"]?.array?.contains("transport") == true })
+        #expect(model.meters.isEmpty)
+    }
+
+    @Test func thePositionStandsStillWhenTheMacIsGone() async {
+        let model = await connected()
+        opener.say(["t": "state", "seq": 1, "full": true, "parts": ["transport": ["state": "playing", "at": 10, "clock": 0, "length": 252]]])
+        await until { model.readOut.transport != nil }
+        let start = time.now.withLock { $0 }
+        #expect(model.position(at: start + .seconds(3)) == 13)
+        opener.end()
+        await until { model.liveness == .lost }
+        #expect(model.position(at: start + .seconds(3)) == 10)
+    }
+
+    @Test func comingBackDoesNotPullThePersonOutOfTheList() async {
+        let model = await connected()
+        opener.end()
+        await until { opener.waits }
+        model.showList()
+        opener.answer(.success(opener.open(model.macs[0])))
+        await until { model.current != nil }
+        #expect(model.page == .list)
     }
 
     // MARK: the Local Network question (handoff 3)
@@ -326,6 +410,9 @@ final class FakeCamera: Camera {
     }
 }
 
+/// A clock that the test moves.
+final class Time: Sendable { let now = Mutex(ContinuousClock.now) }
+
 /// A sleep that ends when the test says so.
 final class Sleeper: Sendable {
     let last = Mutex<Duration?>(nil)
@@ -344,7 +431,7 @@ final class Sleeper: Sendable {
 
 final class FakeOpener: Opener {
     typealias Answer = Result<OpenMac, ConnectFailure>
-    let calls = Mutex<[String]>([]), retries = Mutex(0), canceled = Mutex(false), closed = Mutex(false)
+    let calls = Mutex<[String]>([]), retries = Mutex(0), canceled = Mutex(false), closed = Mutex(false), sent = Mutex<[JSON]>([])
     private let waiting = Mutex<CheckedContinuation<Answer, Never>?>(nil)
     private let steps = Mutex<(@Sendable (Handshake.Step) -> Void)?>(nil), stores = Mutex<(@Sendable (PairedMac) async throws -> Void)?>(nil)
     private let feed = Mutex<AsyncStream<MacConnection.Event>.Continuation?>(nil)
@@ -363,7 +450,7 @@ final class FakeOpener: Opener {
         let (events, new) = AsyncStream.makeStream(of: MacConnection.Event.self)
         feed.withLock { $0 = new }
         let welcome = MacMessage.Welcome(appVersion: "1", macName: mac.name, deviceName: "Ana", epoch: "e", seq: 0, resumed: false, permissions: [.watch], link: .wifi, clock: 0)
-        return OpenMac(mac: mac, welcome: welcome, values: .init(fingerprint: Data(), session: Data()), events: events, send: { _ in }, close: { [self] in closed.withLock { $0 = true } })
+        return OpenMac(mac: mac, welcome: welcome, values: .init(fingerprint: Data(), session: Data()), events: events, send: { [self] message in sent.withLock { $0.append(message) } }, close: { [self] in closed.withLock { $0 = true } })
     }
 
     func retry() { retries.withLock { $0 += 1 } }

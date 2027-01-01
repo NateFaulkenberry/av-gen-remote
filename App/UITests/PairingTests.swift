@@ -105,6 +105,63 @@ final class PairingTests: XCTestCase {
         try await mac.stop()
     }
 
+    // MARK: Handoff section 12, step 4
+
+    func testTheReadOut() async throws {
+        let mac = try await StandIn("--allow")
+        pair(mac)
+        let scene = app.otherElements["Scene"].firstMatch, position = app.otherElements["Position"].firstMatch
+        XCTAssertTrue(scene.waitForExistence(timeout: 10))
+        XCTAssertEqual(scene.value as? String, "Harbour")
+        XCTAssertEqual(app.otherElements["Tempo"].value as? String, "118.0")
+        XCTAssertEqual(app.otherElements["GPU"].value as? String, "6.2 ms")
+        XCTAssertEqual(position.value as? String, "00:00 of 04:12")
+        try await mac.type("mac play")
+        await fulfillment(of: [expectation(for: NSPredicate { _, _ in (position.value as? String ?? "") > "00:03" }, evaluatedWith: nil)], timeout: 15)
+        XCTAssertTrue(app.otherElements["Left meter"].exists && app.otherElements["Right meter"].exists)
+        picture("The read-out")
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        if this == "iPad" {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            await fulfillment(of: [expectation(for: NSPredicate { _, _ in self.app.frame.width > self.app.frame.height }, evaluatedWith: nil)], timeout: 10)
+            XCTAssertTrue(scene.isHittable && position.isHittable)
+            XCUIDevice.shared.orientation = .portrait
+        }
+
+        try await mac.type("minimise on")
+        see("AV Gen is minimized on the Mac, so nothing moves.")
+        picture("Minimized")
+        try await mac.type("minimise off")
+
+        // Busy for longer than the 5 seconds of silence would be a lost connection; the stand-in goes on answering.
+        try await mac.type("busy 6")
+        see("Studio Mac is busy")
+        XCTAssertTrue(app.otherElements["GPU"].waitForExistence(timeout: 10))
+        picture("Busy")
+        try await mac.stop()
+        let notice = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Reconnecting. Last seen'")).firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertEqual(scene.value as? String, "Harbour, old")
+        picture("Reconnecting")
+    }
+
+    func testTheReadOutWithTheLargestText() async throws {
+        let mac = try await StandIn("--allow")
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        defer { app.launchArguments = [] }
+        pair(mac)
+        XCTAssertTrue(app.otherElements["Scene"].firstMatch.waitForExistence(timeout: 10))
+        picture("The read-out, largest text")
+        for name in ["Tempo", "GPU", "dropped", "even"] {
+            let value = app.otherElements[name].firstMatch
+            for _ in 0 ..< 6 where !value.isHittable { app.swipeUp() }
+            XCTAssertTrue(value.isHittable, "\(name) can't be reached")
+        }
+        picture("The read-out, largest text, further down")
+        try await mac.stop()
+    }
+
     func testClosedOnTheMac() async throws {
         let mac = try await StandIn("--allow")
         pair(mac)

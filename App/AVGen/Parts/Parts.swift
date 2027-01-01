@@ -79,15 +79,24 @@ struct TitleBar: View {
 /// How the Mac is reached, with a dot. The word says it too, so the color never stands alone.
 struct LinkLabel: View {
     let link: LinkKind?
+    var liveness = MacsModel.Liveness.live
 
     var body: some View {
         HStack(spacing: 6) {
-            Circle().fill(Color.avgen.success).frame(width: 8, height: 8)
+            Circle().fill(liveness == .live ? Color.avgen.success : Color.avgen.warning).frame(width: 8, height: 8)
             if let symbol { Image(systemName: symbol) }
             Text(name ?? "Connected")
         }
         .font(.avgen.caption).foregroundStyle(Color.avgen.textMuted)
-        .accessibilityElement(children: .ignore).accessibilityLabel(name.map { "Connected, \($0)" } ?? "Connected")
+        .accessibilityElement(children: .ignore).accessibilityLabel([said, name].compactMap(\.self).joined(separator: ", "))
+    }
+
+    private var said: String {
+        switch liveness {
+        case .live: "Connected"
+        case .busy: "Busy"
+        case .lost: "Reconnecting"
+        }
     }
 
     private var name: String? {

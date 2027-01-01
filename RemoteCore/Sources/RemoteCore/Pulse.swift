@@ -10,7 +10,7 @@ public struct Pulse: Sendable {
     /// Nothing heard for so long: the connection is lost, and no value may look live.
     public static let limit = Duration.seconds(5)
 
-    private var lastHeard: Moment
+    public private(set) var lastHeard: Moment
     /// The Mac's clock, in milliseconds, at a moment of ours.
     private var clock: (shown: Double, at: Moment)
     private var pings: [String: Moment] = [:], count = 0
