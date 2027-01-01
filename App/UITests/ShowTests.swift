@@ -97,6 +97,27 @@ final class ShowTests: AppTest {
         picture("Lost during a show, dark")
     }
 
+    /// A real finger doesn't stay on one point. A quick swipe over the button still scrolls and starts nothing.
+    func testAFingerThatDrifts() async throws {
+        let mac = try await StandIn("--allow", "--on", "show")
+        pair(mac)
+        let button = app.buttons["Hold to start projection"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        let finger = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        finger.press(forDuration: 0.05, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .fast, thenHoldForDuration: 1.5)
+        await see("Projection", is: "Off")
+        app.swipeDown()
+        finger.press(forDuration: 0.4, thenDragTo: finger.withOffset(CGVector(dx: 4, dy: -16)), withVelocity: .slow, thenHoldForDuration: 1.5)
+        await see("Projection", is: "Studio Display")
+        // The button it held is gone. The page moves again all the same. On the iPad all of it fits.
+        if this == "iPhone" {
+            let before = element("Projection").frame.minY
+            app.swipeUp()
+            XCTAssertLessThan(element("Projection").frame.minY, before - 20, "The page is stuck")
+        }
+        try await mac.stop()
+    }
+
     func testTheSheetWithTheLargestText() async throws {
         let mac = try await StandIn("--allow", "--on", "show")
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]

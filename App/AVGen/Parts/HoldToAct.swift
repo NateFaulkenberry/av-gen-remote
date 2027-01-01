@@ -47,7 +47,7 @@ struct HoldToAct: View {
             }
             .overlay { if look == .plain { shape.stroke(Color.avgen.border) } }
             .contentShape(shape)
-            .gesture(HoldTouch(isOn: isEnabled, down: begin, up: stop))
+            .gesture(HoldTouch(isOn: isEnabled, stillsThePage: true, down: begin, up: stop))
             .old(!isEnabled)
             .sensoryFeedback(.impact(weight: .light), trigger: starts)
             .sensoryFeedback(.impact(weight: .heavy), trigger: ends)
