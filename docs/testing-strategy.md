@@ -28,4 +28,6 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | the kit's test client over our own connection (`scripts/check-connection.sh`) | 175 right, 0 wrong |
 | 1 January 2027 | `RemoteCore`, 66 tests: also pairing, login and every failure of §2.3, against a real stand-in | pass |
 | 1 January 2027 | UI tests of step 3, iPhone 18 Pro and iPad Pro 11-inch, iOS 27.3 simulators, 7 tests on each | pass |
-| – | any device | not tried |
+| 1 January 2027 | **iPhone 11, the stand-in on the same Wi-Fi:** reading the code with the camera, pairing, login key in the Secure Enclave, login | works |
+| 1 January 2027 | **The Local Network question on that iPhone:** while it was open, iOS said "local network denied" (POSIX 50) twice and the connection waited; 3 seconds later it was ready by itself, without `retry()` | as §3 expects |
+| – | "Don't Allow" for the local network, "Allow Paste", coming back after the lock, Bonjour (K15), an iPad | not tried |
