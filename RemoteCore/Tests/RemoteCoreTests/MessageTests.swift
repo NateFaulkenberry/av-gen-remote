@@ -7,7 +7,7 @@ import Testing
     static let commands: [Command] = [
         .play, .pause, .stop, .seek(to: 61.5), .set(control: "ctl_1", value: 0.8), .press(control: "ctl_6"), .release(control: "ctl_6"),
         .goToState("sta_2"), .recallPreset("pre_1"), .cue(project: "prj_2"), .cue(project: "prj_2", saving: true), .cueNext(), .cueNext(saving: true),
-        .cuePrevious(), .cuePrevious(saving: true), .cancelOpening, .prepareShow(), .prepareShow(sound: .song), .startShow(ticket: "tkt_lfMbLpaW", saving: true),
+        .cuePrevious(), .cuePrevious(saving: true), .cancelOpening, .prepareShow(), .prepareShow(sound: .song), .startShow(ticket: "tkt_lfMbLpaW", save: true),
         .startShow(ticket: "tkt_lfMbLpaW"), .stopShow, .startProjection, .stopProjection,
     ]
 

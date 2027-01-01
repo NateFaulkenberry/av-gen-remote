@@ -34,6 +34,11 @@ public struct ReadOut: Equatable, Sendable {
     public private(set) var loadError: LoadError?
     public private(set) var isUnsaved = false
     public private(set) var isShowOn = false
+    /// The Mac's clock when the show began, in milliseconds.
+    public private(set) var showSince: Int?
+    /// A question that waits at the Mac and can only be answered there.
+    public private(set) var macAsks: String?
+    public private(set) var projection: Projection?
     public private(set) var setList: [Entry] = []
     /// The one of the set list that is open.
     public private(set) var openEntry: String?
@@ -43,6 +48,8 @@ public struct ReadOut: Equatable, Sendable {
 
     /// Why nothing can be moved for now.
     public enum Wait: String, Sendable { case agentWorking = "agent_working", takePlaying = "take_playing" }
+    /// `display`: the one that was chosen at the Mac.
+    public struct Projection: Equatable, Sendable { public let isOn: Bool, display: String?, isFound: Bool }
     /// The old project stayed open.
     public struct LoadError: Equatable, Sendable { public let name: String, say: String }
     public struct Entry: Identifiable, Equatable, Sendable { public let id: String, name: String, isMissing: Bool }
@@ -83,6 +90,9 @@ public struct ReadOut: Equatable, Sendable {
         if let error = parts["project"]?["load_error"], let name = error["name"]?.string, let say = error["say"]?.string { loadError = LoadError(name: name, say: say) }
         isUnsaved = parts["project"]?["unsaved"]?.bool ?? false
         isShowOn = parts["show"]?["on"]?.bool ?? false
+        showSince = parts["show"]?["since"]?.int
+        macAsks = parts["show"]?["mac_asks"]?.string
+        projection = parts["projection"]?["on"]?.bool.map { Projection(isOn: $0, display: parts["projection"]?["display"]?.string, isFound: parts["projection"]?["found"]?.bool ?? true) }
         setList = (parts["set_list"]?["items"]?.array ?? []).compactMap { one in
             Named(one).map { Entry(id: $0.id, name: $0.name, isMissing: one["state"]?.string == "missing") }
         }

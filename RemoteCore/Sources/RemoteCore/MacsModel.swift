@@ -87,6 +87,25 @@ public protocol Camera: Sendable {
     }
 
     public private(set) var unsavedQuestion: UnsavedQuestion?
+
+    /// The sheet "Start show".
+    public struct ShowStart: Equatable, Sendable {
+        /// Nil while the Mac looks.
+        public fileprivate(set) var check: ShowCheck?
+        /// Why it didn't start, in the Mac's words.
+        public fileprivate(set) var why: String?
+        /// "Save Night Harbor first".
+        public var savesFirst = true
+        /// The hold is over, and the Mac hasn't answered yet.
+        public fileprivate(set) var isStarting = false
+        fileprivate var usesSong = false
+
+        public var offersSaving: Bool { check.map { $0.isUnsaved && $0.canSave } ?? false }
+        public var isSaving: Bool { isStarting && offersSaving && savesFirst }
+    }
+
+    public var showStart: ShowStart?
+    private var refresh: Task<Void, Never>?
     private var desk = Desk()
 
     private let opener: any Opener
@@ -358,6 +377,84 @@ public protocol Camera: Sendable {
         unsavedQuestion = UnsavedQuestion(open: readOut.project ?? "The open project", next: next.name, project: readOut.openEntry, cue: cue)
     }
 
+    // MARK: Show and projection (sections 2.1 and 7.5). The holds are the screen's job.
+
+    private var mayRunTheShow: Bool { current != nil && liveness == .live && readOut.can?.contains(.show) == true }
+    public var canOpenShowStart: Bool { mayRunTheShow && !readOut.isShowOn && !readOut.isMinimized && readOut.loading == nil }
+    public var canStopShow: Bool { mayRunTheShow && readOut.isShowOn }
+    public var canStartProjection: Bool { mayRunTheShow && readOut.loading == nil && readOut.projection.map { !$0.isOn && $0.isFound } ?? false }
+    public var canStopProjection: Bool { mayRunTheShow && readOut.projection?.isOn == true }
+
+    public func startProjection() { if canStartProjection { send(.startProjection) } }
+    public func stopProjection() { if canStopProjection { send(.stopProjection) } }
+    public func stopShow() { if canStopShow { send(.stopShow) } }
+
+    /// Seconds since the show began. It stands still when the Mac is gone.
+    public func showTime(at now: Pulse.Moment) -> Double? {
+        guard let pulse, readOut.isShowOn, let since = readOut.showSince else { return nil }
+        return max(0, (pulse.macClock(at: liveness == .lost ? pulse.lastHeard : now) - Double(since)) / 1000)
+    }
+
+    public func openShowStart() {
+        guard canOpenShowStart else { return }
+        showStart = ShowStart()
+        look()
+    }
+
+    /// Instead of an input that isn't open.
+    public func useTheSong() {
+        showStart?.usesSong = true
+        look()
+    }
+
+    public func closeShowStart() {
+        refresh?.cancel()
+        showStart = nil
+    }
+
+    /// Asks the Mac what is ready. Each answer has a ticket of its own, and needs a hold of its own.
+    public func look() {
+        refresh?.cancel()
+        guard let start = showStart, !start.isStarting, current != nil else { return }
+        send(.prepareShow(sound: start.usesSong ? .song : nil))
+    }
+
+    /// After the hold.
+    public func startShow() {
+        guard let start = showStart, let check = start.check, check.isReady, !start.isStarting, canOpenShowStart else { return }
+        refresh?.cancel()
+        showStart?.isStarting = true
+        showStart?.why = nil
+        send(.startShow(ticket: check.ticket, save: check.isUnsaved ? start.offersSaving && start.savesFirst : nil))
+    }
+
+    private func looked(_ check: ShowCheck?) {
+        guard let start = showStart, !start.isStarting else { return }
+        showStart?.check = check
+        guard let check else { return }
+        // A little before the ticket is over, so that the sheet never shows one that is.
+        refresh = Task { [weak self, sleep] in
+            try? await sleep(max(.seconds(1), check.goodFor - .milliseconds(1500)))
+            if !Task.isCancelled { self?.look() }
+        }
+    }
+
+    /// No show is running then. Every start uses up its ticket, so the Mac looks again, and what has changed is there to read.
+    private func showRefused(_ command: Command, _ no: MacMessage.Refusal) {
+        if no.reason == .showOn || no.reason == .notAllowed { return closeShowStart() }
+        showStart?.check = nil
+        switch command {
+        case .startShow:
+            showStart?.isStarting = false
+            switch no.reason {
+            case .changed, .notReady, .ticketOver, .unsaved, .minimized, .loading, .agentWorking, .takePlaying: break
+            default: showStart?.why = no.say
+            }
+            look()
+        default: showStart?.why = no.say
+        }
+    }
+
     private func send(_ command: Command) {
         guard let current else { return }
         said = nil
@@ -601,12 +698,26 @@ public protocol Camera: Sendable {
         if !isUsable { desk.dropAll() }
     }
 
-    private func done(_ done: MacMessage.Done) { desk.done(done, joined: state.seq) }
+    private func done(_ done: MacMessage.Done) {
+        switch desk.command(done.id) {
+        case .prepareShow: looked(ShowCheck(done.data))
+        case .startShow: closeShowStart()
+        default: break
+        }
+        desk.done(done, joined: state.seq)
+    }
+
     private func refused(_ no: MacMessage.Refusal) {
         // The app's own faults (section 8.1). Nothing of the person's is in them.
         if let reason = no.reason, [.badArguments, .idReused, .wrongKind, .badValue, .tooFast].contains(reason) { Self.log.fault("refused: \(reason.rawValue, privacy: .public)") }
         if no.reason == .unsaved, let cue = desk.command(no.id) { ask(about: cue) }
-        if let sentence = desk.no(no) { say(sentence) }
+        let command = desk.command(no.id), sentence = desk.no(no)
+        switch command {
+        case .prepareShow, .startShow:
+            // Without the sheet, because the connection was lost in between, it is said on the page.
+            if let command, showStart != nil { showRefused(command, no) } else if let sentence { say(sentence) }
+        default: if let sentence { say(sentence) }
+        }
     }
 
     private func join(_ change: JSON) {
@@ -626,6 +737,7 @@ public protocol Camera: Sendable {
         if !transportIsUsable { desk.endSong() }
         if let question = unsavedQuestion, question.project != readOut.openEntry || !isUsable { unsavedQuestion = nil }
         if !isUsable { desk.dropAll() }
+        if readOut.isShowOn || readOut.can?.contains(.show) != true { closeShowStart() }
     }
 
     private func move(_ new: MacMessage.Meters) {
@@ -699,6 +811,7 @@ public protocol Camera: Sendable {
         nextMove = nil
         said = nil
         unsavedQuestion = nil
+        closeShowStart()
         desk.lose()
         current = nil
     }

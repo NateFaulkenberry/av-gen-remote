@@ -599,6 +599,63 @@ import Testing
         #expect(commands().map { $0["name"]?.string } == ["open.cancel"])
     }
 
+    // MARK: the start of a show (handoff 7.5)
+
+    private func withShowStart() async -> MacsModel {
+        let model = await withControls(["access": ["can": ["watch", "control", "show"]], "show": ["on": false]])
+        model.openShowStart()
+        return model
+    }
+
+    private func answerTheLook(_ ticket: String) {
+        opener.say(["t": "done", "id": commands().last?["id"] ?? "", "seq": 24, "data": ["ticket": .string(ticket), "ready": true, "ends_ms": 15000, "unsaved": false, "can_save": true]])
+    }
+
+    /// The sheet never shows a ticket that is over.
+    @Test func theMacLooksAgainBeforeTheTicketIsOver() async {
+        let model = await withShowStart()
+        answerTheLook("one")
+        await until { model.showStart?.check?.ticket == "one" && sleeper.last.withLock { $0 } == .milliseconds(13500) && sleeper.sleeps }
+        sleeper.wake()
+        await until { commands().count == 2 }
+        answerTheLook("two")
+        await until { model.showStart?.check?.ticket == "two" }
+        #expect(commands().map { $0["name"]?.string } == ["show.prepare", "show.prepare"])
+    }
+
+    @Test func aTicketThatRanOut() async {
+        let model = await withShowStart()
+        answerTheLook("one")
+        await until { model.showStart?.check != nil }
+        model.startShow()
+        #expect(commands().last?["args"] == ["ticket": "one"] && commands().last?["seen"]?.int == 24)
+        refuse("ticket_over")
+        await until { commands().count == 3 }
+        #expect(model.showStart?.isStarting == false && model.showStart?.check == nil && model.showStart?.why == nil)
+        model.startShow()
+        #expect(commands().count == 3)
+    }
+
+    /// One hold is one start, however long the Mac takes to save.
+    @Test func itWaitsForTheAnswer() async {
+        let model = await withShowStart()
+        answerTheLook("one")
+        await until { model.showStart?.check != nil }
+        model.startShow()
+        model.startShow()
+        model.look()
+        time.now.withLock { $0 += .seconds(4) }
+        #expect(commands().count == 2 && model.showStart?.isStarting == true)
+    }
+
+    @Test func thePhoneIsLostDuringAShow() async {
+        let model = await withControls(["access": ["can": ["watch", "control", "show"]], "show": ["on": true, "since": 1000]])
+        let start = time.now.withLock { $0 }
+        #expect(model.canStopShow && model.showTime(at: start + .seconds(3)) == 2)
+        await loseIt()
+        #expect(model.readOut.isShowOn && !model.canStopShow && model.showTime(at: start + .seconds(9)) == 0)
+    }
+
     // MARK: the Local Network question (handoff 3)
 
     @Test func allowedAfterTheQuestion() async {
