@@ -59,12 +59,32 @@ public protocol Camera: Sendable {
     /// The connection can't be made yet, perhaps because the Local Network question is on the screen.
     public private(set) var isWaiting = false
 
+    /// Whether the values on the screen are the Mac's own of this moment. Only `live` may look live (handoff section 11, 5).
+    public enum Liveness: Sendable { case live, busy, lost }
+    /// The Mac that the open page is about, also while it is being reached again.
+    public struct Shown: Equatable, Sendable {
+        public let name: String, link: LinkKind?
+        public init(name: String, link: LinkKind?) { self.name = name; self.link = link }
+    }
+
+    public struct Meter: Equatable, Sendable {
+        public fileprivate(set) var level = Needle()
+        /// Where the thin line stands, 0 to 1.
+        public fileprivate(set) var peak = 0.0
+    }
+
+    public private(set) var liveness = Liveness.live
+    public private(set) var shown: Shown?
+    public private(set) var readOut = ReadOut()
+    public private(set) var meters: [Meter] = []
+
     private let opener: any Opener
     private let vault: any Vault
     private let camera: any Camera
     private let clipboard: @MainActor () -> String?
     private let sleep: @Sendable (Duration) async throws -> Void
     private let now: @Sendable () -> Date
+    private let moment: @Sendable () -> Pulse.Moment
 
     private var name: String?
     private var way = Way.camera
@@ -75,12 +95,21 @@ public protocol Camera: Sendable {
     private var grace: Task<Void, Never>?
     private var session: Task<Void, Never>?
     private var ping: Task<Void, Never>?
+    private var pulse: Pulse?
+    /// False after a login until the whole state is there. Until then the screen shows old values.
+    private var hasState = false
+    private var wantsMeters = false
+    private var lastMeters: Pulse.Moment?
     private var hasRetried = false
     private var returnsWhenActive = false
+    private var isActive = false
+    /// Runs while Local Network is refused and the app is active all the same.
+    private var unasked: Task<Void, Never>?
 
     public init(
         kind: DeviceKind, opener: any Opener, vault: any Vault, camera: any Camera, clipboard: @escaping @MainActor () -> String?,
-        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }, now: @escaping @Sendable () -> Date = { Date() }
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }, now: @escaping @Sendable () -> Date = { Date() },
+        moment: @escaping @Sendable () -> Pulse.Moment = { .now }
     ) {
         self.kind = kind
         self.opener = opener
@@ -89,6 +118,7 @@ public protocol Camera: Sendable {
         self.clipboard = clipboard
         self.sleep = sleep
         self.now = now
+        self.moment = moment
     }
 
     /// The Mac of the last attempt, for the title of a failure screen.
@@ -173,9 +203,36 @@ public protocol Camera: Sendable {
         home()
     }
 
+    // MARK: What the Show page asks
+
+    /// Meters are only asked for while they are on the screen.
+    public func showMeters(_ shows: Bool) {
+        guard shows != wantsMeters else { return }
+        wantsMeters = shows
+        lastMeters = nil
+        meters = []
+        choose(meters: shows)
+    }
+
+    /// Seconds into the song. It stands still when the Mac is gone.
+    public func position(at now: Pulse.Moment) -> Double? {
+        guard let pulse, let transport = readOut.transport else { return nil }
+        return transport.position(macClock: pulse.macClock(at: liveness == .lost ? pulse.lastHeard : now))
+    }
+
+    /// Since the Mac was last heard.
+    public func silence(at now: Pulse.Moment) -> Duration { pulse?.silence(at: now) ?? .zero }
+
     // MARK: What the app does
 
+    /// Also while a question of the system is on the screen.
+    public func becameInactive() {
+        isActive = false
+        unasked?.cancel()
+    }
+
     public func becameActive() {
+        isActive = true
         defer { returnsWhenActive = false }
         switch page {
         case .connecting where isWaiting:
@@ -192,27 +249,32 @@ public protocol Camera: Sendable {
         case .failed(let failure, _) where failure.problem == .cameraRefused:
             if camera.access == .allowed { page = .scanning }
         default:
-            if returnsWhenActive, let target { go(to: target) }
+            if returnsWhenActive, let target { go(to: target, stays: true) }
         }
     }
 
     /// The connection is closed in the background and opened again after it (section 9).
     public func wentToBackground() {
-        guard let current else { return }
-        target = .mac(current.mac)
+        if let current { target = .mac(current.mac) } else if page != .open { return }
         returnsWhenActive = page == .open
+        stopAttempt()
         closeCurrent()
     }
 
     // MARK: The way to the Mac
 
-    /// Quietly: the failure stays on the screen until it is known that it is over.
-    private func go(to target: Target, quietly: Bool = false, again: Bool = false) {
+    /// Quietly: the failure stays on the screen until it is known that it is over. Stays: so does the open page, with its old values.
+    private func go(to target: Target, quietly: Bool = false, stays: Bool = false, again: Bool = false) {
         stopAttempt()
         closeCurrent()
         self.target = target
         hasRetried = quietly
-        if !quietly { page = .connecting(target.name) }
+        if !stays {
+            readOut = ReadOut()
+            shown = nil
+            liveness = .live
+            if !quietly { page = .connecting(target.name) }
+        }
         let number = attemptNumber, name = name ?? kind.name(typed: "")
         let step: @Sendable (Handshake.Step) -> Void = { [weak self] step in Task { @MainActor in self?.take(step, number) } }
         attempt = Task { [weak self, opener, kind] in
@@ -233,7 +295,7 @@ public protocol Camera: Sendable {
             case .success(let open): opened(open)
             case .failure(let failure):
                 drop(after: failure)
-                if !again, failure.hasNoScreen { go(to: self.target ?? target, again: true) } else { fail(.connecting(failure)) }
+                if !again, failure.hasNoScreen { go(to: self.target ?? target, stays: stays, again: true) } else if !(stays && page == .list) { fail(.connecting(failure)) }
             }
         }
     }
@@ -243,10 +305,20 @@ public protocol Camera: Sendable {
         switch step {
         case .waiting(let localNetwork):
             // The person has answered already, and the system still says no.
-            if localNetwork, hasRetried { refuseLocalNetwork() } else { isWaiting = true }
+            if localNetwork, hasRetried { return refuseLocalNetwork() }
+            isWaiting = true
+            if localNetwork, isActive, unasked == nil { giveUpUnlessAsked() }
         case .waitingForAllow(let name):
             isWaiting = false
             page = .waitingForAllow(name)
+        }
+    }
+
+    /// Refused at once, and no question came: it was answered with no earlier, and the system won't ask again (K28).
+    private func giveUpUnlessAsked() {
+        unasked = Task { [sleep] in
+            try? await sleep(.seconds(5))
+            if !Task.isCancelled, isWaiting { refuseLocalNetwork() }
         }
     }
 
@@ -262,19 +334,36 @@ public protocol Camera: Sendable {
         try? keep(mac)
         current = open
         state = RemoteState()
-        page = .open
-        ping = Task { [sleep] in
+        hasState = false
+        shown = Shown(name: open.welcome.macName, link: open.welcome.link)
+        pulse = Pulse(clock: open.welcome.clock, at: moment())
+        // Somebody who looks at the list meanwhile stays there.
+        if page != .list { page = .open }
+        if wantsMeters { choose(meters: true) }
+        // At once as well: the clock of `welcome` has no way to tell how long it was under way.
+        sendPing()
+        ping = Task { [weak self, sleep] in
+            var second = 0
             while !Task.isCancelled {
-                do { try await sleep(.seconds(2)) } catch { return }
-                open.send(["t": "ping"])
+                do { try await sleep(.seconds(1)) } catch { return }
+                guard let self, !Task.isCancelled else { return }
+                if pulse?.isLost(at: moment()) == true { return lost(.unreachable) }
+                second += 1
+                if .seconds(second) >= Pulse.interval {
+                    second = 0
+                    sendPing()
+                }
             }
         }
         session = Task { [weak self] in
             var end = ConnectFailure.unreachable
             reading: for await event in open.events {
-                guard case .message(let json) = event, let message = try? MacMessage(json) else { continue }
+                guard case .message(let json) = event else { continue }
+                let message = try? MacMessage(json)
+                self?.heard(message)
                 switch message {
-                case .state(let change): self?.state.join(change)
+                case .state(let change): self?.join(change)
+                case .meters(let new): self?.move(new)
                 case .bye(let bye):
                     end = bye.failure
                     break reading
@@ -285,6 +374,47 @@ public protocol Camera: Sendable {
         }
     }
 
+    private func sendPing() {
+        guard let message = pulse?.ping(at: moment()) else { return }
+        current?.send(message)
+    }
+
+    private func heard(_ message: MacMessage?) {
+        pulse?.heard(message, at: moment())
+        if hasState { liveness = pulse?.isBusy == true ? .busy : .live }
+    }
+
+    private func join(_ change: JSON) {
+        state.join(change)
+        // The first state may come in several messages, and half of one is no state.
+        guard change["more"]?.bool != true else { return }
+        readOut = ReadOut(state)
+        hasState = true
+        liveness = pulse?.isBusy == true ? .busy : .live
+    }
+
+    private func move(_ new: MacMessage.Meters) {
+        guard wantsMeters else { return }
+        let now = moment(), time = lastMeters.map { now - $0 } ?? .milliseconds(100)
+        lastMeters = now
+        if meters.count != new.channels.count { meters = new.channels.map { _ in Meter() } }
+        for (index, channel) in new.channels.enumerated() {
+            meters[index].level.move(to: channel.level, after: time)
+            var peak = Needle()
+            peak.move(to: channel.peak, after: .seconds(1))
+            meters[index].peak = max(peak.part, meters[index].level.part)
+        }
+    }
+
+    /// Asks for everything that this version shows, with or without meters (section 6.2).
+    private func choose(meters: Bool) {
+        current?.send(["t": "sub", "parts": .array(Self.parts.map { .string($0) }), "rate": 10, "meters": meters ? 10 : 0])
+    }
+
+    private static let parts = [
+        "app", "access", "project", "show", "projection", "set_list", "transport", "controls", "audio", "midi", "camera", "performance", "devices",
+    ]
+
     /// The open connection is over.
     private func lost(_ end: ConnectFailure) {
         let wasShown = page == .open
@@ -292,7 +422,7 @@ public protocol Camera: Sendable {
         drop(after: end)
         guard wasShown else { return }
         // Once by itself; the whole of section 9 comes with "Coming back" (section 12, step 7).
-        if let target, end == .unreachable || end.hasNoScreen { go(to: target, again: true) } else { fail(.connecting(end)) }
+        if let target, end == .unreachable || end.hasNoScreen { go(to: target, stays: true, again: true) } else { fail(.connecting(end)) }
     }
 
     /// After these the Mac doesn't know this device any more.
@@ -318,6 +448,8 @@ public protocol Camera: Sendable {
         attemptNumber += 1
         attempt?.cancel()
         grace?.cancel()
+        unasked?.cancel()
+        unasked = nil
         isWaiting = false
     }
 
@@ -325,6 +457,7 @@ public protocol Camera: Sendable {
         session?.cancel()
         ping?.cancel()
         current?.close()
+        if current != nil { liveness = .lost }
         current = nil
     }
 

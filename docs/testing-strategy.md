@@ -38,5 +38,8 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | **The same iPhone:** the only Mac was forgotten, "No Mac yet" came back, and it paired with another Mac | works |
 | 1 January 2027 | **The same iPhone, an old Mac that is gone:** refused, looked for during 5 seconds, then "Studio Mac doesn't answer" | as meant; it showed K26 |
 | 1 January 2027 | **The same iPhone, pasting:** "Allow" with a text that is no code, and "Don't Allow" | no code is taken from it; "AV Gen couldn't read the code" and "Scan again" |
-| 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected; to be tried again |
-| – | Local Network after that correction, "Don't Allow" at the question itself, an iPad | not tried |
+| 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected |
+| 1 January 2027 | **The same again after the correction:** the message came, "Open Settings" led to the switch, and after turning it on the app connected by itself | works |
+| 1 January 2027 | **iPad (10th generation), iPadOS 27.2.1:** "Don't Allow" at the Local Network question, which was open for 4 seconds and was not hurried; then the message | works |
+| 1 January 2027 | **The same iPad, pairing when Local Network was refused earlier (K28):** the message after about 5 seconds; then Local Network turned on in Settings, and it went on by itself, paired and logged in | works, as the owner saw it; the stand-in's log has the pairing and the login |
+| 1 January 2027 | `RemoteCore`, 97 tests, and 10 UI tests each on iPhone 18 Pro and iPad Pro 11-inch, iOS 27.3 simulators: also the read-out live, minimized, busy and lost, in the dark, with the largest text, and with the iPad on its side | pass |
