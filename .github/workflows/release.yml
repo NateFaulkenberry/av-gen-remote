@@ -1,0 +1,44 @@
+name: Release
+# A tag such as v1.0.0 on main uploads that version to App Store Connect.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+  checks: read
+concurrency:
+  group: release
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+jobs:
+  upload:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: The tag must be on main, with every check passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "This commit is not on main"; exit 1; }
+          checks="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | select(.name != "upload") | "\(.name): \(.conclusion)"')"
+          echo "$checks"
+          [ -n "$checks" ] && ! grep -qv ': success$' <<<"$checks"
+      - name: Archive and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] || { echo "The App Store Connect secrets are missing. See docs/app-store.md."; exit 1; }
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc.p8"
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH")
+          unset ASC_KEY_P8
+          ./scripts/release.sh --upload "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v7
+        with: { name: "AVGenRemote-${{ github.ref_name }}", path: "build/release/*/ipa", retention-days: 90 }
+      - uses: actions/upload-artifact@v7
+        with: { name: "symbols-${{ github.ref_name }}", path: "build/release/*/AVGenRemote.xcarchive/dSYMs", retention-days: 90 }

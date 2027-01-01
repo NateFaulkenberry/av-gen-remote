@@ -1,17 +1,18 @@
-# CI/CD (proposed)
+# CI/CD
 
-Nothing is set up yet: there is no GitHub repository.
+**On each pull request and on `main`** (`.github/workflows/ci.yml`, image `xcode-27`, Xcode 27.2):
 
-**On each pull request and on `main`** (image `xcode-27`, Xcode 27.2):
-1. format check
-2. the kit's own check: `make-vectors --check`
-3. unit and integration tests on the Mac
-4. build, warnings as errors in our own code
-5. UI tests, iPhone and iPad
-6. result bundles and screenshots kept for 14 days
+| Job | What |
+|---|---|
+| Secret scan | gitleaks on all files, and on the new commits of a pull request. Only the kit's six named test files are allowed |
+| Format, kit and core tests | SwiftFormat; the kit's vectors and test client; the tests of `RemoteCore` |
+| App on an iPhone and an iPad | UI tests in the simulator; the app's identity; no test keys in the app. Warnings are errors |
+| Release archive, unsigned | the App Store version builds |
 
-**Release** (started by a tag `v*`, waits for the owner's approval): version from the tag, build number from the run, archive, IPA, upload to TestFlight, IPA and symbols kept for 90 days.
+Results are kept for 14 days.
 
-**Secrets**, in a protected GitHub environment and never in the repository: App Store Connect key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`), and a distribution certificate if cloud signing doesn't work for this account. The key is written to the runner's temporary folder and deleted at the end.
+**Release** (`.github/workflows/release.yml`): a tag `v1.2.3` on `main`. See `docs/app-store.md`. Not run yet.
 
-**By hand, by the owner:** accept Apple's agreements, register the app's id, create the app in App Store Connect, create the API key, add internal testers, answer the encryption question.
+**Secrets** are only in the GitHub environment `release`, never in the repository. The key is written to the runner's temporary folder and deleted after use.
+
+On a Mac: `scripts/check-kit.sh`, `scripts/scan-secrets.sh`, `swiftformat .`, `swift test --package-path RemoteCore`.

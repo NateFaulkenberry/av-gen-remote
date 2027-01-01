@@ -4,7 +4,7 @@
 
 **Context.** The local Xcode is 27.3; the image has no 27.3 simulator.
 
-**Decision.** Xcode 27.2 in CI, chosen by name. Release by tag, with the owner's approval.
+**Decision.** Xcode 27.2 in CI, chosen by name. Release by tag; pushing the tag is the approval.
 
 **Alternatives.** The image's default (changes without notice). `macos-26` (no Xcode 27).
 
