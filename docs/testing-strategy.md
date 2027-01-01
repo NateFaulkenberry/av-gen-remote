@@ -40,4 +40,5 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | **The same iPhone, pasting:** "Allow" with a text that is no code, and "Don't Allow" | no code is taken from it; "AV Gen couldn't read the code" and "Scan again" |
 | 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected |
 | 1 January 2027 | **The same again after the correction:** the message came, "Open Settings" led to the switch, and after turning it on the app connected by itself | works |
-| – | "Don't Allow" at the question itself, pairing when it was refused earlier (K28), an iPad | not tried |
+| 1 January 2027 | **iPad (10th generation), iPadOS 27.2.1:** "Don't Allow" at the Local Network question, which was open for 4 seconds and was not hurried; then the message | works |
+| 1 January 2027 | **The same iPad, pairing when Local Network was refused earlier (K28):** the message after about 5 seconds; then Local Network turned on in Settings, and it went on by itself, paired and logged in | works, as the owner saw it; the stand-in's log has the pairing and the login |
