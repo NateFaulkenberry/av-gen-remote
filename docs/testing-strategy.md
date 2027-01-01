@@ -31,5 +31,8 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | **iPhone 11, the stand-in on the same Wi-Fi:** reading the code with the camera, pairing, login key in the Secure Enclave, login | works |
 | 1 January 2027 | **The Local Network question on that iPhone:** while it was open, iOS said "local network denied" (POSIX 50) twice and the connection waited; 3 seconds later it was ready by itself, without `retry()` | as §3 expects |
 | 1 January 2027 | **The same iPhone:** connecting by itself after the app was started again, and after it was left and opened again | works |
-| 1 January 2027 | **On the Mac only:** a real Bonjour announcement turned into an address and port (`bonjourGivesAnAddress`); a paired stand-in found at a new port, also with an impostor announcing its id | works; K15 still needs the device |
-| – | "Don't Allow" for the local network, "Allow Paste", forgetting a Mac on the phone, Bonjour (K15), an iPad | not tried |
+| 1 January 2027 | **On the Mac only:** a real Bonjour announcement turned into an address and port (`bonjourGivesAnAddress`); a paired stand-in found at a new port, also with an impostor announcing its id | works |
+| 1 January 2027 | **Bonjour on the iPhone 11 (K15):** the phone was paired with the stand-in on port 64312; the stand-in was started again on port 64325 with the same identity; the phone logged in there without a new code | works: the way in §3, a plain connection and `currentPath?.remoteEndpoint`, gives an address that can be used |
+| 1 January 2027 | **The same iPhone:** the only Mac was forgotten, "No Mac yet" came back, and it paired with another Mac | works |
+| 1 January 2027 | **The same iPhone, an old Mac that is gone:** refused, looked for during 5 seconds, then "Studio Mac doesn't answer" | as meant; it showed K26 |
+| – | "Don't Allow" for the local network, "Allow Paste", an iPad | not tried |

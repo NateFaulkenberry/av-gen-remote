@@ -168,6 +168,30 @@ import Testing
         #expect(model.failure?.sentence() == "Studio Mac doesn't answer")
     }
 
+    /// Otherwise a Mac that is gone for good shows the same screen at every start, and can't be forgotten (K26).
+    @Test func everyFailureOfAPairedMacLeadsToTheList() async {
+        vault.kept.withLock { $0 = Kept(name: nil, macs: [.test("one", "Studio Mac")]) }
+        let model = model()
+        for failure in [ConnectFailure.unreachable, .notTheMac, .localNetworkDenied, .macTooOld, .goodbye(.off, retryAfter: nil), .goodbye(.badSignature, retryAfter: nil), .goodbye(.tooManyConnected, retryAfter: nil)] {
+            model.start()
+            await until { opener.waits }
+            opener.answer(.failure(failure))
+            await until { model.failure != nil }
+            #expect(model.failure?.extra == .otherMacs, "\(failure)")
+            model.cancel()
+            #expect(model.page == .list)
+        }
+    }
+
+    @Test func whilePairingThereIsNoWayToTheList() async {
+        let model = model()
+        model.read(code.text)
+        await until { opener.waits }
+        opener.answer(.failure(.unreachable))
+        await until { model.failure != nil }
+        #expect(model.failure?.extra == nil)
+    }
+
     @Test func theListKeepsTheConnection() async {
         let model = await connected()
         model.showList()

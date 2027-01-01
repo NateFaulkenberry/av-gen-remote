@@ -307,7 +307,8 @@ public protocol Camera: Sendable {
     }
 
     private func fail(_ problem: Problem) {
-        let failure = Failure(problem, mac: target?.name ?? "", kind: kind)
+        let isPaired = if case .mac = target { true } else { false }
+        let failure = Failure(problem, mac: target?.name ?? "", kind: kind, isPaired: isPaired)
         page = .failed(failure, until: failure.wait.map { now().addingTimeInterval($0 / .seconds(1)) })
     }
 

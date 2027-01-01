@@ -51,7 +51,7 @@ Edition 4 has arrived and was compared with these, one by one. The two points wh
 | K10, K11, K12 | Follow the approved screens. |
 | K13 | Our own connection code stays, if it passes all the kit's checks and test files. `Link.swift` is being fixed in the kit. |
 | K14 | Yes, only for the kit's own test files, and only in the test target. Never in the shipped app. A secret scan allows those exact files, not private keys in general. |
-| K15 | Prove it on a real device in step 3 and report the result. **So far:** works on the Mac (1 January 2027); the device is open. |
+| K15 | Prove it on a real device in step 3 and report the result. **Proved on the iPhone 11, 1 January 2027:** the way in §3 works (`testing-strategy.md`). |
 
 Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the app.
 
@@ -69,6 +69,8 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 | K23 | 4 | `brand/USE.md`, `ios-icon/` | The approved phone icon has waves over the letters, which look like a Wi-Fi sign. **The owner, 1 January 2027: AV with the colored bars under it.** | Made from the layers of the Mac app's icon, on the phone icon's backgrounds (`App/IconSource/make-icon.swift`). The next edition of the kit should have it. |
 | K24 | 4 | §12 step 1; `TestClient/Phone.swift`, `connect` | It forgets the old connection's end before it has made the new one. An end that comes in between counts for the new one, so a check says "got nothing" or the checks after it fail. Seen once in CI, and made to happen by widening the gap by 50 ms. | `Tools/KitChecks` silences an old connection as soon as there is a new one. The kit's file is unchanged and should be fixed. |
 | K25 | 4 | §12 step 1; `StandIn/Session.swift`, `busy_ms` | "the Mac still answers ping while it is busy" fails now and then, also with the kit's own client and `Link` (1 of 6 runs): a ping within half a millisecond gets `busy_ms` 0, and the check wants more than 0. | Nothing. A run that fails on this line alone is run again. |
+| K26 | 4 | §2.3, "The Mac can't be reached while pairing", "Turned off", "Too many connected", "Login not accepted" | With a Mac that is already paired these screens have no way to the list of Macs (§2.4). If that Mac is gone for good, the person meets the same screen at every start. Found on the iPhone, 1 January 2027. | **Decided by the owner, 1 January 2027:** every failure screen of a paired Mac has "Other Macs" under the button, as drawn on "Removed" and "AV Gen closed". While pairing for the first time it isn't there. The next edition of the kit should say so. |
+| K27 | 4 | `screens/1` ("No Mac yet"), `brand/USE.md` ("use the file as it is") | The first page is drawn with the whole logo. **The owner, 1 January 2027: only the letters there, without the bars.** | The bars still dance when the app opens, then they sink away. The kit's file is unchanged: the bars are masked. The next edition of the kit should have it. |
 
 ## Edition 4 against the answers
 

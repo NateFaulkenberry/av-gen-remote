@@ -3,11 +3,12 @@ import SwiftUI
 
 struct NoMacView: View {
     let model: MacsModel
-    let logoDances: Bool
+    /// The bars are there only while they dance. After that the page has the letters alone (K27).
+    let logoBars: Logo.Bars
 
     var body: some View {
         CenteredPage {
-            Logo(dances: logoDances)
+            Logo(bars: logoBars)
             PageTitle("No Mac yet")
             Button { model.add(by: .camera) } label: { Label("Scan the code", systemImage: "qrcode") }.buttonStyle(.avgenPrimary).centerButtonWidth()
             Button("Paste the code") { model.add(by: .clipboard) }.buttonStyle(.avgen).centerButtonWidth()
