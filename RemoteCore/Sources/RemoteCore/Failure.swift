@@ -4,6 +4,8 @@ public enum Problem: Equatable, Sendable {
     case cameraRefused
     /// Scanned or pasted, but not a pairing code of AV Gen.
     case notOurCode
+    /// The clipboard gave no text: the person didn't allow it, or there is none.
+    case pasteRefused
     case codeOfAnotherVersion
 }
 
@@ -51,6 +53,7 @@ public struct Failure: Equatable, Sendable {
         switch problem {
         case .cameraRefused: (.notAllowed, "AV Gen may not use the camera", .openSettings)
         case .notOurCode: (.warning, "This is not a code from AV Gen", .scanAgain)
+        case .pasteRefused: (.warning, "AV Gen couldn't read the code", .scanAgain)
         // "Open App Store" takes the place of this button and of the one for `appTooOld` when the app is in the App Store.
         case .codeOfAnotherVersion: (.warning, "Update AV Gen on \(this)", .scanAgain)
         case .connecting(let failure): row(failure, mac, this)
