@@ -44,13 +44,15 @@ public final class Handshake: Sendable {
 
     private static let version = 1
     /// For one answer of the Mac. The owner at the Mac has 120 seconds for Allow (section 10).
+    /// The patience with a known Mac (section 3). The Local Network question was answered when it was paired.
+    private static let returnPatience = Duration.seconds(5)
     private static let answerLimit = Duration.seconds(10), allowLimit = Duration.seconds(130)
 
     private let keys: any KeyMaker, patience: Duration
     private let finder: any MacFinder, searchLimit: Duration
     private let opening = Mutex<[MacConnection]>([])
 
-    /// `patience`: see `MacConnection`. `searchLimit`: how long a paired Mac is looked for when it isn't where it was.
+    /// `patience`: see `MacConnection`; for the first connection only. `searchLimit`: how long a paired Mac is looked for when it isn't where it was.
     public init(keys: any KeyMaker, patience: Duration = .seconds(60), finder: any MacFinder = NoFinder(), searchLimit: Duration = .seconds(5)) {
         self.keys = keys
         self.patience = patience
@@ -71,7 +73,7 @@ public final class Handshake: Sendable {
     public func pair(
         code: PairingCode, name: String, kind: DeviceKind, step: @escaping @Sendable (Step) -> Void = { _ in }, store: @escaping @Sendable (PairedMac) async throws -> Void
     ) async throws(ConnectFailure) -> OpenMac {
-        let line = try await open(code.hosts.map { Place(host: $0, port: code.port) }, fingerprint: code.fingerprint, step: step)
+        let line = try await open(code.hosts.map { Place(host: $0, port: code.port) }, fingerprint: code.fingerprint, patience: patience, step: step)
         return try await line.closingOnFailure { () async throws(ConnectFailure) in
             let hello = try await line.hello()
             let login = try made { try self.keys.loginKey() }, face = try made { try self.keys.faceKey() }
@@ -103,7 +105,7 @@ public final class Handshake: Sendable {
     /// Logs in to a Mac that is paired already.
     public func connect(to mac: PairedMac, resume: Resume?, step: @escaping @Sendable (Step) -> Void = { _ in }) async throws(ConnectFailure) -> OpenMac {
         let key = try made { try keys.loginKey(from: mac.loginKey) }
-        let line = try await open(mac.hosts.map { Place(host: $0, port: mac.port) }, findAlso: mac.id, fingerprint: mac.fingerprint, step: step)
+        let line = try await open(mac.hosts.map { Place(host: $0, port: mac.port) }, findAlso: mac.id, fingerprint: mac.fingerprint, patience: Self.returnPatience, step: step)
         return try await line.closingOnFailure { () async throws(ConnectFailure) in
             try await self.login(line, mac, key: key, nonce: try await line.hello().nonce, resume: resume)
         }
@@ -130,7 +132,7 @@ public final class Handshake: Sendable {
 
     /// All addresses at the same time; the first with the right fingerprint wins (section 4.3). A paired Mac is looked for with
     /// Bonjour meanwhile, because its address and its port may be new.
-    private func open(_ known: [Place], findAlso mac: String? = nil, fingerprint: Data, step: @Sendable (Step) -> Void) async throws(ConnectFailure) -> Line {
+    private func open(_ known: [Place], findAlso mac: String? = nil, fingerprint: Data, patience: Duration, step: @Sendable (Step) -> Void) async throws(ConnectFailure) -> Line {
         let (race, news) = AsyncStream.makeStream(of: News.self)
         var tries: [Try] = [], ends: [MacConnection.End] = [], winner: Int?, searching = mac != nil
 

@@ -51,6 +51,17 @@
             #expect(ContinuousClock.now - time < .seconds(4))
         }
 
+        /// Handoff section 3: 60 seconds are for the first connection, 5 for coming back to a known Mac. With 60, a phone whose
+        /// Local Network was turned off in Settings showed nothing but "Connecting". An unknown name waits as that does.
+        @Test func aKnownMacIsWaitedForFiveSeconds() async throws {
+            let mac = try StandIn("--allow")
+            var gone = try await paired(mac)
+            gone.hosts = ["nowhere.invalid"]
+            let time = ContinuousClock.now
+            await #expect(throws: ConnectFailure.unreachable) { try await Handshake(keys: SoftwareKeys(), finder: FakeFinder()).connect(to: gone, resume: nil) }
+            #expect(.seconds(4) ..< .seconds(8) ~= ContinuousClock.now - time)
+        }
+
         /// Real Bonjour on this Mac: from the announced name to an address that can be used (kit issue K15).
         @Test func bonjourGivesAnAddress() async throws {
             let id = Data.random(8).base64url, listener = try NWListener(using: .tcp)

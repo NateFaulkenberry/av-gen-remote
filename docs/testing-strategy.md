@@ -35,4 +35,6 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | **Bonjour on the iPhone 11 (K15):** the phone was paired with the stand-in on port 64312; the stand-in was started again on port 64325 with the same identity; the phone logged in there without a new code | works: the way in §3, a plain connection and `currentPath?.remoteEndpoint`, gives an address that can be used |
 | 1 January 2027 | **The same iPhone:** the only Mac was forgotten, "No Mac yet" came back, and it paired with another Mac | works |
 | 1 January 2027 | **The same iPhone, an old Mac that is gone:** refused, looked for during 5 seconds, then "Studio Mac doesn't answer" | as meant; it showed K26 |
-| – | "Don't Allow" for the local network, "Allow Paste", an iPad | not tried |
+| 1 January 2027 | **The same iPhone, pasting:** "Allow" with a text that is no code, and "Don't Allow" | no code is taken from it; "AV Gen couldn't read the code" and "Scan again" |
+| 1 January 2027 | **The same iPhone, Local Network turned off in Settings, a known Mac:** iOS refused at once (POSIX 50), and only "Connecting" was seen, because we waited 60 seconds and not the 5 of §3 | **our mistake**, corrected; to be tried again |
+| – | Local Network after that correction, "Don't Allow" at the question itself, an iPad | not tried |
