@@ -10,7 +10,8 @@ struct ShowPage: View {
             VStack(spacing: AVGenSpace.inset) {
                 PageNotice(model: model, saysWhatTheMacAsks: true)
                 if model.readOut.can != nil { ShowCard(model: model) }
-                NowCards(model: model)
+                NowCard(model: model)
+                SpeedTiles(model: model)
             }
             .padding(AVGenSpace.card)
             .frame(maxWidth: 700).frame(maxWidth: .infinity)
@@ -18,25 +19,16 @@ struct ShowPage: View {
     }
 }
 
-/// What the Mac is doing now: the scene, the tempo, the meters and how fast it draws.
-struct NowCards: View {
+/// What the Mac is doing now: the scene, the tempo and the meters.
+struct NowCard: View {
     let model: MacsModel
-    var tilesInARow = 2
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        VStack(spacing: AVGenSpace.inset) {
-            now
-            // Nothing is drawn while the window is minimized, so these say nothing then.
-            if let performance = readOut.performance, !readOut.isMinimized { tiles(performance) }
-        }
-    }
 
     private var readOut: ReadOut { model.readOut }
     private var isOld: Bool { model.liveness != .live }
 
-    private var now: some View {
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Now").font(.avgen.bodyStrong).accessibilityAddTraits(.isHeader).frame(minHeight: AVGenSpace.touch)
             if let scene = readOut.scene { row("Scene", scene, font: .avgen.body) }
@@ -72,8 +64,23 @@ struct NowCards: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityValue(isOld ? "\(value), old" : value)
     }
 
+}
+
+/// How fast the Mac draws, and how evenly.
+struct SpeedTiles: View {
+    let model: MacsModel
+    var inARow = 2
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private var isOld: Bool { model.liveness != .live }
+
+    var body: some View {
+        // Nothing is drawn while the window is minimized, so these say nothing then.
+        if let performance = model.readOut.performance, !model.readOut.isMinimized { tiles(performance) }
+    }
+
     private func tiles(_ all: ReadOut.Performance) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : tilesInARow), spacing: AVGenSpace.inset) {
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : inARow), spacing: AVGenSpace.inset) {
             if let rate = all.framesPerSecond { tile("\(Int(rate.rounded())) fps", all.frameTime.map { "\(decimal($0)) ms a frame" } ?? "frame rate") }
             if let time = all.gpuTime { tile("\(decimal(time)) ms", "GPU") }
             if let dropped = all.dropped { tile("\(dropped)", "dropped", isGood: all.droppedIsGood) }

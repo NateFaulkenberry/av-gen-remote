@@ -6,7 +6,7 @@ enum Arrangement: Equatable {
     /// The phone's: one page at a time.
     case tabs
     /// docs/drawings/k8.
-    case two(left: CGFloat, tilesInARow: Int)
+    case two(left: CGFloat)
     /// screens/8.
     case three
 
@@ -16,48 +16,89 @@ enum Arrangement: Equatable {
     init(width: CGFloat, hasLargestText: Bool) {
         // At the largest sizes a narrow column would break words, so there is one column fewer.
         if width >= 1100, !hasLargestText { self = .three } else
-        if width >= (hasLargestText ? 1100 : 700) { self = width < 900 ? .two(left: 330, tilesInARow: 2) : .two(left: 380, tilesInARow: 4) } else { self = .tabs }
+        if width >= (hasLargestText ? 1100 : 700) { self = width < 900 ? .two(left: 330) : .two(left: 380) } else { self = .tabs }
     }
 }
 
 /// Show, controls, set list and read-out side by side. Each column scrolls by itself, so the others stay in view.
 struct ColumnsPage: View {
+    /// Where the tiles stand: under the controls, or under the set list when there is no room for them there.
+    private enum Place { case controls, setList }
+    private struct Heights: Equatable { var column = 0.0, controls = 0.0, setList = 0.0, tiles = 0.0 }
+
     let model: MacsModel, arrangement: Arrangement
+    @State private var heights = Heights()
+    @State private var place = Place.controls
+    /// The project it was last decided for.
+    @State private var decided: String?
 
     private var gap: CGFloat { arrangement == .three ? AVGenSpace.card : AVGenSpace.inset }
     private var margin: CGFloat { arrangement.margin }
 
     var body: some View {
-        HStack(alignment: .top, spacing: gap) {
-            switch arrangement {
-            case .three:
-                column {
-                    show
-                    NowCards(model: model)
+        // The transport stands under the columns and not over them, so it never hides anything.
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: gap) {
+                switch arrangement {
+                case .three:
+                    column {
+                        show
+                        NowCard(model: model)
+                    }
+                    .frame(width: 300)
+                    column { withTiles(.controls, \.controls) { controls } }
+                    column { withTiles(.setList, \.setList) { setList } }.frame(width: 360)
+                case .two(let left):
+                    column {
+                        withTiles(.setList, \.setList) {
+                            show
+                            setList
+                        }
+                    }
+                    .frame(width: left)
+                    column {
+                        withTiles(.controls, \.controls) {
+                            controls
+                            NowCard(model: model)
+                        }
+                    }
+                case .tabs: EmptyView()
                 }
-                .frame(width: 300)
-                column { controls }
-                column { setList }.frame(width: 360)
-            case .two(let left, let tilesInARow):
-                column {
-                    show
-                    setList
-                }
-                .frame(width: left)
-                column {
-                    controls
-                    NowCards(model: model, tilesInARow: tilesInARow)
-                }
-            case .tabs: EmptyView()
             }
+            .padding(.horizontal, margin)
+            .onGeometryChange(for: Double.self) { $0.size.height } action: { heights.column = $0 }
+            PositionBar(model: model, maxWidth: .infinity, margin: margin)
         }
-        .padding(.horizontal, margin)
-        .safeAreaInset(edge: .bottom, spacing: 0) { BottomBar { PositionBar(model: model, maxWidth: .infinity, margin: margin) } }
+        .onChange(of: heights) { decide() }
     }
 
     private func column(@ViewBuilder _ cards: () -> some View) -> some View {
         ScrollView { VStack(spacing: AVGenSpace.inset, content: cards).padding(.vertical, AVGenSpace.card) }
             .scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
+            // What goes on below fades out at the edge.
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [Color.avgen.panel.opacity(0), Color.avgen.panel], startPoint: .top, endPoint: .bottom).frame(height: AVGenSpace.card).allowsHitTesting(false)
+            }
+    }
+
+    /// The cards of a column, and the tiles under them if this is their place.
+    @ViewBuilder private func withTiles(_ here: Place, _ height: WritableKeyPath<Heights, Double>, @ViewBuilder _ cards: () -> some View) -> some View {
+        VStack(spacing: AVGenSpace.inset, content: cards).onGeometryChange(for: Double.self) { $0.size.height } action: { heights[keyPath: height] = $0 }
+        if place == here {
+            SpeedTiles(model: model, inARow: arrangement == .two(left: 380) && here == .controls ? 4 : 2)
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { if $0 > 0 { heights.tiles = $0 } }
+        }
+    }
+
+    /// They stay where they are as long as they fit, so that nothing jumps when a line comes or goes. Another project decides anew.
+    private func decide() {
+        // "Cancel" stands under the set list only for that while.
+        guard heights.column > 0, heights.tiles > 0, model.readOut.loading == nil else { return }
+        func fits(_ cards: Double) -> Bool { cards + AVGenSpace.inset + heights.tiles + 2 * AVGenSpace.card <= heights.column }
+        let project = model.readOut.openEntry ?? model.readOut.project
+        if project == decided, fits(place == .controls ? heights.controls : heights.setList) { return }
+        decided = project
+        place = !fits(heights.controls) && fits(heights.setList) ? .setList : .controls
     }
 
     /// The one notice of the page stands with the show (section 2.5).

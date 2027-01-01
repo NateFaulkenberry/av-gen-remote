@@ -77,6 +77,7 @@ Also agreed: iOS and iPadOS 26 as the oldest version; no third-party code in the
 | K31 | 4 | §6.3 (`project.load_error`), `screens/4` | A project that fails to open isn't drawn, and the stand-in never sends it. | **Decided by the owner, 1 January 2027:** the Notice part on the Set list page: "Tidal didn't open." and the Mac's own sentence. Tested only in the core, with a made-up message. |
 | K32 | 4 | §6.3 (`set_list.items[].first_time`) | What it means and what the app shows for it isn't said. | It is ignored. |
 | K33 | 5 | §7.5 (`show.prepare`, `checks[].what`), `screens/5` | `microphone` and `window` are in the table, but they aren't drawn and the stand-in never sends them. A `what` the app doesn't know has no words at all. | The rows are called "Microphone" and "Window". An unknown one shows its own `name`, or "Also", with the Mac's words and mark, so that a blocker is never hidden. |
+| K34 | 5 | `screens/8`, §2.6; `docs/drawings/k8-*` | The speed tiles are drawn under "Now". On an 11-inch iPad they were partly behind the transport, while the middle column was empty. | **The owner, 1 January 2027: use the middle column, so that nothing is under the transport.** The tiles stand under the controls. If they don't fit there, as in a project with many controls, they stand under the set list. The columns end above the transport. The next edition of the kit should have it. |
 
 ## Edition 5 against the answers
 
