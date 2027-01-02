@@ -21,11 +21,35 @@ class AppTest: XCTestCase {
     /// Whatever kind the system takes it for.
     func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
 
-    /// Until its value is so. On GitHub's machines one look at the page can take half a minute.
+    /// Until a part with this name has this value. The page is fetched whole and searched here: to look for a name among parts of any kind,
+    /// the tool asks the app about each part by itself, thousands of times, and GitHub's machines are too slow for that.
     func see(_ name: String, is value: String, _ line: UInt = #line) async {
-        let element = element(name)
-        let result = await XCTWaiter().fulfillment(of: [expectation(for: NSPredicate { _, _ in element.exists && element.value as? String == value }, evaluatedWith: nil)], timeout: 60)
-        XCTAssertEqual(result, .completed, "\(name) is \(element.exists ? element.value ?? "nothing" : "not there"), not \(value)", line: line)
+        var found: [String] = []
+        let isSo = soon {
+            found = self.parts(name).map { $0.value as? String ?? "nothing" }
+            return found.contains(value)
+        }
+        XCTAssertTrue(isSo, "\(name) is \(found.isEmpty ? "not there" : found.joined(separator: " and ")), not \(value)", line: line)
+    }
+
+    /// Whether a part of any kind with this name comes.
+    func isThere(_ name: String) -> Bool { soon { !self.parts(name).isEmpty } }
+
+    private func soon(_ isSo: () -> Bool) -> Bool {
+        let end = ContinuousClock.now + .seconds(60)
+        repeat {
+            if isSo() { return true }
+            RunLoop.current.run(until: .now + 0.25)
+        } while ContinuousClock.now < end
+        return false
+    }
+
+    private func parts(_ name: String) -> [any XCUIElementSnapshot] { parts().filter { $0.label == name || $0.identifier == name } }
+
+    /// Everything on the page, in the order of the page. Empty while the app doesn't answer.
+    private func parts() -> [any XCUIElementSnapshot] {
+        func all(_ part: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] { [part] + part.children.flatMap(all) }
+        return (try? app.snapshot()).map(all) ?? []
     }
 
     // MARK: Steps

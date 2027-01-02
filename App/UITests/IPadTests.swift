@@ -19,7 +19,7 @@ final class IPadTests: AppTest {
         try XCTSkipIf(this == "iPhone", "The iPhone has one column")
         let mac = try await StandIn("--allow", "--on", "show")
         pair(mac)
-        XCTAssertTrue(element("Glow").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Glow"))
         XCTAssertFalse(app.tabBars.firstMatch.exists)
         // Show and set list, then controls and read-out.
         XCTAssertEqual(left("Show"), left("Set list"), accuracy: 1)
@@ -35,7 +35,7 @@ final class IPadTests: AppTest {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         picture("Start show, turned")
         app.buttons["Start"].tap()
-        XCTAssertTrue(element("Show on").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Show on"))
         // Show and read-out, controls, set list.
         XCTAssertEqual(left("Show"), left("Now"), accuracy: 1)
         XCTAssertGreaterThan(left("Controls"), left("Show") + 280)
