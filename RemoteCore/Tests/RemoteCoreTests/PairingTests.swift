@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import RemoteContract
 import RemoteCore
 import Synchronization
@@ -105,6 +106,25 @@ import Testing
             try await pair(code).close()
         }
 
+        /// On a slow machine or a weak network the Mac gives up on a handshake that takes too long. The next one may be quick.
+        @Test(arguments: [true, false]) func aHandshakeThatIsCut(_ rudely: Bool) async throws {
+            let mac = try StandIn("--allow"); var code = try await mac.code()
+            let relay = try Relay(to: code.port, cutting: 2, rudely: rudely)
+            code.port = try await relay.start()
+            let open = try await pair(code)
+            #expect(relay.count == 3 && open.welcome.permissions == [.watch, .control])
+            open.close()
+        }
+
+        /// It isn't tried for ever, nor as fast as it can.
+        @Test func everyHandshakeIsCut() async throws {
+            let mac = try StandIn("--allow"); var code = try await mac.code()
+            let relay = try Relay(to: code.port, cutting: .max, rudely: true)
+            code.port = try await relay.start()
+            await #expect(throws: ConnectFailure.unreachable) { try await pair(code) }
+            #expect(relay.count == 4)
+        }
+
         @Test func nobodyThere() async throws {
             let code = PairingCode(fingerprint: Data(count: 32), secret: Data(count: 16), mac: "k2YP3NRzQgk", name: "Studio Mac", port: 1, hosts: ["127.0.0.1"])
             await #expect(throws: ConnectFailure.unreachable) { try await pair(code) }
@@ -143,6 +163,55 @@ import Testing
             _ = try await mac.line("ASK ")
             task.cancel()
             await #expect(throws: ConnectFailure.canceled) { try await task.value }
+        }
+    }
+
+    /// Stands between the app and the stand-in, and cuts the first connections in the middle of the TLS handshake.
+    private final class Relay: Sendable {
+        private let listener: NWListener, queue = DispatchQueue(label: "relay"), made = Mutex(0), lines = Mutex<[NWConnection]>([])
+        var count: Int { made.withLock { $0 } }
+
+        /// `rudely`: with a reset, not with a proper end.
+        init(to port: UInt16, cutting: Int, rudely: Bool) throws {
+            listener = try NWListener(using: .tcp)
+            listener.newConnectionHandler = { [weak self] app in
+                guard let self else { return }
+                let number = made.withLock { $0 += 1; return $0 }
+                lines.withLock { $0.append(app) }
+                app.start(queue: queue)
+                if number <= cutting {
+                    // Its first words are there, and no answer comes.
+                    app.receive(minimumIncompleteLength: 1, maximumLength: 65536) { _, _, _, _ in if rudely { app.forceCancel() } else { app.cancel() } }
+                    return
+                }
+                let mac = NWConnection(host: "127.0.0.1", port: .init(rawValue: port) ?? .any, using: .tcp)
+                lines.withLock { $0.append(mac) }
+                mac.start(queue: queue)
+                Self.pass(app, mac)
+                Self.pass(mac, app)
+            }
+        }
+
+        deinit {
+            listener.cancel()
+            for line in lines.withLock({ $0 }) { line.cancel() }
+        }
+
+        func start() async throws -> UInt16 {
+            listener.start(queue: queue)
+            for _ in 0 ..< 100 {
+                if let port = listener.port, port != .any { return port.rawValue }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            throw CancellationError()
+        }
+
+        private static func pass(_ from: NWConnection, _ to: NWConnection) {
+            from.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, isOver, error in
+                if let data { to.send(content: data, completion: .contentProcessed { _ in }) }
+                if isOver || error != nil { to.cancel(); return }
+                pass(from, to)
+            }
         }
     }
 #endif

@@ -10,7 +10,7 @@ python3 scripts/standin-helper.py "$port" & helper=$!
 trap 'kill "$helper" 2>/dev/null || true' EXIT
 name="$(printf '%s' "$device" | tr -cd 'A-Za-z0-9')"
 rm -rf "build/App-$name.xcresult" "build/App-$name-again.xcresult"
-# After a failure Xcode makes a report of the whole system. A job on GitHub stood still for 22 minutes at that point. Pictures and logs stay.
+# No report of the whole system after a failure: it takes long, and this Mac is shared. Pictures and logs stay.
 run() {
   TEST_RUNNER_STANDIN_PORT="$port" xcodebuild test -project App/AVGenRemote.xcodeproj -scheme AVGenRemote \
     -destination "platform=iOS Simulator,OS=$os,name=$device" -derivedDataPath "build/dd-$name" -collect-test-diagnostics never -resultBundlePath "$@"
