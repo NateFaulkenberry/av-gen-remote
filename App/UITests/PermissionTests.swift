@@ -36,11 +36,11 @@ final class PermissionTests: AppTest {
         // Turned on while the page is open.
         open("Orchestrator")
         try await mac.type("permission prompt on")
-        see("Not in this version yet")
+        see("Locked")
         picture("Write to the orchestrator is on")
         try await mac.type("permission approve on")
         open("Messages")
-        see("Approve messages at the Mac.")
+        see("No messages waiting")
         try await mac.type("permission approve off")
         see("\"Approve messages\" is off")
         try await mac.type("permission control on")
@@ -49,7 +49,7 @@ final class PermissionTests: AppTest {
         try await mac.stop()
     }
 
-    func testThePlannedPagesWithTheLargestTextInTheDark() async throws {
+    func testAPermissionOffWithTheLargestTextInTheDark() async throws {
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
         let mac = try await StandIn("--allow")

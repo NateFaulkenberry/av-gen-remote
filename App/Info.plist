@@ -8,6 +8,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>AV Gen scans the code that your Mac shows.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>AV Gen checks that it's you before you write or approve.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>AV Gen finds your Mac on this network and connects to it.</string>
 	<key>UIAppFonts</key>

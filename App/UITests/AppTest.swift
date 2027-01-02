@@ -4,6 +4,8 @@ import XCTest
 @MainActor
 class AppTest: XCTestCase {
     let app = XCUIApplication()
+    /// What the next start is told besides.
+    var environment: [String: String] = [:]
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
@@ -29,7 +31,7 @@ class AppTest: XCTestCase {
     /// As on the first day, with this on the clipboard.
     func launch(clipboard: String = "") {
         app.terminate()
-        app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard]
+        app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard].merging(environment) { $1 }
         app.launch()
         see("No Mac yet")
     }

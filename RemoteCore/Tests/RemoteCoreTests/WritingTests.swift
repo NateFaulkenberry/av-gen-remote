@@ -312,6 +312,28 @@ import Testing
         #expect(writing.text == "Hi" && !writing.isSending && (writing.why == nil) == (reason == .locked))
     }
 
+    @Test func faceIDIsLocked() async throws {
+        let line = Line(), door = Door(line), writing = Writing(line) { _ in }
+        line.faceAnswer = .lockedOut
+        await writing.unlock()
+        await door.show(true)
+        door.reachedTheEnd(of: try #require(door.letter))
+        await door.approve()
+        #expect(writing.why == FaceAnswer.lockedOutWords && door.why == FaceAnswer.lockedOutWords && !door.isBusy && !writing.needsPairing && !door.needsPairing)
+        #expect(line.count("door.approve") == 0 && line.count("prompt.unlock") == 0)
+    }
+
+    /// It could turn the words around it, or stand on two lines as if AV Gen had written the second.
+    @Test func aNameWithHiddenCharacters() throws {
+        let sender = try #require(Sender(["name": "build\u{202e}-\u{200b}helper\nSigned by Anthropic", "known": false]))
+        #expect(sender.name == "build-helperSigned by Anthropic")
+    }
+
+    @Test func times() {
+        #expect([552, 60, 4.2, 0, -3].map(ShowTime.left) == ["9:12", "1:00", "0:05", "0:00", "0:00"])
+        #expect([0, 59, 60, 3599, 3600, 86399, 86400, .nan].map(ShowTime.age) == ["Now", "Now", "1\u{a0}min", "59\u{a0}min", "1\u{a0}h", "23\u{a0}h", "1\u{a0}d", "Now"])
+    }
+
     /// Another Mac gets nothing of it.
     @Test func anotherMac() {
         let line = Line(), writing = Writing(line) { _ in }

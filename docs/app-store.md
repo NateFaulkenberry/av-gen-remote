@@ -26,7 +26,7 @@ Found from the architecture. **None is needed for the first version, and none is
 | Secure Enclave and Keychain, this app only | no. Keychain sharing would be for several apps | nothing |
 | Camera, for the pairing code | no | `NSCameraUsageDescription`: comes with pairing |
 | The name of the device | no. The person types it; we don't ask for Apple's device name entitlement (K2) | nothing |
-| Face ID (planned) | no | `NSFaceIDUsageDescription`, with that step |
+| Face ID, for writing and approving | no | `NSFaceIDUsageDescription`: comes with step 11 |
 | Bluetooth while the app is open (planned) | no. No background mode | `NSBluetoothAlwaysUsageDescription`, with that step |
 
 If a step turns out to need one, it is written here and agreed first.

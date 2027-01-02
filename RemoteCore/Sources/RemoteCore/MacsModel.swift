@@ -502,6 +502,8 @@ public protocol Camera: Sendable {
 
     // MARK: Writing and approving (sections 7.6 and 7.7)
 
+    public var canUseFaceID: Bool { face.isAvailable }
+
     /// Seconds until writing locks itself. Nil while it is locked.
     public func writingTimeLeft(at now: Pulse.Moment) -> Double? {
         guard let pulse, !hidesWriting, readOut.conversation != nil, let end = readOut.writingEnds else { return nil }
@@ -916,7 +918,13 @@ extension MacsModel: MacLine {
                 let signature = try await face.sign(bytes(open.values, challenge, open.mac.device), with: key)
                 // A signature is good for the connection that it was made for, and no other.
                 return current?.values.session == open.values.session ? .signed(signature) : .lost
-            } catch { return error == .canceled ? .canceled : .needsPairing }
+            } catch {
+                switch error {
+                case .canceled: return .canceled
+                case .isLockedOut: return .lockedOut
+                case .keyIsGone: return .needsPairing
+                }
+            }
         }
     }
 }

@@ -156,6 +156,19 @@ public enum ShowTime {
         return String(format: "%d:%02d:%02d", all / 3600, all / 60 % 60, all % 60)
     }
 
+    /// 9:12, and 0:05 in the last minute.
+    public static func left(_ seconds: Double) -> String {
+        let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999).rounded(.up)) : 0
+        return String(format: "%d:%02d", all / 60, all % 60)
+    }
+
+    /// How old a message is: Now, 2 min, 3 h, 1 d. The space doesn't break.
+    public static func age(_ seconds: Double) -> String {
+        let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999_999)) : 0
+        if all < 60 { return "Now" }
+        return all < 3600 ? "\(all / 60)\u{a0}min" : all < 86400 ? "\(all / 3600)\u{a0}h" : "\(all / 86400)\u{a0}d"
+    }
+
     /// 17s, 1m 5s, 1h 2m. The space doesn't break.
     public static func short(_ seconds: Double) -> String {
         let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999)) : 0

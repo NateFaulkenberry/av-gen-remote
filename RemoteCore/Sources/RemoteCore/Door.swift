@@ -10,7 +10,9 @@ public struct Sender: Equatable, Sendable {
 
     init?(_ part: JSON?) {
         guard let name = part?["name"]?.string else { return nil }
-        self.name = name
+        // A program chooses its own name, so nothing hidden in it may turn the words around it.
+        let hidden = Set(hiddenCharacters(in: name).map(\.at))
+        self.name = String(String.UnicodeScalarView(name.unicodeScalars.enumerated().filter { !hidden.contains($0.offset) && !$0.element.properties.isWhitespace || $0.element == " " }.map(\.element)))
         signer = part?["signer"]?.string
         isKnown = part?["known"]?.bool ?? false
     }
@@ -133,6 +135,9 @@ public struct Letter: Identifiable, Equatable, Sendable {
         switch await line.askForFace({ approvalBytes($0, challenge: $1, device: $2, message: letter.id, textHash: hash) }) {
         case .signed(let signature): await settle(await line.ask(.approve(message: letter.id, hash: hash, signature: signature)))
         case .no(let no): await settle(.no(no))
+        case .lockedOut:
+            why = FaceAnswer.lockedOutWords
+            isBusy = false
         case .needsPairing:
             needsPairing = true
             isBusy = false

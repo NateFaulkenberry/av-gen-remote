@@ -1,28 +1,4 @@
-import RemoteCore
 import SwiftUI
-
-/// The pages of section 12, step 11, until they are built: which permission is off, and where to turn it on.
-struct PlannedPage: View {
-    enum Kind { case orchestrator, messages }
-
-    let model: MacsModel, kind: Kind
-
-    private var permission: Permission { kind == .orchestrator ? .prompt : .approve }
-    private var symbol: String { kind == .orchestrator ? "sparkles" : "message" }
-
-    var body: some View {
-        if let can = model.readOut.can {
-            if can.contains(permission) {
-                // Not in the kit (issue K35): it is on, so "is off" would be wrong.
-                WordsPage(symbol: symbol, title: "Not in this version yet", text: kind == .orchestrator ? "Write to the orchestrator at the Mac." : "Approve messages at the Mac.")
-            } else {
-                PermissionOff(name: kind == .orchestrator ? "Write to the orchestrator" : "Approve messages", symbol: symbol, kind: model.kind)
-            }
-        } else {
-            Color.clear
-        }
-    }
-}
 
 /// The pages of a wide window, in the middle of the header (screens/8).
 struct PageSwitch: View {
@@ -30,6 +6,8 @@ struct PageSwitch: View {
 
     let names: [String]
     @Binding var chosen: Int
+    /// The one with a dot, because something waits there. Never a number.
+    var dotted: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var space
 
@@ -43,10 +21,12 @@ struct PageSwitch: View {
                         .foregroundStyle(isChosen ? Color.avgen.onPicked : Color.avgen.textMuted)
                         .padding(.horizontal, AVGenSpace.card).frame(minHeight: AVGenSpace.touch)
                         .background { if isChosen { Capsule().fill(Color.avgen.picked).matchedGeometryEffect(id: "chosen", in: space) } }
+                        // Over the corner, so that nothing gets wider.
+                        .overlay(alignment: .topTrailing) { if index == dotted { Circle().fill(Color.avgen.accent).frame(width: 8, height: 8).padding(AVGenSpace.group) } }
                         .contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(name).accessibilityAddTraits(isChosen ? .isSelected : [])
+                .accessibilityLabel(name).accessibilityValue(index == dotted ? "Something waits" : "").accessibilityAddTraits(isChosen ? .isSelected : [])
             }
         }
         .padding(AVGenSpace.grid)
