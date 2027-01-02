@@ -184,24 +184,31 @@ final class PairingTests: AppTest {
     func testTheFontLicensesInSettings() {
         launch()
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-        settings.launch()
         defer { settings.terminate() }
-        func tap(_ name: String) {
+        func found(_ name: String) -> XCUIElement? {
             let row = settings.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
-            for _ in 0 ..< 5 where !(row.waitForExistence(timeout: 3) && row.isHittable) { settings.swipeUp() }
-            row.tap()
+            for _ in 0 ..< 3 {
+                if row.waitForExistence(timeout: 3), row.isHittable { return row }
+                settings.swipeUp()
+            }
+            return nil
         }
-        for page in ["Apps", "AV Gen"] { tap(page) }
-        // Right after an install, Settings may open the page before it knows the app's entries.
-        for again in 1 ... 5 where !settings.buttons["Licenses"].firstMatch.waitForExistence(timeout: 3) {
-            print("No licenses yet, \(again)")
+        /// Right after an install, Settings may not know the app yet, or show no apps at all.
+        func openLicenses() -> Bool {
             settings.terminate()
             settings.launch()
-            for page in ["Apps", "AV Gen"] { tap(page) }
+            for name in ["Apps", "AV Gen", "Licenses"] {
+                guard let row = found(name) else {
+                    print("Settings has no \(name) yet")
+                    return false
+                }
+                row.tap()
+            }
+            return true
         }
-        tap("Licenses")
+        XCTAssertTrue((1 ... 6).contains { _ in openLicenses() }, "Settings has no licenses of AV Gen")
         for (font, text) in [("Inter", "The Inter Project Authors"), ("JetBrains Mono", "The JetBrains Mono Project Authors")] {
-            tap(font)
+            found(font)?.tap()
             XCTAssertTrue(settings.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 10), "\(font) has no license")
             picture("License of \(font)")
             settings.navigationBars.buttons["Licenses"].firstMatch.tap()
