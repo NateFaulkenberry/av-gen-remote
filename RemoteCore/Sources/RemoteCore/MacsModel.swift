@@ -556,8 +556,7 @@ public protocol Camera: Sendable {
     /// The connection is closed in the background and opened again after it (section 9).
     public func wentToBackground() {
         // Writing is open only as long as the app is on the screen (section 7.6).
-        if current != nil, readOut.writingEnds != nil { send(.lockWriting) }
-        hidesWriting = true
+        hideWriting()
         if let current { target = .mac(current.mac) } else if page != .open, !isReturning { return }
         returnsWhenActive = page == .open
         letGo()
@@ -732,12 +731,14 @@ public protocol Camera: Sendable {
         pulse?.heard(message, at: moment())
         if hasState { liveness = pulse?.isBusy == true ? .busy : .live }
         if !isUsable { desk.dropAll() }
+        if case .pong? = message { Task { await door.goOn() } }
     }
 
     private func done(_ done: MacMessage.Done) {
         switch desk.command(done.id) {
         case .prepareShow: looked(ShowCheck(done.data))
         case .startShow: closeShowStart()
+        case .unlockWriting: hidesWriting = false
         default: break
         }
         desk.done(done, joined: state.seq)
@@ -749,6 +750,8 @@ public protocol Camera: Sendable {
         if let reason = no.reason, [.badArguments, .idReused, .wrongKind, .badValue, .tooFast].contains(reason) { Self.log.fault("refused: \(reason.rawValue, privacy: .public)") }
         if no.reason == .unsaved, let cue = desk.command(no.id) { ask(about: cue) }
         let command = desk.command(no.id), sentence = desk.no(no)
+        // It waited too long on a dead connection.
+        if case .lockWriting = command, no.reason == .expired { return lockHiddenWriting() }
         // Whoever asked says it where it belongs.
         if let asker = askers.removeValue(forKey: no.id) { return asker.resume(returning: .no(no)) }
         switch command {
@@ -765,13 +768,12 @@ public protocol Camera: Sendable {
         state.join(change)
         // The first state may come in several messages, and half of one is no state.
         if change["more"]?.bool != true { complete() }
-        if isAboutMessages { Task { await door.changed() } }
+        Task { if isAboutMessages { await door.changed() } else { await door.goOn() } }
     }
 
     /// The whole state is there.
     private func complete() {
         readOut = ReadOut(state)
-        if readOut.conversation == nil { hidesWriting = false }
         tries = 0
         hasState = true
         liveness = pulse?.isBusy == true ? .busy : .live
@@ -781,6 +783,14 @@ public protocol Camera: Sendable {
         if let question = unsavedQuestion, question.project != readOut.openEntry || !isUsable { unsavedQuestion = nil }
         if !isUsable { desk.dropAll() }
         if readOut.isShowOn || readOut.can?.contains(.show) != true { closeShowStart() }
+        if readOut.conversation == nil, readOut.writingEnds == nil { hidesWriting = false }
+        lockHiddenWriting()
+    }
+
+    /// Until the Mac has locked it. It stays open there when the connection is lost, and for ten minutes.
+    private func lockHiddenWriting() {
+        guard hidesWriting, current != nil, readOut.conversation != nil || readOut.writingEnds != nil, !desk.isWaiting(for: .lockWriting) else { return }
+        send(.lockWriting)
     }
 
     private func move(_ new: MacMessage.Meters) {
@@ -904,6 +914,11 @@ extension MacsModel: MacLine {
             askers[id] = next
             current.send(message)
         }
+    }
+
+    func hideWriting() {
+        hidesWriting = true
+        lockHiddenWriting()
     }
 
     func askForFace(_ bytes: @escaping (ConnectionValues, Data, String) -> Data) async -> FaceAnswer {

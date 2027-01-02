@@ -108,7 +108,7 @@ private struct OpenPage: View {
             .font(.avgen.caption).foregroundStyle(Color.avgen.textMuted)
             .accessibilityElement(children: .ignore).accessibilityLabel("Open for").accessibilityValue(ShowTime.left(left)).accessibilityAddTraits(.updatesFrequently)
             Spacer(minLength: 0)
-            Button("Lock") { Task { await writing.lock() } }.foregroundStyle(Color.avgen.textMuted).frame(minWidth: AVGenSpace.touch, minHeight: AVGenSpace.touch)
+            Button("Lock", action: writing.lock).foregroundStyle(Color.avgen.textMuted).frame(minWidth: AVGenSpace.touch, minHeight: AVGenSpace.touch)
         }
         .padding(.horizontal, AVGenSpace.card).padding(.vertical, AVGenSpace.grid)
         .frame(maxWidth: 700).frame(maxWidth: .infinity)

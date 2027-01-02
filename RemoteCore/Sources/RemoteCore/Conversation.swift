@@ -70,7 +70,7 @@ public struct Conversation: Equatable, Sendable {
     }
 
     public var isTooLong: Bool { text.unicodeScalars.count > Self.longest }
-    public var canSend: Bool { line.isLive && !isSending && !hasToWait && !isTooLong && text.contains { !$0.isWhitespace } }
+    public var canSend: Bool { line.isLive && !isSending && answering == nil && !hasToWait && !isTooLong && text.contains { !$0.isWhitespace } }
 
     public func unlock() async {
         guard line.isLive, !isUnlocking else { return }
@@ -88,7 +88,7 @@ public struct Conversation: Equatable, Sendable {
         }
     }
 
-    public func lock() async { _ = await line.ask(.lockWriting) }
+    public func lock() { line.hideWriting() }
 
     public func send() async {
         guard canSend else { return }

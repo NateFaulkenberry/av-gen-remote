@@ -36,6 +36,9 @@ struct ConnectedView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: showsMeters, initial: true) { model.showMeters($1) }
         .onDisappear { model.showMeters(false) }
+        // Here and not on the page: when the window gets wider, another one takes its place before it goes.
+        .onChange(of: showsMessages, initial: true) { _, shows in Task { await model.door.show(shows) } }
+        .onDisappear { Task { await model.door.show(false) } }
         // Here and not on the cards, so that a sheet stays when the iPad is turned.
         .sheet(isPresented: Binding { model.showStart != nil } set: { if !$0 { model.closeShowStart() } }) { ShowSheet(model: model) }
         .sheet(isPresented: Binding { model.unsavedQuestion != nil } set: { if !$0 { model.keepOpen() } }) { UnsavedSheet(model: model) }
@@ -44,6 +47,7 @@ struct ConnectedView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
+    private var showsMessages: Bool { page == .messages && model.readOut.can?.contains(.approve) == true }
     private var somethingWaits: Bool { model.readOut.messagesWaiting > 0 }
 
     /// Nil until the window's width is known.
@@ -163,9 +167,10 @@ private struct TabLabel: View {
     }
 
     /// The tab bar paints a symbol in one color, so the one with the dot is a finished picture.
+    /// Its size is fixed, because the tab bar's own pictures don't grow with the text either.
     private func picture(_ color: Color) -> UIImage? {
         let colors = [Color.avgen.accent, color].map { UIColor(cgColor: $0.resolve(in: surroundings).cgColor) }
-        let look = UIImage.SymbolConfiguration(textStyle: .body, scale: .large).applying(UIImage.SymbolConfiguration(paletteColors: colors))
+        let look = UIImage.SymbolConfiguration(pointSize: 17, weight: .regular, scale: .large).applying(UIImage.SymbolConfiguration(paletteColors: colors))
         guard let symbol = UIImage(systemName: "\(symbol).badge", withConfiguration: look) else { return nil }
         return UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }.withRenderingMode(.alwaysOriginal)
     }

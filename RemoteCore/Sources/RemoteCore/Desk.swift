@@ -105,6 +105,8 @@ struct Desk {
     /// The command that an answer is about.
     func command(_ id: String) -> Command? { waiting[id]?.request.command }
 
+    func isWaiting(for command: Command) -> Bool { waiting.values.contains { $0.request.command == command } }
+
     mutating func done(_ done: MacMessage.Done, joined seq: Int) {
         switch waiting.removeValue(forKey: done.id)?.request.command {
         case .set(let control, _):

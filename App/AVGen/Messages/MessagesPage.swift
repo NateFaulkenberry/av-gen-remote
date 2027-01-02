@@ -12,7 +12,6 @@ struct MessagesPage: View {
             if can.contains(.approve) {
                 // The ages go on.
                 TimelineView(.periodic(from: .now, by: 10)) { _ in content }
-                    .onAppear { Task { await door.show(true) } }.onDisappear { Task { await door.show(false) } }
             } else {
                 PermissionOff(name: "Approve messages", symbol: "message", kind: model.kind)
             }
@@ -25,7 +24,8 @@ struct MessagesPage: View {
         if let waiting = door.waiting {
             if waiting.isEmpty, door.earlier.isEmpty { none } else if arrangement == .tabs { onePage(waiting) } else { sideBySide(waiting) }
         } else {
-            Color.clear
+            // The Mac is busy, or a project is loading.
+            CenteredPage { PageNotice(model: model); ProgressView() }
         }
     }
 
@@ -234,7 +234,7 @@ private struct LetterText: View {
 
     var body: some View {
         ScrollView {
-            text.textRenderer(MarkRenderer()).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            LetterWords(letter: letter).equatable()
                 .padding(AVGenSpace.inset)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                     height = $0.height
@@ -251,17 +251,24 @@ private struct LetterText: View {
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: AVGenRadius.button) }
+}
 
-    private var text: Text {
-        letter.pieces.enumerated().reduce(Text(verbatim: "")) { all, one in
-            switch one.element {
-            case .text(let words): return Text("\(all)\(Text(verbatim: words))")
+/// Made once for each text and not again while it scrolls.
+private struct LetterWords: View, Equatable {
+    let letter: Letter
+
+    var body: some View {
+        letter.pieces.enumerated().map { place, piece in
+            switch piece {
+            case .text(let words): return Text(verbatim: words)
             case .hidden(let name, let code):
                 // One word, with a little air inside its box.
                 let label = "\u{a0}\(name) \(code)\u{a0}".replacingOccurrences(of: " ", with: "\u{a0}")
-                return Text("\(all)\(Text(verbatim: label).font(.avgen.value).foregroundStyle(Color.avgen.warning).customAttribute(Mark(place: one.offset)))")
+                return Text(verbatim: label).font(.avgen.value).foregroundStyle(Color.avgen.warning).customAttribute(Mark(place: place))
             }
         }
+        .joinedInHalves { Text("\($0)\($1)") }
+        .textRenderer(MarkRenderer()).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

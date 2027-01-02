@@ -140,6 +140,19 @@ final class WritingTests: AppTest {
         }
         await wait(for: "Approve", enabled: true)
         picture("Messages, largest text, at the end")
+        // Turned, the iPad has columns instead of tabs. The page that takes the place of the other one still hears of news.
+        if this == "iPad" {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            XCTAssertTrue(app.buttons["Perform"].waitForExistence(timeout: 10))
+            try await mac.type("message unknown")
+            see(containing: "build-helper")
+            picture("Messages, largest text, turned")
+            XCUIDevice.shared.orientation = .portrait
+            XCTAssertTrue(app.buttons["Show"].waitForExistence(timeout: 10))
+            see("1 of 2")
+            try await mac.type("message unknown")
+            see("1 of 3")
+        }
         open("Orchestrator")
         tap("Unlock with Face ID")
         XCTAssertTrue(element("Open for").waitForExistence(timeout: 10))

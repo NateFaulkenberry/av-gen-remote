@@ -38,6 +38,8 @@ enum FaceAnswer: Sendable {
     /// There is a connection, and it is alive.
     var isLive: Bool { get }
     func ask(_ command: Command) async -> Answer
+    /// Nothing that was written is shown from now on, and the Mac locks it as soon as it can be told.
+    func hideWriting()
     /// `bytes`: what is signed, from the connection, the challenge and this device's id.
     func askForFace(_ bytes: @escaping (ConnectionValues, Data, String) -> Data) async -> FaceAnswer
 }

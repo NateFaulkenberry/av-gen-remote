@@ -37,6 +37,27 @@ import Testing
         #expect(letter("abc", [["at": 1, "length": 1, "name": "odd", "code": "U+0062"]])?.pieces == [.text("a"), .hidden(name: "odd", code: "U+0062"), .text("c")])
     }
 
+    /// They take no place or look like a space, and the kit's function doesn't know them (kit issue K43).
+    @Test func invisibleOnesThatTheKitMisses() {
+        #expect(letter("a\u{2800}b\u{1D159}\u{16FE4}")?.pieces == [
+            .text("a"), .hidden(name: "braille blank", code: "U+2800"), .text("b"), .hidden(name: "musical null notehead", code: "U+1D159"), .hidden(name: "khitan filler", code: "U+16FE4"),
+        ])
+    }
+
+    @Test func aRunThatTheMacMarks() {
+        #expect(letter("abcd", [["at": 1, "length": 2, "name": "odd", "code": "U+0062"]])?.pieces == [.text("a"), .hidden(name: "odd", code: "U+0062"), .hidden(name: "odd", code: "U+0062"), .text("d")])
+        #expect(letter("ab", [["at": 1, "length": 1_000_000_000, "name": "odd", "code": "U+0062"]])?.hiddenCount == 1)
+        #expect(letter("ab", [["at": -1, "length": 0, "name": "odd", "code": "U+0062"]])?.hiddenCount == 0)
+    }
+
+    /// A program could send thousands of pieces. One inside the other would overflow the stack.
+    @Test func manyPiecesAreJoinedInHalves() {
+        let parts: [(words: [Int], depth: Int)] = (0 ..< 20000).map { ([$0], 0) }
+        let joined = parts.joinedInHalves { ($0.words + $1.words, max($0.depth, $1.depth) + 1) }
+        #expect(joined.map { $0.words.elementsEqual(0 ..< 20000) && $0.depth <= 15 } == true)
+        #expect([String]().joinedInHalves { $0 + $1 } == nil && ["a", "b", "c"].joinedInHalves { $0 + $1 } == "abc")
+    }
+
     @Test func textsThatOnlyLookTheSameAreNotTheSame() { #expect(letter("\u{E9}") != letter("e\u{301}") && letter("é") == letter("é")) }
 }
 
@@ -84,7 +105,7 @@ import Testing
             await model.writing.send()
             #expect(model.writing.text == "And softer." && model.writing.why == "One message every 5 seconds." && model.writing.hasToWait && !model.writing.canSend)
 
-            await model.writing.lock()
+            model.writing.lock()
             try await until { model.readOut.conversation == nil }
             #expect(model.writingTimeLeft(at: .now) == nil && model.writing.text == "And softer.")
         }
@@ -114,6 +135,57 @@ import Testing
             model.becameActive()
             try await until { model.liveness == .live && model.current != nil && model.readOut.conversation == nil }
             #expect(model.writingTimeLeft(at: .now) == nil && model.readOut.writingEnds == nil)
+        }
+
+        /// The connection was lost before the app was left, so the Mac couldn't be told at that moment.
+        @Test func leavingTheAppWithoutAConnectionLocksItLater() async throws {
+            let mac = try StandIn("--allow", "--on", "prompt"), model = try await unlocked(mac)
+            defer { model.wentToBackground() }
+            try await mac.type("cut")
+            try await until { model.current == nil }
+            model.wentToBackground()
+            model.becameActive()
+            try await until { model.liveness == .live && model.current != nil && model.readOut.conversation == nil }
+            #expect(model.readOut.writingEnds == nil)
+            await model.writing.unlock()
+            try await until { model.writingTimeLeft(at: .now) != nil }
+        }
+
+        @Test func lockingWithoutAConnection() async throws {
+            let mac = try StandIn("--allow", "--on", "prompt"), model = try await unlocked(mac)
+            defer { model.wentToBackground() }
+            try await mac.type("cut")
+            try await until { model.current == nil }
+            model.writing.lock()
+            #expect(model.writingTimeLeft(at: .now) == nil)
+            try await until { model.liveness == .live && model.current != nil && model.readOut.conversation == nil }
+            #expect(model.readOut.writingEnds == nil)
+        }
+
+        /// While a project loads, the Mac refuses every command. The page mustn't stay empty after it.
+        @Test func openingThePageWhileAProjectLoads() async throws {
+            let mac = try StandIn("--allow", "--on", "approve"), model = try await connected(mac)
+            defer { model.wentToBackground() }
+            try await mac.type("message")
+            try await mac.type("loadtime 1")
+            try await mac.type("mac next")
+            try await until { model.readOut.loading != nil }
+            await model.door.show(true)
+            #expect(model.door.letter == nil && model.door.why == nil)
+            try await until { model.door.letter != nil }
+            #expect(model.readOut.loading == nil)
+        }
+
+        @Test func openingThePageWhileTheMacIsBusy() async throws {
+            let mac = try StandIn("--allow", "--on", "approve"), model = try await connected(mac)
+            defer { model.wentToBackground() }
+            try await mac.type("message")
+            try await until { model.readOut.messagesWaiting == 1 }
+            try await mac.type("busy 2")
+            try await until { model.liveness == .busy }
+            await model.door.show(true)
+            #expect(model.door.waiting == nil)
+            try await until { model.door.letter != nil }
         }
 
         @Test func aQuestion() async throws {
@@ -234,9 +306,12 @@ import Testing
 @Suite("Writing and approving with a scripted Mac") @MainActor struct WritingWithAScriptTests {
     final class Line: MacLine {
         var isLive = true, text = "One", faceAnswer = FaceAnswer.signed(Data([1]))
+        var duringTheLook: () async -> Void = {}, duringTheAnswer: () async -> Void = {}, isHidden = false
+        func hideWriting() { isHidden = true }
         var asked: [Command] = [], answers: [String: Answer] = [:], signed: [Data] = []
         func ask(_ command: Command) async -> Answer {
             asked.append(command)
+            if command.name == "prompt.answer" { await duringTheAnswer() }
             if let answer = answers[command.name] { return answer }
             let from: JSON = ["name": "Claude Code", "known": true]
             return switch command {
@@ -248,6 +323,7 @@ import Testing
 
         func askForFace(_ bytes: @escaping (ConnectionValues, Data, String) -> Data) async -> FaceAnswer {
             signed.append(bytes(.init(fingerprint: Data(), session: Data()), Data(count: 32), "d"))
+            await duringTheLook()
             return faceAnswer
         }
 
@@ -332,6 +408,52 @@ import Testing
     @Test func times() {
         #expect([552, 60, 4.2, 0, -3].map(ShowTime.left) == ["9:12", "1:00", "0:05", "0:00", "0:00"])
         #expect([0, 59, 60, 3599, 3600, 86399, 86400, .nan].map(ShowTime.age) == ["Now", "Now", "1\u{a0}min", "59\u{a0}min", "1\u{a0}h", "23\u{a0}h", "1\u{a0}d", "Now"])
+    }
+
+    /// A message that came while the face was looked at is there afterward, whatever came of the look.
+    @Test func newsDuringTheLook() async throws {
+        let line = Line(), door = Door(line)
+        await door.show(true)
+        door.reachedTheEnd(of: try #require(door.letter))
+        line.faceAnswer = .canceled
+        line.duringTheLook = {
+            line.answers["door.list"] = .done(["waiting": [], "earlier": []])
+            await door.changed()
+            #expect(door.waiting?.count == 1)
+        }
+        await door.approve()
+        #expect(door.waiting == [] && door.letter == nil && !door.isBusy)
+    }
+
+    /// Until the new connection has read it, an approval would be refused after the look.
+    @Test func approvingWaitsForTheNextLook() async throws {
+        let line = Line(), door = Door(line)
+        await door.show(true)
+        door.reachedTheEnd(of: try #require(door.letter))
+        line.answers["door.list"] = .lost
+        door.lost()
+        await door.changed()
+        door.reachedTheEnd(of: try #require(door.letter))
+        #expect(!door.canApprove && door.canDecline)
+        line.answers["door.list"] = nil
+        await door.goOn()
+        #expect(door.canApprove)
+        let asked = line.asked.count
+        await door.goOn()
+        #expect(line.asked.count == asked, "Once is enough")
+    }
+
+    /// The state without the question may come before the answer is settled.
+    @Test func anAnswerIsNotSentAgainAsAMessage() async throws {
+        let line = Line(), writing = Writing(line) { _ in }
+        let question = try #require(Conversation(["question": ["id": "q", "text": "Which?", "words": true]]).question)
+        writing.text = "Both"
+        line.duringTheAnswer = {
+            #expect(!writing.canSend)
+            await writing.send()
+        }
+        await writing.answerInWords(question)
+        #expect(line.count("prompt.send") == 0 && line.count("prompt.answer") == 1 && writing.text.isEmpty)
     }
 
     /// Another Mac gets nothing of it.

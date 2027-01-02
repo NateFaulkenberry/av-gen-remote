@@ -46,8 +46,7 @@ import Security
 
         /// Every signature asks for Face ID. It stops working when the faces on the device change.
         func faceKey() throws -> (any DeviceKey)? {
-            let context = LAContext()
-            guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil), context.biometryType == .faceID else { return nil }
+            guard DeviceFace().isAvailable else { return nil }
             return try make(kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, [.privateKeyUsage, .biometryCurrentSet])
         }
 
