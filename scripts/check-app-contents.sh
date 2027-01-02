@@ -1,5 +1,5 @@
 #!/bin/bash
-# The kit's test keys must never be in the app (K14).
+# The kit's test keys must never be in the app (K14), and the font licenses must be (K9).
 set -euo pipefail
 app="$1"
 [ -d "$app" ] || { echo "No app at $app"; exit 2; }
@@ -14,3 +14,4 @@ for file in remote-kit/vectors/*.json; do
   done
 done
 echo "No test keys in $app"
+"$(dirname "$0")/licenses.py" --check "$app"

@@ -18,6 +18,10 @@ import Testing
     @Test(arguments: [(0.0, "0:00:00"), (2530.9, "0:42:10"), (36061, "10:01:01"), (-3, "0:00:00"), (.nan, "0:00:00")])
     func time(_ seconds: Double, _ text: String) { #expect(ShowTime.text(seconds) == text) }
 
+    /// Never broken over two lines.
+    @Test(arguments: [(-1.0, "0s"), (17.9, "17s"), (59.9, "59s"), (60, "1m\u{a0}0s"), (65, "1m\u{a0}5s"), (3599, "59m\u{a0}59s"), (3720, "1h\u{a0}2m"), (.infinity, "0s")])
+    func ago(_ seconds: Double, _ text: String) { #expect(ShowTime.short(seconds) == text) }
+
     /// "save" is left out only when nothing is unsaved.
     @Test func whatIsSaidAboutSaving() {
         #expect([nil, true, false].map { Request(id: "c", command: .startShow(ticket: "t", save: $0), seen: 1).json["args"] }
