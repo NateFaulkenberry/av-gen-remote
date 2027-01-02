@@ -166,7 +166,7 @@ private extension ArraySlice {
         switch await line.askForFace({ approvalBytes($0, challenge: $1, device: $2, message: letter.id, textHash: hash) }) {
         case .signed(let signature): await settle(await line.ask(.approve(message: letter.id, hash: hash, signature: signature)))
         case .no(let no): await settle(.no(no))
-        case .lockedOut: why = FaceAnswer.lockedOutWords
+        case .lockedOut(let biometry): why = biometry.lockedOutWords
         case .needsPairing: needsPairing = true
         case .canceled, .lost: break
         }

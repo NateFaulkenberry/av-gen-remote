@@ -64,6 +64,7 @@
     final class SoftwareFace: FaceSigner {
         enum Mood: Sendable { case yes, no, changed, wrongKey }
         let mood = Mutex(Mood.yes)
+        var biometry: Biometry { .faceID }
         var isAvailable: Bool { true }
         func sign(_ bytes: Data, with stored: Data) async throws(FaceFault) -> Data {
             switch mood.withLock({ $0 }) {

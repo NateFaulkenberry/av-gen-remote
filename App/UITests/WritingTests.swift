@@ -180,6 +180,37 @@ final class WritingTests: AppTest {
         try await mac.stop()
     }
 
+    /// A device with Touch ID says so everywhere, and can do the same.
+    func testWithTouchID() async throws {
+        let mac = try await StandIn("--allow", "--on", "approve", "--on", "prompt")
+        environment = ["AVGEN_TOUCH": "1"]
+        pair(mac)
+        open("Orchestrator")
+        see("Locked")
+        picture("Orchestrator, Touch ID")
+        tap("Unlock with Touch ID")
+        XCTAssertTrue(isThere("Open for"))
+        try await mac.type("message")
+        open("Messages")
+        await wait(for: "Approve", enabled: true)
+        picture("Messages, Touch ID")
+        tap("Approve")
+        see("Earlier")
+        try await mac.stop()
+    }
+
+    func testTouchIDHasChanged() async throws {
+        let mac = try await StandIn("--allow", "--on", "prompt")
+        environment = ["AVGEN_TOUCH": "1", "AVGEN_FACE": "changed"]
+        pair(mac)
+        open("Orchestrator")
+        tap("Unlock with Touch ID")
+        see("Pair this \(this) again")
+        see(containing: "Touch ID has changed, or wasn't used when this \(this) was paired.")
+        picture("Orchestrator, Touch ID, pair again")
+        try await mac.stop()
+    }
+
     func testTheKeyIsGone() async throws {
         let mac = try await StandIn("--allow", "--on", "prompt")
         environment = ["AVGEN_FACE": "changed"]

@@ -29,16 +29,16 @@ private struct LockedPage: View {
     let model: MacsModel, writing: Writing
 
     var body: some View {
-        if !model.canUseFaceID {
-            NoFaceID(model: model, what: "Write to the orchestrator")
+        if !model.canLook {
+            NoLook(model: model, what: "Write to the orchestrator")
         } else if writing.needsPairing {
             PairAgain(model: model)
         } else {
             CenteredPage {
                 PageNotice(model: model)
-                Image(systemName: "faceid").font(.system(size: 40)).foregroundStyle(Color.avgen.textMuted).accessibilityHidden(true)
+                Image(systemName: model.biometry.symbol).font(.system(size: 40)).foregroundStyle(Color.avgen.textMuted).accessibilityHidden(true)
                 PageTitle("Locked")
-                Button("Unlock with Face ID") { Task { await writing.unlock() } }
+                Button("Unlock with \(model.biometry.name)") { Task { await writing.unlock() } }
                     .buttonStyle(.avgenPrimary).centerButtonWidth().disabled(writing.isUnlocking || model.liveness != .live)
                 if let why = writing.why { Text(why).foregroundStyle(Color.avgen.warning).multilineTextAlignment(.center) }
             }
@@ -46,23 +46,32 @@ private struct LockedPage: View {
     }
 }
 
-/// Not in the kit (issue K38): this device can't look at a face, or AV Gen may not.
-struct NoFaceID: View {
-    let model: MacsModel, what: String
-    var body: some View {
-        WordsPage(symbol: "faceid", title: "Face ID isn't available", text: "AV Gen can't use Face ID on this \(model.kind.name(typed: "")). \(what) at the Mac.")
+extension Biometry {
+    var symbol: String {
+        switch self {
+        case .faceID: "faceid"
+        case .touchID: "touchid"
+        }
     }
 }
 
-/// Not in the kit (issue K38): the key that Face ID guards is gone. Everything else still works.
+/// Not in the kit (issue K38): this device has neither Face ID nor Touch ID, none is set up, or AV Gen may not use it.
+struct NoLook: View {
+    let model: MacsModel, what: String
+    var body: some View {
+        WordsPage(symbol: model.biometry.symbol, title: "\(model.biometry.name) isn't available", text: "AV Gen can't use \(model.biometry.name) on this \(model.kind.name(typed: "")). \(what) at the Mac.")
+    }
+}
+
+/// Not in the kit (issue K38): the key that Face ID or Touch ID guards is gone, or was never made. Everything else still works.
 struct PairAgain: View {
     let model: MacsModel
     var body: some View {
         CenteredPage {
-            Image(systemName: "faceid").font(.system(size: 40)).foregroundStyle(Color.avgen.textMuted).accessibilityHidden(true)
+            Image(systemName: model.biometry.symbol).font(.system(size: 40)).foregroundStyle(Color.avgen.textMuted).accessibilityHidden(true)
             VStack(spacing: AVGenSpace.card) {
                 PageTitle("Pair this \(model.kind.name(typed: "")) again")
-                Text("Writing and approving no longer work, because Face ID has changed. Everything else does.")
+                Text("\(model.biometry.name) has changed, or wasn't used when this \(model.kind.name(typed: "")) was paired. Until you pair it again, writing and approving don't work. Everything else does.")
                     .foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             Button { model.add(by: .camera) } label: { Label("Scan a new code", systemImage: "qrcode") }.buttonStyle(.avgenPrimary).centerButtonWidth()
@@ -101,7 +110,7 @@ private struct OpenPage: View {
     private var top: some View {
         HStack(spacing: AVGenSpace.group) {
             HStack(spacing: AVGenSpace.group) {
-                Image(systemName: "faceid")
+                Image(systemName: model.biometry.symbol)
                 Text("Open for")
                 Text(ShowTime.left(left)).font(.avgen.value)
             }

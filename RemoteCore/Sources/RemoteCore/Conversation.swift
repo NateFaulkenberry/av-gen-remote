@@ -82,7 +82,7 @@ public struct Conversation: Equatable, Sendable {
             guard case .no(let no) = await line.ask(.unlockWriting(signature: signature)) else { return }
             refused(no)
         case .no(let no): refused(no)
-        case .lockedOut: why = FaceAnswer.lockedOutWords
+        case .lockedOut(let biometry): why = biometry.lockedOutWords
         case .needsPairing: needsPairing = true
         case .canceled, .lost: break
         }

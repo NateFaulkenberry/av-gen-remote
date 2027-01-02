@@ -502,7 +502,8 @@ public protocol Camera: Sendable {
 
     // MARK: Writing and approving (sections 7.6 and 7.7)
 
-    public var canUseFaceID: Bool { face.isAvailable }
+    public var canLook: Bool { face.isAvailable }
+    public var biometry: Biometry { face.biometry }
 
     /// Seconds until writing locks itself. Nil while it is locked.
     public func writingTimeLeft(at now: Pulse.Moment) -> Double? {
@@ -936,7 +937,7 @@ extension MacsModel: MacLine {
             } catch {
                 switch error {
                 case .canceled: return .canceled
-                case .isLockedOut: return .lockedOut
+                case .isLockedOut: return .lockedOut(face.biometry)
                 case .keyIsGone: return .needsPairing
                 }
             }

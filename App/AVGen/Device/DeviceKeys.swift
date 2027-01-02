@@ -18,9 +18,10 @@ import Security
         func loginKey(from stored: Data) throws -> any DeviceKey { Key(signer: try .init(rawRepresentation: stored)) }
     }
 
-    /// Signs without asking. For UI tests `AVGEN_FACE` says what came of the look: "no", "changed", "locked" or "none".
+    /// Signs without asking. For UI tests `AVGEN_FACE` says what came of the look: "no", "changed", "locked" or "none". `AVGEN_TOUCH`: a device with Touch ID.
     nonisolated struct DeviceFace: FaceSigner {
         private let mood = ProcessInfo.processInfo.environment["AVGEN_FACE"]
+        var biometry: Biometry { ProcessInfo.processInfo.environment["AVGEN_TOUCH"] == nil ? .faceID : .touchID }
         var isAvailable: Bool { mood != "none" }
         func sign(_ bytes: Data, with stored: Data) async throws(FaceFault) -> Data {
             switch mood {
@@ -44,7 +45,7 @@ import Security
         /// Usable while the device is unlocked. Nobody is asked.
         func loginKey() throws -> any DeviceKey { try make(kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .privateKeyUsage) }
 
-        /// Every signature asks for Face ID. It stops working when the faces on the device change.
+        /// Every signature asks for Face ID or Touch ID. It stops working when the faces or fingers that the device knows change.
         func faceKey() throws -> (any DeviceKey)? {
             guard DeviceFace().isAvailable else { return nil }
             return try make(kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, [.privateKeyUsage, .biometryCurrentSet])
@@ -59,14 +60,21 @@ import Security
         }
     }
 
-    /// Looks at the person's face anew for every signature.
+    /// Asks for the person's face or finger anew for every signature.
     nonisolated struct DeviceFace: FaceSigner {
+        /// Known only after the question whether it can be used.
+        var biometry: Biometry {
+            let context = LAContext()
+            _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+            return context.biometryType == .touchID ? .touchID : .faceID
+        }
+
         var isAvailable: Bool {
             let context = LAContext()
             var error: NSError?
             let can = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
             // Locked after too many tries, it is there all the same.
-            return context.biometryType == .faceID && (can || error?.code == LAError.biometryLockout.rawValue)
+            return [.faceID, .touchID].contains(context.biometryType) && (can || error?.code == LAError.biometryLockout.rawValue)
         }
 
         /// Not on the main actor: the Secure Enclave takes its time.

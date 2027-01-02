@@ -16,7 +16,7 @@ Follows handoff §12, edition 5. Each step is a branch and a pull request; `main
 | 9 | iPad | **Done, 1 January 2027, on the simulator and the owner's iPad:** three columns from 1,100 points, two from 700 as in the approved drawing (K8), below that the phone's layout. Each column scrolls by itself. With the largest text sizes one column fewer, so that no word is broken. An open sheet stays when the iPad is turned. The owner tried it on the iPad and had the speed tiles moved (K34). A window narrower than 700 points isn't covered by a test | 8 |
 | 10 | Each permission off | **Done on the simulators, 1 January 2027:** all four that can be off, each page with its words; the pages Orchestrator and Messages, and on a wide iPad the switch to them | 9 |
 | – | First version: TestFlight, device tests | the owner's iPhone and iPad | App Store Connect; an iOS 26 simulator |
-| 11 | Writing and approving (planned) | **Built, and tested on the simulators with a software key. Waits for the owner** (K38 to K41), and for a try with a real Face ID key | all above |
+| 11 | Writing and approving (planned) | **Built, and tested on the simulators with a software key. Waits for the owner's yes to the words of K38 (b) and (c)**, and for a try with a real Face ID key and a real Touch ID key | all above |
 | 12 | Bluetooth (planned) | `--slow`, then a device | Bluetooth needs a service id from a later edition (§3) |
 
 The Orchestrator and Messages tabs show their "is off" page as long as their permission is off, as §2 requires.

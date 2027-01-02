@@ -15,8 +15,8 @@ App (SwiftUI, main actor)      screens, parts, adaptive layout
 | `Reconnector` | the places to try, in the handoff's order, with its waits |
 | `Handshake` | pairing and login (§4.4, §4.5) over all addresses at the same time |
 | `BonjourFinder` | finds a paired Mac by its id while the stored addresses are tried, for at most 5 s. What it finds is a hint: the fingerprint decides, and a wrong one at a found address is ignored |
-| `DeviceKeys` (app) | login key and Face ID key. Secure Enclave on a device; software keys compiled for the simulator only |
-| `DeviceFace` (app), `FaceSigner` | one look at the person's face, then one signature with the Face ID key. What went wrong with the look and what is wrong with the key are told apart |
+| `DeviceKeys` (app) | login key and Face ID key (on a device with Touch ID, that guards it). Secure Enclave on a device; software keys compiled for the simulator only |
+| `DeviceFace` (app), `FaceSigner` | one look at the person's face, or one touch of a finger, then one signature with the Face ID key. What went wrong with the look and what is wrong with the key are told apart |
 | `Writing`, `Conversation` | writing to the orchestrator: unlock, send, answer, lock. A text stays in the field until the Mac has it |
 | `Door`, `Letter` | messages of other programs: read one, approve it with the hash of the text that was shown, decline, block. It can be approved only after its end was on the screen |
 | `KeychainVault` | name of the device and paired Macs in the Keychain, this device only. Never the code's secret. iOS keeps it when the app is deleted |

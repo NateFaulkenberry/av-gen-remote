@@ -176,10 +176,10 @@ private struct LetterCard: View {
             head
             LetterText(letter: letter, isRead: door.isRead, page: page) { door.reachedTheEnd(of: letter) }.id(letter.text + letter.id)
             if letter.hiddenCount > 0 || !letter.sender.isKnown || !door.isRead { notes }
-            if door.needsPairing || !model.canUseFaceID { Text(noApproval).font(.avgen.caption).foregroundStyle(Color.avgen.warning).fixedSize(horizontal: false, vertical: true) }
+            if door.needsPairing || !model.canLook { Text(noApproval).font(.avgen.caption).foregroundStyle(Color.avgen.warning).fixedSize(horizontal: false, vertical: true) }
             let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: AVGenSpace.inset)) : AnyLayout(HStackLayout(spacing: AVGenSpace.inset))
             layout {
-                Button { Task { await door.approve() } } label: { Label("Approve", systemImage: "faceid") }.buttonStyle(.avgenPrimary).disabled(!door.canApprove || door.needsPairing || !model.canUseFaceID)
+                Button { Task { await door.approve() } } label: { Label("Approve", systemImage: model.biometry.symbol) }.buttonStyle(.avgenPrimary).disabled(!door.canApprove || door.needsPairing || !model.canLook)
                 Button("Decline") { Task { await door.decline() } }.buttonStyle(.avgen).disabled(!door.canDecline)
             }
             Button(letter.sender.isKnown ? "Block \(letter.sender.name)" : "Block this program") { Task { await door.block() } }
@@ -191,7 +191,7 @@ private struct LetterCard: View {
     /// Not in the kit (issue K38).
     private var noApproval: String {
         let this = model.kind.name(typed: "")
-        return model.canUseFaceID ? "Face ID has changed. Pair this \(this) again to approve." : "AV Gen can't use Face ID on this \(this). Approve at the Mac."
+        return model.canLook ? "\(model.biometry.name) has changed, or wasn't used when this \(this) was paired. Pair it again to approve." : "AV Gen can't use \(model.biometry.name) on this \(this). Approve at the Mac."
     }
 
     private var head: some View {

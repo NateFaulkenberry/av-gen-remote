@@ -388,14 +388,15 @@ import Testing
         #expect(writing.text == "Hi" && !writing.isSending && (writing.why == nil) == (reason == .locked))
     }
 
-    @Test func faceIDIsLocked() async throws {
+    /// The device says which of the two it has (kit issue K38).
+    @Test(arguments: [(Biometry.faceID, "Face ID"), (.touchID, "Touch ID")]) func theLookIsLocked(_ biometry: Biometry, _ name: String) async throws {
         let line = Line(), door = Door(line), writing = Writing(line) { _ in }
-        line.faceAnswer = .lockedOut
+        line.faceAnswer = .lockedOut(biometry)
         await writing.unlock()
         await door.show(true)
         door.reachedTheEnd(of: try #require(door.letter))
         await door.approve()
-        #expect(writing.why == FaceAnswer.lockedOutWords && door.why == FaceAnswer.lockedOutWords && !door.isBusy && !writing.needsPairing && !door.needsPairing)
+        #expect(biometry.name == name && writing.why == "\(name) is locked. Lock this device, unlock it with the passcode, and try again." && door.why == writing.why && !door.isBusy && !writing.needsPairing && !door.needsPairing)
         #expect(line.count("door.approve") == 0 && line.count("prompt.unlock") == 0)
     }
 
