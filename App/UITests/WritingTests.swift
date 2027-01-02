@@ -160,7 +160,6 @@ final class WritingTests: AppTest {
             see("1 of 2")
             try await mac.type("message unknown")
             see("1 of 3")
-            app.terminate()
         }
         try await mac.stop()
     }
