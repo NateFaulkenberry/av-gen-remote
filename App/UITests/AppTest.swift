@@ -89,6 +89,17 @@ class AppTest: XCTestCase {
 
     func pair(_ mac: StandIn) {
         paste(mac.code)
-        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 60)) // GitHub's machines are slow at times
+        let open = app.buttons["Studio Mac, show all Macs"]
+        if open.waitForExistence(timeout: 40) { return }
+        // On GitHub the stand-in sometimes says nothing for a minute. What it is doing meanwhile goes with the result.
+        let look = Task.detached { try await mac.look() }
+        addTeardownBlock { @MainActor in
+            let seen = XCTAttachment(string: await (try? look.value) ?? "The helper didn't answer")
+            seen.name = "The stand-in while pairing"
+            seen.lifetime = .keepAlways
+            self.add(seen)
+        }
+        // The app itself gives up after 70 seconds.
+        XCTAssertTrue(open.waitForExistence(timeout: 40), "No connection")
     }
 }
