@@ -7,7 +7,9 @@ struct StandIn {
 
     let id: Int, code: String
 
-    init(_ arguments: String...) async throws {
+    init(_ arguments: String...) async throws { try await self.init(arguments) }
+
+    init(_ arguments: [String]) async throws {
         let started = try JSONDecoder().decode(Started.self, from: try await Self.ask("start", ["args": arguments]))
         (id, code) = (started.id, started.code)
     }

@@ -1,31 +1,34 @@
 import RemoteCore
 import SwiftUI
 
-/// What the Mac is doing now (handoff section 2, "Show (read-out)"). The Show card comes with section 12, step 8.
+/// The show, and what the Mac is doing now (handoff section 2, "Show").
 struct ShowPage: View {
     let model: MacsModel
-    @Environment(\.dynamicTypeSize) private var textSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
             VStack(spacing: AVGenSpace.inset) {
-                PageNotice(model: model)
-                now
-                // Nothing is drawn while the window is minimized, so these say nothing then.
-                if let performance = readOut.performance, !readOut.isMinimized { tiles(performance) }
+                PageNotice(model: model, saysWhatTheMacAsks: true)
+                if model.readOut.can != nil { ShowCard(model: model) }
+                NowCard(model: model)
+                SpeedTiles(model: model)
             }
             .padding(AVGenSpace.card)
             .frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
-        .onAppear { model.showMeters(true) }
-        .onDisappear { model.showMeters(false) }
     }
+}
+
+/// What the Mac is doing now: the scene, the tempo and the meters.
+struct NowCard: View {
+    let model: MacsModel
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var readOut: ReadOut { model.readOut }
     private var isOld: Bool { model.liveness != .live }
 
-    private var now: some View {
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Now").font(.avgen.bodyStrong).accessibilityAddTraits(.isHeader).frame(minHeight: AVGenSpace.touch)
             if let scene = readOut.scene { row("Scene", scene, font: .avgen.body) }
@@ -61,8 +64,23 @@ struct ShowPage: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityValue(isOld ? "\(value), old" : value)
     }
 
+}
+
+/// How fast the Mac draws, and how evenly.
+struct SpeedTiles: View {
+    let model: MacsModel
+    var inARow = 2
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private var isOld: Bool { model.liveness != .live }
+
+    var body: some View {
+        // Nothing is drawn while the window is minimized, so these say nothing then.
+        if let performance = model.readOut.performance, !model.readOut.isMinimized { tiles(performance) }
+    }
+
     private func tiles(_ all: ReadOut.Performance) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : 2), spacing: AVGenSpace.inset) {
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: AVGenSpace.inset), count: textSize.isAccessibilitySize ? 1 : inARow), spacing: AVGenSpace.inset) {
             if let rate = all.framesPerSecond { tile("\(Int(rate.rounded())) fps", all.frameTime.map { "\(decimal($0)) ms a frame" } ?? "frame rate") }
             if let time = all.gpuTime { tile("\(decimal(time)) ms", "GPU") }
             if let dropped = all.dropped { tile("\(dropped)", "dropped", isGood: all.droppedIsGood) }
@@ -124,22 +142,30 @@ struct PageNotice: View {
     let model: MacsModel
     /// On the page with the controls: why they are grayed.
     var saysWhoWaits = false
+    /// On the page with the show: a question that only the Mac can answer (section 2.5).
+    var saysWhatTheMacAsks = false
+    /// What the page itself has to say.
+    var more: String?
 
     var body: some View {
         switch model.liveness {
         case .lost:
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.")
+                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.\(model.readOut.isShowOn ? " The show goes on." : "")")
             }
         case .busy: Notice(symbol: "hourglass", text: "\(model.shown?.name ?? "The Mac") is busy")
         case .live:
-            if saysWhoWaits, let wait = model.readOut.wait {
+            if saysWhatTheMacAsks, let question = model.readOut.macAsks {
+                Notice(symbol: "questionmark.circle", text: "\(question) Answer at the Mac.")
+            } else if saysWhoWaits, let wait = model.readOut.wait {
                 switch wait {
                 case .agentWorking: Notice(symbol: "sparkles", text: "An agent is working. Controls are back when it finishes.", isWarning: false)
                 case .takePlaying: Notice(symbol: "play", text: "A take is playing. Stop it at the Mac to use the controls.", isWarning: false)
                 }
             } else if model.readOut.isMinimized {
                 Notice(symbol: "desktopcomputer", text: "AV Gen is minimized on the Mac, so nothing moves.")
+            } else if let more {
+                Notice(symbol: "exclamationmark.triangle", text: more)
             } else if let said = model.said {
                 Notice(symbol: "exclamationmark.triangle", text: said).onAppear { AccessibilityNotification.Announcement(said).post() }
             }

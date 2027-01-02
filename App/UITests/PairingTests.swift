@@ -31,7 +31,7 @@ final class PairingTests: AppTest {
         try await mac.type("allow")
         let list = app.buttons["Studio Mac, show all Macs"]
         XCTAssertTrue(list.waitForExistence(timeout: 20))
-        see("Night Harbour")
+        see("Night Harbor")
         picture("Connected")
 
         list.tap()
@@ -73,7 +73,7 @@ final class PairingTests: AppTest {
         pair(mac)
         let scene = app.otherElements["Scene"].firstMatch, position = element("Position")
         XCTAssertTrue(scene.waitForExistence(timeout: 10))
-        XCTAssertEqual(scene.value as? String, "Harbour")
+        XCTAssertEqual(scene.value as? String, "Harbor")
         XCTAssertEqual(app.otherElements["Tempo"].value as? String, "118.0")
         XCTAssertEqual(app.otherElements["GPU"].value as? String, "6.2 ms")
         XCTAssertEqual(position.value as? String, "00:00 of 04:12")
@@ -90,10 +90,10 @@ final class PairingTests: AppTest {
             XCUIDevice.shared.orientation = .portrait
         }
 
-        try await mac.type("minimise on")
+        try await mac.type("minimize on")
         see("AV Gen is minimized on the Mac, so nothing moves.")
         picture("Minimized")
-        try await mac.type("minimise off")
+        try await mac.type("minimize off")
 
         // Busy for longer than the 5 seconds of silence would be a lost connection; the stand-in goes on answering.
         try await mac.type("busy 6")
@@ -103,7 +103,7 @@ final class PairingTests: AppTest {
         try await mac.stop()
         let notice = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Reconnecting. Last seen'")).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 10))
-        XCTAssertEqual(scene.value as? String, "Harbour, old")
+        XCTAssertEqual(scene.value as? String, "Harbor, old")
         picture("Reconnecting")
     }
 

@@ -36,7 +36,7 @@ struct FailureView: View {
                 }
             }
             // Drawn so: after a "no" at the Mac, scanning again isn't the one thing to do.
-            .buttonStyle(AVGenButton(isPrimary: failure.mark != .bad)).centerButtonWidth().disabled(secondsLeft > 0)
+            .buttonStyle(AVGenButton(fill: failure.mark == .bad ? nil : .avgen.primary)).centerButtonWidth().disabled(secondsLeft > 0)
             switch failure.extra {
             case .otherMacs: Button("Other Macs", action: model.cancel).foregroundStyle(Color.avgen.textMuted).frame(minHeight: AVGenSpace.touch)
             case .pasteCode: Button("Paste the code", action: model.paste).buttonStyle(.avgen).centerButtonWidth()

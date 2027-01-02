@@ -10,7 +10,7 @@ public enum Command: Hashable, Sendable {
     case press(control: String), release(control: String)
     case goToState(String), recallPreset(String)
     case cue(project: String, saving: Bool = false), cueNext(saving: Bool = false), cuePrevious(saving: Bool = false), cancelOpening
-    case prepareShow(sound: Sound? = nil), startShow(ticket: String, saving: Bool = false), stopShow
+    case prepareShow(sound: Sound? = nil), startShow(ticket: String, save: Bool? = nil), stopShow
     case startProjection, stopProjection
 
     public var name: String {
@@ -44,7 +44,8 @@ public enum Command: Hashable, Sendable {
         case .cue(let id, let saving): ["id": .string(id)].merging(Self.save(saving)) { $1 }
         case .cueNext(let saving), .cuePrevious(let saving): Self.save(saving)
         case .prepareShow(let sound): sound.map { ["sound": .string($0.rawValue)] } ?? [:]
-        case .startShow(let ticket, let saving): ["ticket": .string(ticket)].merging(saving ? ["save": true] : [:]) { $1 }
+        // Left out only when nothing is unsaved: the Mac never starts with unsaved work unless it was told to (section 7.5).
+        case .startShow(let ticket, let save): ["ticket": .string(ticket)].merging(save.map { ["save": .bool($0)] } ?? [:]) { $1 }
         case .play, .pause, .stop, .cancelOpening, .stopShow, .startProjection, .stopProjection: [:]
         }
     }

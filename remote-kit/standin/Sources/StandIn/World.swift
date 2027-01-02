@@ -38,7 +38,7 @@ final class World {
 
     var projects: [Project]
     var current = 0, controls: [String: Control] = [:], order: [String] = []
-    var unsaved = false, scene = "Harbour", tempo = 118.0
+    var unsaved = false, neverSaved = false, saveFails = false, viewFails = false, saveSeconds = 0.0, scene = "Harbor", tempo = 118.0
     var loading: (index: Int, ends: Double)?, loadSeconds = 2.0, loadError: (String, String)?
     var playing = "stopped", at = 0.0, atClock = 0.0, length = 252.0
     var window = "open", agentWorking = false, takePlaying = false
@@ -54,9 +54,9 @@ final class World {
     init() {
         func s(_ l: String, _ v: Double, max: Double = 1) -> Control { Control(label: l, kind: "slider", value: v, max: max) }
         projects = [
-            Project(id: "prj_1", name: "Night Harbour", controls: [("ctl_1", s("Glow", 0.62)), ("ctl_2", s("Fog", 0.3)), ("ctl_3", s("Camera speed", 1, max: 2)),
-                ("ctl_4", Control(label: "Look", kind: "choices", value: 0.5, choices: [("Dusk", 0), ("Harbour", 0.5), ("Neon", 1)])), ("ctl_5", Control(label: "Rain", kind: "switch", value: 1)),
-                ("ctl_6", Control(label: "Flash", kind: "button")), ("ctl_7", Control(label: "Next look", kind: "button"))], states: ["Calm", "Storm"], presets: ["Soft", "Hard light"], scene: "Harbour"),
+            Project(id: "prj_1", name: "Night Harbor", controls: [("ctl_1", s("Glow", 0.62)), ("ctl_2", s("Fog", 0.3)), ("ctl_3", s("Camera speed", 1, max: 2)),
+                ("ctl_4", Control(label: "Look", kind: "choices", value: 0.5, choices: [("Dusk", 0), ("Harbor", 0.5), ("Neon", 1)])), ("ctl_5", Control(label: "Rain", kind: "switch", value: 1)),
+                ("ctl_6", Control(label: "Flash", kind: "button")), ("ctl_7", Control(label: "Next look", kind: "button"))], states: ["Calm", "Storm"], presets: ["Soft", "Hard light"], scene: "Harbor"),
             Project(id: "prj_2", name: "Glass Garden", controls: [], states: [], presets: [], scene: "Garden"),
             Project(id: "prj_3", name: "Tidal", controls: [], states: [], presets: [], scene: "", missing: true),
             Project(id: "prj_4", name: "Paper Birds", controls: [("ctl_21", s("Wind", 0.4)), ("ctl_22", Control(label: "Flock", kind: "button"))], states: [], presets: [], scene: "Sky"),
@@ -66,7 +66,7 @@ final class World {
         open(0)
         for p in partPermissions.keys { changed[p] = 1 }
     }
-    func open(_ i: Int) { current = i; controls = Dictionary(uniqueKeysWithValues: projects[i].controls); order = projects[i].controls.map(\.0); scene = projects[i].scene; playing = "stopped"; at = 0; unsaved = false; inputOpen = inputOpen && !projects[i].song ? true : inputOpen }
+    func open(_ i: Int) { current = i; controls = Dictionary(uniqueKeysWithValues: projects[i].controls); order = projects[i].controls.map(\.0); scene = projects[i].scene; playing = "stopped"; at = 0; unsaved = false; neverSaved = false; inputOpen = inputOpen && !projects[i].song ? true : inputOpen }
 
     // MARK: time
     var position: Double { playing == "playing" && window == "open" ? (at + now - atClock).truncatingRemainder(dividingBy: length) : at }
@@ -133,13 +133,13 @@ final class World {
             var x: Obj = ["what": .string(what), "state": .string(state), "say": .string(say)]; if let name { x["name"] = .string(name) }
             c.append(.object(x)); if state == "blocker" { blocked = true }
         }
-        add("project", unsaved ? "warning" : "ok", unsaved ? "Unsaved" : "Saved", projects[current].name)
+        add("project", unsaved ? "warning" : "ok", neverSaved ? "Never saved" : unsaved ? "Unsaved" : "Saved", projects[current].name)
         add("display", displayFound ? "ok" : "warning", displayFound ? display : "\(display) not found", display)
         if input { add("sound", inputOpen ? "ok" : "blocker", inputOpen ? "Studio interface" : "Input not open") } else { add("sound", "ok", "The song") }
         add("agent", agentWorking ? "blocker" : "ok", agentWorking ? "Working" : "Not working")
         add("renders", "ok", "None")
-        if window != "open" { add("window", "blocker", "Minimised") }
-        return (c, blocked, "\(current)|\(unsaved)|\(displayFound)|\(input && inputOpen)|\(agentWorking)|\(window)")
+        if window != "open" { add("window", "blocker", "Minimized") }
+        return (c, blocked, "\(current)|\(unsaved)|\(neverSaved)|\(displayFound)|\(input && inputOpen)|\(agentWorking)|\(window)")
     }
 }
 extension JSON { var rounded: JSON { if case .number(let n) = self { return .number(n.rounded()) }; return self } }

@@ -27,14 +27,27 @@ struct ControlsPage: View {
         ScrollView {
             VStack(spacing: AVGenSpace.inset) {
                 PageNotice(model: model, saysWhoWaits: true)
-                if !model.readOut.controls.isEmpty { ControlsCard(model: model) }
-                names("States", model.readOut.states) { model.go(toState: $0) }
-                names("Presets", model.readOut.presets) { model.recall(preset: $0) }
+                ControlsCards(model: model)
             }
             .padding(AVGenSpace.card)
             .frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+/// The controls, and the states and presets under them (docs/drawings/k6).
+struct ControlsCards: View {
+    let model: MacsModel
+    /// Where they stand beside other cards.
+    var title: String?
+
+    var body: some View {
+        VStack(spacing: AVGenSpace.inset) {
+            if !model.readOut.controls.isEmpty { ControlsCard(model: model, title: title) }
+            names("States", model.readOut.states) { model.go(toState: $0) }
+            names("Presets", model.readOut.presets) { model.recall(preset: $0) }
+        }
     }
 
     /// Nothing is marked as chosen: the Mac doesn't say which one is.
@@ -55,16 +68,52 @@ struct PermissionOff: View {
     let name: String, symbol: String, kind: DeviceKind
 
     var body: some View {
+        WordsPage(symbol: symbol, title: "\"\(name)\" is off", text: "Turn it on for this \(kind.name(typed: "")) at the Mac, in Settings, Remote access.")
+    }
+}
+
+/// A page with nothing but its words, in the middle.
+struct WordsPage: View {
+    let symbol: String, title: String, text: String
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
         CenteredPage {
             Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(Color.avgen.textMuted).accessibilityHidden(true)
             VStack(spacing: AVGenSpace.card) {
-                PageTitle("\"\(name)\" is off")
-                Text("Turn it on for this \(kind.name(typed: "")) at the Mac, in Settings, Remote access.")
-                    .foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                PageTitle(title)
+                // At the largest sizes the words need all the room there is, or they break.
+                Text(text).foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: textSize.isAccessibilitySize ? nil : 300)
             }
-            .frame(maxWidth: 300)
         }
     }
+}
+
+/// The same beside other cards, where a whole page doesn't fit.
+struct EmptyCard: View {
+    let title: String, text: String, more: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            CardTitle(title)
+            Rectangle().fill(Color.avgen.line).frame(height: 1)
+            VStack(alignment: .leading, spacing: AVGenSpace.grid) {
+                Text(text).fixedSize(horizontal: false, vertical: true)
+                if let more { Text(more).foregroundStyle(Color.avgen.textMuted).fixedSize(horizontal: false, vertical: true) }
+            }
+            .padding(.vertical, AVGenSpace.inset)
+        }
+        .padding(.horizontal, AVGenSpace.card).padding(.vertical, AVGenSpace.grid)
+        .frame(maxWidth: .infinity, alignment: .leading).modifier(Card())
+    }
+}
+
+struct CardTitle: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+
+    var body: some View { Text(title).font(.avgen.bodyStrong).accessibilityAddTraits(.isHeader).frame(minHeight: AVGenSpace.touch) }
 }
 
 /// Two in a row, and one at the largest text sizes.
@@ -90,7 +139,7 @@ private struct ControlsCard: View {
         var isButtons: Bool { if case .buttons = self { true } else { false } }
     }
 
-    let model: MacsModel
+    let model: MacsModel, title: String?
 
     /// In the Mac's order. Buttons that follow each other share a grid.
     private var rows: [Row] {
@@ -102,8 +151,9 @@ private struct ControlsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let title { CardTitle(title) }
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                if index > 0, !row.isButtons { Rectangle().fill(Color.avgen.line).frame(height: 1) }
+                if index > 0 || title != nil, !row.isButtons { Rectangle().fill(Color.avgen.line).frame(height: 1) }
                 switch row {
                 case .one(let control): ControlRow(model: model, control: control)
                 case .buttons(let all):

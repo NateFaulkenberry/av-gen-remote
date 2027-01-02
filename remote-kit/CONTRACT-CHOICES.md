@@ -1,6 +1,6 @@
-# Choices in protocol draft 1
+# Choices in protocol draft 5
 
-Written for: the agent that builds the Mac's side. All of this is from edition 1, except 38 and 39, which edition 4 spelled out; no message changed. The plan left these open, or said them in words only. Each is now part of the contract; the iOS app is being built to it. If one can't or shouldn't be built, say so before you start: a change needs a new edition. "Proved" means: run between the kit's stand-in and test client.
+Written for: the agent that builds the Mac's side. All of this is from edition 1, except 38 and 39, which edition 4 spelled out without changing a message, and 40 to 44, which edition 5 added. The plan left these open, or said them in words only. Each is now part of the contract; the iOS app is being built to it. If one can't or shouldn't be built, say so before you start: a change needs a new edition. "Proved" means: run between the kit's stand-in and test client.
 
 ## Bytes
 
@@ -13,7 +13,7 @@ Written for: the agent that builds the Mac's side. All of this is from edition 1
 | 5 | Session value: TLS exporter, label `EXPORTER-avgen-remote`, no context, 32 bytes, and **in every signature and proof** together with the fingerprint | a relay in the middle has other values |
 | 6 | The pairing proof covers both keys, name and kind. `paired` gives a new nonce; login follows on the same connection | nothing can be swapped on the way; no second connection |
 | 7 | The Face ID key is optional at pairing | phones without Face ID can still watch and control |
-| 8 | Text hash: SHA-256 of the UTF-8 as stored by the desk, nothing normalised. The app works it out itself | approval is for what was shown |
+| 8 | Text hash: SHA-256 of the UTF-8 as stored by the desk, nothing normalized. The app works it out itself | approval is for what was shown |
 
 ## Pairing code and Bonjour
 
@@ -29,7 +29,7 @@ Written for: the agent that builds the Mac's side. All of this is from edition 1
 | # | Choice | Why |
 |---|---|---|
 | 13 | WebSocket subprotocol `avgen.remote.v1`; the Mac refuses a connection without it. Path `/` | other WebSocket programs are turned away early |
-| 14 | `hello.draft` = the number of the newest edition that changed the protocol, now 1, until the contract is final | version 1 stays 1, and a kit edition that changes only words or pictures breaks nothing |
+| 14 | `hello.draft` = the number of the newest edition that changed the protocol, now 5, until the contract is final | version 1 stays 1, and a kit edition that changes only words or pictures breaks nothing |
 | 15 | State by merge patch; `whole`, `full`, `more`; no `null` as a value | small changes, and a resume that can't leave old fields behind |
 | 16 | `seq` is one number for the epoch. A resume sends each part that changed since, whole. A permission change since then: full state | the Mac needs one number for each part, no history |
 | 17 | On a resume, a part this device may see but that is closed now (the conversation) is sent as `null` | else the phone would keep an old conversation |
@@ -49,7 +49,7 @@ Written for: the agent that builds the Mac's side. All of this is from edition 1
 | 26 | A newer `control.set` takes the waiting one's place; the old one gets `done`, `replaced` | no answer is lost |
 | 27 | `quiet` moves | half the traffic while a slider moves |
 | 28 | `cue` is done when loading begins; `project.loading` and `project.load_error` tell the rest | loading can take long |
-| 29 | `show.start` takes `save`. `show.stop` leaves the projection open | as the Mac's own buttons |
+| 29 | `show.start` takes `save` (see 41). `show.stop` leaves the projection open | as the Mac's own buttons |
 | 30 | A control held at the Mac: `by` and `held` say who: `mac`, `you` or `other` with a name | the phone needs no device ids of others |
 
 ## Added to the plan's list
@@ -65,6 +65,16 @@ Written for: the agent that builds the Mac's side. All of this is from edition 1
 | 37 | Part `app` with `window` and `wait`; `show.mac_asks` | reasons the phone must be able to show |
 | 38 | **The Mac must take `show.mac_asks` away when the question was answered at the Mac**, or is over because a new show began. It does so as with every field: `null` in the next `state` | the phone keeps the notice until then. Edition 1 didn't say it, and the stand-in did it only at the next show |
 | 39 | `pair.name`: 1 to 64 Unicode scalars, any characters. Two devices may have the same name | iOS gives the app only "iPhone", so the person types it. Recommended: mark hidden characters in it where you ask for Allow |
+
+## The start of a show, from edition 5
+
+| # | Choice | Why |
+|---|---|---|
+| 40 | `show.prepare` always gives `unsaved` and `can_save`. `can_save` is false when the project has no file yet | the phone must not offer a save that can't work. Choosing a place for a new project needs the Mac |
+| 41 | Unsaved changes and no `save`: `unsaved`, and nothing starts. `"save": false` starts unsaved | no silent start with unsaved work |
+| 42 | A save that fails, or a view that can't change to Full: `failed`, with the reason as `say`. No show. The same `failed` for a cue whose save fails | the person in the hall must know why |
+| 43 | The ticket and `ttl` are checked with the time the command **arrived**. Order: ticket, `changed`, `not_ready`, `unsaved`, save, then `not_allowed` and `not_ready` once more, view, start. One answer, at the end. Meanwhile `busy` for cues, `show.prepare` and another `show.start`. If the phone is lost while it saves, the start goes on | a slow disk must not use up the ticket |
+| 44 | The rates are upper limits. Send less when a show needs the time; `pong` must still come | the picture comes first |
 
 ## For your tests
 

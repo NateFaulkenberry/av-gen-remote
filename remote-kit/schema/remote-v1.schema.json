@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "urn:avgen:remote:v1:draft-1",
- "title": "AV Gen remote protocol 1, draft 1",
+ "$id": "urn:avgen:remote:v1:draft-5",
+ "title": "AV Gen remote protocol 1, draft 5",
  "description": "One WebSocket text message. Fields that are not named here are allowed and must be ignored.",
  "oneOf": [
   {
@@ -1045,7 +1045,7 @@
     "args",
     "seen"
    ],
-   "description": "Start the show that was looked at. save: save the project first.",
+   "description": "Start the show that was looked at. save: `true` saves the project first, `false` starts with unsaved changes. Needed when there are any. The answer comes after the save.",
    "x-permission": "show",
    "x-status": "proposed"
   },
@@ -2777,7 +2777,7 @@
      "type": "string"
     }
    },
-   "description": "The numbers of the Perform page, once a second.",
+   "description": "The numbers of the Perform page, at most once a second.",
    "x-permission": "watch",
    "x-status": "proposed"
   },
@@ -3022,6 +3022,9 @@
     "unsaved": {
      "type": "boolean"
     },
+    "can_save": {
+     "type": "boolean"
+    },
     "checks": {
      "type": "array",
      "items": {
@@ -3067,7 +3070,9 @@
     "ticket",
     "ready",
     "checks",
-    "ends_ms"
+    "ends_ms",
+    "unsaved",
+    "can_save"
    ]
   },
   "data.face.challenge": {

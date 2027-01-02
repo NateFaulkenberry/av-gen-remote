@@ -44,9 +44,21 @@ struct SidewaysPan: UIGestureRecognizerRepresentable {
 
 /// Down when the finger touches, up when it lifts. Up as well when the finger turns out to scroll the page.
 struct HoldTouch: UIGestureRecognizerRepresentable {
-    let isOn: Bool, down: () -> Void, up: () -> Void
+    let isOn: Bool
+    let down: () -> Void, up: () -> Void
 
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    @MainActor final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// Under the finger when it touched.
+        private var pages: [UIScrollView] = []
+
+        var isScrolling: Bool { pages.contains(where: \.isDragging) }
+
+        /// SwiftUI puts the recognizer on the whole screen, so the pages aren't above its view. They are above what was touched.
+        func findPages(_ press: UIGestureRecognizer) {
+            let touched = press.view?.hitTest(press.location(in: press.view), with: nil)
+            pages = sequence(first: touched, next: { $0?.superview }).compactMap { $0 as? UIScrollView }
+        }
+
         func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool { true }
     }
 
@@ -64,19 +76,12 @@ struct HoldTouch: UIGestureRecognizerRepresentable {
 
     func handleUIGestureRecognizerAction(_ press: UILongPressGestureRecognizer, context: Context) {
         switch press.state {
-        case .began: down()
-        case .changed: if scrolls(press.view) { up() }
+        case .began:
+            context.coordinator.findPages(press)
+            down()
+        case .changed: if context.coordinator.isScrolling { up() }
         case .ended, .cancelled, .failed: up()
         default: break
         }
-    }
-
-    private func scrolls(_ view: UIView?) -> Bool {
-        var next = view
-        while let now = next {
-            if let page = now as? UIScrollView, page.isDragging { return true }
-            next = now.superview
-        }
-        return false
     }
 }

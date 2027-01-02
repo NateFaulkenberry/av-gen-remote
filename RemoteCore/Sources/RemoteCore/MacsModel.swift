@@ -80,6 +80,32 @@ public protocol Camera: Sendable {
     public private(set) var meters: [Meter] = []
     /// What the Mac said to the last command, for a few seconds.
     public private(set) var said: String?
+    /// A cue that waits for the person, because the open project has unsaved changes.
+    public struct UnsavedQuestion: Equatable, Sendable {
+        public let open: String, next: String
+        fileprivate let project: String?, cue: Command
+    }
+
+    public private(set) var unsavedQuestion: UnsavedQuestion?
+
+    /// The sheet "Start show".
+    public struct ShowStart: Equatable, Sendable {
+        /// Nil while the Mac looks.
+        public fileprivate(set) var check: ShowCheck?
+        /// Why it didn't start, in the Mac's words.
+        public fileprivate(set) var why: String?
+        /// "Save Night Harbor first".
+        public var savesFirst = true
+        /// The hold is over, and the Mac hasn't answered yet.
+        public fileprivate(set) var isStarting = false
+        fileprivate var usesSong = false
+
+        public var offersSaving: Bool { check.map { $0.isUnsaved && $0.canSave } ?? false }
+        public var isSaving: Bool { isStarting && offersSaving && savesFirst }
+    }
+
+    public var showStart: ShowStart?
+    private var refresh: Task<Void, Never>?
     private var desk = Desk()
 
     private let opener: any Opener
@@ -107,6 +133,14 @@ public protocol Camera: Sendable {
     private var wantsMeters = false
     private var lastMeters: Pulse.Moment?
     private var hasRetried = false
+    /// How often the lost Mac has been tried since it was last heard, and when the last time was.
+    private var tries = 0
+    private var lastTry: Pulse.Moment?
+    private var nextTry: Task<Void, Never>?
+    /// The open page is there with old values, and its Mac is being reached again.
+    private var isReturning = false
+    /// What `state` belongs to.
+    private var origin: (mac: String, epoch: String)?
     private var returnsWhenActive = false
     private var isActive = false
     /// Runs while Local Network is refused and the app is active all the same.
@@ -142,6 +176,7 @@ public protocol Camera: Sendable {
 
     /// The name is asked for first, so that the code's two minutes don't run while it is typed.
     public func add(by way: Way) {
+        if isReturning { stopAttempt() }
         self.way = way
         typedName = name ?? kind.name(typed: "")
         page = .naming
@@ -201,12 +236,14 @@ public protocol Camera: Sendable {
     }
 
     public func choose(_ mac: PairedMac) {
-        if current?.mac.id == mac.id { page = .open } else { go(to: .mac(mac)) }
+        if current?.mac.id == mac.id || isReturning(to: mac) { page = .open } else { go(to: .mac(mac)) }
     }
 
     /// The Mac still has to remove this device itself.
     public func forget(_ mac: PairedMac) {
         if current?.mac.id == mac.id { closeCurrent() }
+        // Otherwise a login that succeeds would keep it again.
+        if isReturning(to: mac) { stopAttempt() }
         macs.removeAll { $0.id == mac.id }
         do { try save() } catch { return fail(.connecting(.fault("\(error)"))) }
         home()
@@ -293,10 +330,135 @@ public protocol Camera: Sendable {
     public func go(toState id: String) { if isUsable { send(.goToState(id)) } }
     public func recall(preset id: String) { if isUsable { send(.recallPreset(id)) } }
 
+    // MARK: The set list (section 7.4)
+
+    /// Unsaved changes can't be saved during a show, so no other project can be opened.
+    public var setListWaitsForTheShow: Bool { readOut.isShowOn && readOut.isUnsaved }
+
+    public func canCue(_ entry: ReadOut.Entry) -> Bool { isUsable && !setListWaitsForTheShow && !entry.isMissing && entry.id != readOut.openEntry }
+    public var canCueNext: Bool { neighbor(1).map(canCue) ?? false }
+    public var canCuePrevious: Bool { neighbor(-1).map(canCue) ?? false }
+    /// Also while everything else waits for the loading.
+    public var canCancelOpening: Bool { current != nil && liveness == .live && readOut.can?.contains(.control) == true && readOut.loading != nil }
+
+    public func cue(_ id: String) { if readOut.setList.contains(where: { $0.id == id && canCue($0) }) { send(.cue(project: id)) } }
+    public func cueNext() { if canCueNext { send(.cueNext()) } }
+    public func cuePrevious() { if canCuePrevious { send(.cuePrevious()) } }
+    public func cancelOpening() { if canCancelOpening { send(.cancelOpening) } }
+
+    /// "Save and switch": the same cue again, as a new command.
+    public func saveAndSwitch() {
+        guard let question = unsavedQuestion else { return }
+        unsavedQuestion = nil
+        guard isUsable else { return }
+        switch question.cue {
+        case .cue(let id, _): send(.cue(project: id, saving: true))
+        case .cueNext: send(.cueNext(saving: true))
+        case .cuePrevious: send(.cuePrevious(saving: true))
+        default: break
+        }
+    }
+
+    public func keepOpen() { unsavedQuestion = nil }
+
+    private func neighbor(_ step: Int) -> ReadOut.Entry? {
+        guard let index = readOut.setList.firstIndex(where: { $0.id == readOut.openEntry }), readOut.setList.indices.contains(index + step) else { return nil }
+        return readOut.setList[index + step]
+    }
+
+    private func ask(about cue: Command) {
+        let next: ReadOut.Entry? = switch cue {
+        case .cue(let id, _): readOut.setList.first { $0.id == id }
+        case .cueNext: neighbor(1)
+        case .cuePrevious: neighbor(-1)
+        default: nil
+        }
+        guard let next else { return }
+        unsavedQuestion = UnsavedQuestion(open: readOut.project ?? "The open project", next: next.name, project: readOut.openEntry, cue: cue)
+    }
+
+    // MARK: Show and projection (sections 2.1 and 7.5). The holds are the screen's job.
+
+    private var mayRunTheShow: Bool { current != nil && liveness == .live && readOut.can?.contains(.show) == true }
+    public var canOpenShowStart: Bool { mayRunTheShow && !readOut.isShowOn && !readOut.isMinimized && readOut.loading == nil }
+    public var canStopShow: Bool { mayRunTheShow && readOut.isShowOn }
+    public var canStartProjection: Bool { mayRunTheShow && readOut.loading == nil && readOut.projection.map { !$0.isOn && $0.isFound } ?? false }
+    public var canStopProjection: Bool { mayRunTheShow && readOut.projection?.isOn == true }
+
+    public func startProjection() { if canStartProjection { send(.startProjection) } }
+    public func stopProjection() { if canStopProjection { send(.stopProjection) } }
+    public func stopShow() { if canStopShow { send(.stopShow) } }
+
+    /// Seconds since the show began. It stands still when the Mac is gone.
+    public func showTime(at now: Pulse.Moment) -> Double? {
+        guard let pulse, readOut.isShowOn, let since = readOut.showSince else { return nil }
+        return max(0, (pulse.macClock(at: liveness == .lost ? pulse.lastHeard : now) - Double(since)) / 1000)
+    }
+
+    public func openShowStart() {
+        guard canOpenShowStart else { return }
+        showStart = ShowStart()
+        look()
+    }
+
+    /// Instead of an input that isn't open.
+    public func useTheSong() {
+        showStart?.usesSong = true
+        look()
+    }
+
+    public func closeShowStart() {
+        refresh?.cancel()
+        showStart = nil
+    }
+
+    /// Asks the Mac what is ready. Each answer has a ticket of its own.
+    public func look() {
+        refresh?.cancel()
+        guard let start = showStart, !start.isStarting, current != nil else { return }
+        send(.prepareShow(sound: start.usesSong ? .song : nil))
+    }
+
+    public func startShow() {
+        guard let start = showStart, let check = start.check, check.isReady, !start.isStarting, canOpenShowStart else { return }
+        refresh?.cancel()
+        showStart?.isStarting = true
+        showStart?.why = nil
+        send(.startShow(ticket: check.ticket, save: check.isUnsaved ? start.offersSaving && start.savesFirst : nil))
+    }
+
+    private func looked(_ check: ShowCheck?) {
+        guard let start = showStart, !start.isStarting else { return }
+        showStart?.check = check
+        guard let check else { return }
+        // Before the ticket is over, so that the sheet never shows one that is, and a hold that began just before still ends in time.
+        refresh = Task { [weak self, sleep] in
+            try? await sleep(max(.seconds(1), check.goodFor - .milliseconds(2500)))
+            guard !Task.isCancelled, let self else { return }
+            look()
+        }
+    }
+
+    /// No show is running then. Every start uses up its ticket, so the Mac looks again, and what has changed is there to read.
+    private func showRefused(_ command: Command, _ no: MacMessage.Refusal) {
+        if no.reason == .showOn || no.reason == .notAllowed { return closeShowStart() }
+        showStart?.check = nil
+        switch command {
+        case .startShow:
+            showStart?.isStarting = false
+            switch no.reason {
+            case .changed, .notReady, .ticketOver, .unsaved, .minimized, .loading, .agentWorking, .takePlaying: break
+            default: showStart?.why = no.say
+            }
+            look()
+        default: showStart?.why = no.say
+        }
+    }
+
     private func send(_ command: Command) {
         guard let current else { return }
         said = nil
-        current.send(desk.request(command, seen: state.seq))
+        current.send(desk.request(command, seen: state.seq, at: moment()))
     }
 
     /// The newest value of each slider, and not more of them than the Mac takes.
@@ -355,13 +517,16 @@ public protocol Camera: Sendable {
         case .failed(let failure, _) where failure.problem == .cameraRefused:
             if camera.access == .allowed { page = .scanning }
         default:
-            if returnsWhenActive, let target { go(to: target, stays: true) }
+            if returnsWhenActive, let target {
+                tries = 0
+                go(to: target, stays: true)
+            }
         }
     }
 
     /// The connection is closed in the background and opened again after it (section 9).
     public func wentToBackground() {
-        if let current { target = .mac(current.mac) } else if page != .open { return }
+        if let current { target = .mac(current.mac) } else if page != .open, !isReturning { return }
         returnsWhenActive = page == .open
         letGo()
         stopAttempt()
@@ -372,11 +537,16 @@ public protocol Camera: Sendable {
 
     /// Quietly: the failure stays on the screen until it is known that it is over. Stays: so does the open page, with its old values.
     private func go(to target: Target, quietly: Bool = false, stays: Bool = false, again: Bool = false) {
+        let resume = resume(for: target)
         stopAttempt()
         closeCurrent()
         self.target = target
+        isReturning = stays
+        lastTry = moment()
         hasRetried = quietly
         if !stays {
+            tries = 0
+            desk = Desk()
             readOut = ReadOut()
             shown = nil
             liveness = .live
@@ -388,7 +558,7 @@ public protocol Camera: Sendable {
             let result: Result<OpenMac, ConnectFailure>
             do throws(ConnectFailure) {
                 switch target {
-                case .mac(let mac): result = .success(try await opener.connect(to: mac, resume: nil, step: step))
+                case .mac(let mac): result = .success(try await opener.connect(to: mac, resume: resume, step: step))
                 case .code(let code):
                     result = .success(try await opener.pair(code: code, name: name, kind: kind, step: step) { [weak self] mac in try await self?.keep(mac) })
                 }
@@ -402,8 +572,35 @@ public protocol Camera: Sendable {
             case .success(let open): opened(open)
             case .failure(let failure):
                 drop(after: failure)
-                if !again, failure.hasNoScreen { go(to: self.target ?? target, stays: stays, again: true) } else if !(stays && page == .list) { fail(.connecting(failure)) }
+                if stays {
+                    if failure == .unreachable || failure.hasNoScreen { goAgain() } else if page == .open { fail(.connecting(failure)) }
+                } else if !again, failure.hasNoScreen { go(to: self.target ?? target, again: true) } else { fail(.connecting(failure)) }
             }
+        }
+    }
+
+    private func isReturning(to mac: PairedMac) -> Bool {
+        if isReturning, case .mac(let one) = target { one.id == mac.id } else { false }
+    }
+
+    /// Where the Mac goes on from, if it is still the same run of AV Gen (section 9).
+    private func resume(for target: Target) -> Handshake.Resume? {
+        guard case .mac(let mac) = target, let origin, origin.mac == mac.id, state.seq > 0 else { return nil }
+        return Handshake.Resume(epoch: origin.epoch, seq: state.seq)
+    }
+
+    private static let waits = [Duration.milliseconds(500), .seconds(1), .seconds(2), .seconds(4)]
+
+    /// Once more after 0.5, 1, 2, 4 and then every 5 seconds, from one try to the next (section 9).
+    private func goAgain() {
+        guard let target else { return }
+        let wait = tries < Self.waits.count ? Self.waits[tries] : .seconds(5)
+        tries += 1
+        isReturning = true
+        let rest = lastTry.map { max(.zero, wait - (moment() - $0)) } ?? wait
+        nextTry = Task { [weak self, sleep] in
+            try? await sleep(rest)
+            if !Task.isCancelled { self?.go(to: target, stays: true) }
         }
     }
 
@@ -440,15 +637,19 @@ public protocol Camera: Sendable {
         // The connection is good even if the date can't be kept.
         try? keep(mac)
         current = open
-        state = RemoteState()
+        isReturning = false
+        origin = (mac.id, open.welcome.epoch)
+        if !open.welcome.resumed { state = RemoteState() }
+        // What has changed meanwhile comes now. If nothing has, this is all there is.
         hasState = false
         shown = Shown(name: open.welcome.macName, link: open.welcome.link)
         pulse = Pulse(clock: open.welcome.clock, at: moment())
-        desk = Desk()
         if open.welcome.link == .bluetooth { desk.movesEvery = .milliseconds(100) }
         // Somebody who looks at the list meanwhile stays there.
         if page != .list { page = .open }
         if wantsMeters { choose(meters: true) }
+        for message in desk.again(at: moment()) { open.send(message) }
+        if open.welcome.resumed, open.welcome.seq == state.seq { complete() }
         // At once as well: the clock of `welcome` has no way to tell how long it was under way.
         sendPing()
         ping = Task { [weak self, sleep] in
@@ -497,24 +698,46 @@ public protocol Camera: Sendable {
         if !isUsable { desk.dropAll() }
     }
 
-    private func done(_ done: MacMessage.Done) { desk.done(done, joined: state.seq) }
+    private func done(_ done: MacMessage.Done) {
+        switch desk.command(done.id) {
+        case .prepareShow: looked(ShowCheck(done.data))
+        case .startShow: closeShowStart()
+        default: break
+        }
+        desk.done(done, joined: state.seq)
+    }
+
     private func refused(_ no: MacMessage.Refusal) {
         // The app's own faults (section 8.1). Nothing of the person's is in them.
         if let reason = no.reason, [.badArguments, .idReused, .wrongKind, .badValue, .tooFast].contains(reason) { Self.log.fault("refused: \(reason.rawValue, privacy: .public)") }
-        if let sentence = desk.no(no) { say(sentence) }
+        if no.reason == .unsaved, let cue = desk.command(no.id) { ask(about: cue) }
+        let command = desk.command(no.id), sentence = desk.no(no)
+        switch command {
+        case .prepareShow, .startShow:
+            // Without the sheet, because the connection was lost in between, it is said on the page.
+            if let command, showStart != nil { showRefused(command, no) } else if let sentence { say(sentence) }
+        default: if let sentence { say(sentence) }
+        }
     }
 
     private func join(_ change: JSON) {
         state.join(change)
         // The first state may come in several messages, and half of one is no state.
-        guard change["more"]?.bool != true else { return }
+        if change["more"]?.bool != true { complete() }
+    }
+
+    /// The whole state is there.
+    private func complete() {
         readOut = ReadOut(state)
+        tries = 0
         hasState = true
         liveness = pulse?.isBusy == true ? .busy : .live
         desk.joined(state.seq)
         desk.keepOnly(Set(readOut.controls.filter(\.isFree).map(\.id)))
         if !transportIsUsable { desk.endSong() }
+        if let question = unsavedQuestion, question.project != readOut.openEntry || !isUsable { unsavedQuestion = nil }
         if !isUsable { desk.dropAll() }
+        if readOut.isShowOn || readOut.can?.contains(.show) != true { closeShowStart() }
     }
 
     private func move(_ new: MacMessage.Meters) {
@@ -540,14 +763,13 @@ public protocol Camera: Sendable {
         "app", "access", "project", "show", "projection", "set_list", "transport", "controls", "audio", "midi", "camera", "performance", "devices",
     ]
 
-    /// The open connection is over.
+    /// The open connection is over. The page stays with its old values while the Mac is being reached again.
     private func lost(_ end: ConnectFailure) {
-        let wasShown = page == .open
         closeCurrent()
         drop(after: end)
-        guard wasShown else { return }
-        // Once by itself; the whole of section 9 comes with "Coming back" (section 12, step 7).
-        if let target, end == .unreachable || end.hasNoScreen { go(to: target, stays: true, again: true) } else { fail(.connecting(end)) }
+        guard page == .open || page == .list else { return }
+        lastTry = moment()
+        if end == .unreachable || end.hasNoScreen { goAgain() } else if page == .open { fail(.connecting(end)) }
     }
 
     /// After these the Mac doesn't know this device any more.
@@ -572,6 +794,8 @@ public protocol Camera: Sendable {
     private func stopAttempt() {
         attemptNumber += 1
         attempt?.cancel()
+        nextTry?.cancel()
+        isReturning = false
         grace?.cancel()
         unasked?.cancel()
         unasked = nil
@@ -586,7 +810,9 @@ public protocol Camera: Sendable {
         nextMove?.cancel()
         nextMove = nil
         said = nil
-        desk = Desk()
+        unsavedQuestion = nil
+        closeShowStart()
+        desk.lose()
         current = nil
     }
 

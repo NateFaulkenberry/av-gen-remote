@@ -1,5 +1,5 @@
 {"dir":"app","ms":0,"msg":{"args":{},"id":"c1","name":"show.prepare","t":"cmd"}}
-{"dir":"mac","ms":1,"msg":{"data":{"can_use_song":true,"checks":[{"name":"Night Harbour","say":"Unsaved","state":"warning","what":"project"},{"name":"Studio Display","say":"Studio Display","state":"ok","what":"display"},{"say":"The song","state":"ok","what":"sound"},{"say":"Not working","state":"ok","what":"agent"},{"say":"None","state":"ok","what":"renders"}],"ends_ms":15000,"ready":true,"sound":"song","ticket":"tkt_lfMbLpaW","unsaved":true},"id":"c1","seq":3,"t":"done"}}
-{"dir":"app","ms":1,"msg":{"args":{"save":true,"ticket":"tkt_lfMbLpaW"},"id":"c2","name":"show.start","seen":2,"t":"cmd"}}
-{"dir":"mac","ms":2,"msg":{"id":"c2","seq":5,"t":"done"}}
-{"dir":"mac","ms":20,"msg":{"parts":{"show":{"on":true,"since":51},"transport":{"clock":68}},"seq":6,"t":"state"}}
+{"dir":"mac","ms":0,"msg":{"data":{"can_save":true,"can_use_song":true,"checks":[{"name":"Night Harbor","say":"Unsaved","state":"warning","what":"project"},{"name":"Studio Display","say":"Studio Display","state":"ok","what":"display"},{"say":"The song","state":"ok","what":"sound"},{"say":"Not working","state":"ok","what":"agent"},{"say":"None","state":"ok","what":"renders"}],"ends_ms":15000,"ready":true,"sound":"song","ticket":"tkt_jeZHmIQ_","unsaved":true},"id":"c1","seq":3,"t":"done"}}
+{"dir":"app","ms":0,"msg":{"args":{"save":true,"ticket":"tkt_jeZHmIQ_"},"id":"c2","name":"show.start","seen":2,"t":"cmd"}}
+{"dir":"mac","ms":1,"msg":{"id":"c2","seq":5,"t":"done"}}
+{"dir":"mac","ms":40,"msg":{"parts":{"show":{"on":true,"since":14},"transport":{"clock":53}},"seq":6,"t":"state"}}

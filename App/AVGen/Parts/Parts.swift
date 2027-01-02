@@ -3,21 +3,22 @@ import SwiftUI
 
 /// A button as the screens have it. At most one primary button on a screen.
 struct AVGenButton: ButtonStyle {
-    var isPrimary = false
+    /// The color of a button that stands out.
+    var fill: Color?
     var height = AVGenSpace.touch
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(isPrimary ? .avgen.bodyStrong : .avgen.body)
-            .foregroundStyle(isPrimary ? Color.avgen.onPrimary : isEnabled ? Color.avgen.text : Color.avgen.textDisabled)
+            .font(fill != nil ? .avgen.bodyStrong : .avgen.body)
+            .foregroundStyle(fill != nil ? Color.avgen.onPrimary : isEnabled ? Color.avgen.text : Color.avgen.textDisabled)
             .multilineTextAlignment(.center)
             .padding(.horizontal, AVGenSpace.card)
             .padding(.vertical, AVGenSpace.group)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(configuration.isPressed ? Color.avgen.active : isPrimary ? Color.avgen.primary : Color.avgen.raised, in: shape)
-            .overlay { if !isPrimary { shape.stroke(Color.avgen.border) } }
-            .opacity(isPrimary && !isEnabled ? 0.5 : 1)
+            .background(configuration.isPressed ? Color.avgen.active : fill ?? Color.avgen.raised, in: shape)
+            .overlay { if fill == nil { shape.stroke(Color.avgen.border) } }
+            .opacity(fill != nil && !isEnabled ? 0.5 : 1)
             .contentShape(shape)
     }
 
@@ -26,7 +27,8 @@ struct AVGenButton: ButtonStyle {
 
 extension ButtonStyle where Self == AVGenButton {
     static var avgen: AVGenButton { AVGenButton() }
-    static var avgenPrimary: AVGenButton { AVGenButton(isPrimary: true) }
+    static var avgenPrimary: AVGenButton { AVGenButton(fill: .avgen.primary) }
+    static var avgenDanger: AVGenButton { AVGenButton(fill: .avgen.danger) }
 }
 
 extension View {

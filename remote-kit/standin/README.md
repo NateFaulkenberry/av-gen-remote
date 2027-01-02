@@ -31,9 +31,11 @@ permission <name> on|off          watch is always on; control, show, prompt, app
 remove                            remove every paired device
 hold <control> | free <control>   the Mac holds a control: ctl_1 ... ctl_7
 move <control> <value>            somebody moves it at the Mac
-agent on|off, take on|off, unsaved on|off, minimise on|off, input on|off, display on|off
+agent on|off, take on|off, unsaved on|off, minimize on|off, input on|off, display on|off
 mac play|pause|stop|next          the same at the Mac, so a phone's `seen` is out of date
-busy <seconds>, loadtime <seconds>
+never-saved on|off                the open project has unsaved changes and no file yet
+save-fails on|off, view-fails on|off   what stops a start after the hold
+busy <seconds>, loadtime <seconds>, savetime <seconds>
 cut                               drop every connection without a goodbye
 message | message hidden | message unknown, expire, project-closed
 question | question mac

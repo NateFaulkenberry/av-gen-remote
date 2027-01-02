@@ -12,11 +12,11 @@ import Testing
 
     @Test func everyValue() {
         let now = readOut([
-            "app": ["version": "1.2.0", "window": "open"], "project": ["id": "prj_1", "name": "Night Harbour", "scene": "Harbour"], "audio": ["source": "song", "tempo": 118],
+            "app": ["version": "1.2.0", "window": "open"], "project": ["id": "prj_1", "name": "Night Harbor", "scene": "Harbor"], "audio": ["source": "song", "tempo": 118],
             "performance": ["fps": 63.2, "frame_ms": 15.8, "gpu_ms": 6.2, "dropped": 0, "even": 99],
             "transport": ["state": "playing", "at": 83, "clock": 5000, "length": 252, "loop": true],
         ])
-        #expect(now.project == "Night Harbour" && now.scene == "Harbour" && now.tempo == 118 && !now.isMinimized)
+        #expect(now.project == "Night Harbor" && now.scene == "Harbor" && now.tempo == 118 && !now.isMinimized)
         #expect(now.performance == .init(framesPerSecond: 63.2, frameTime: 15.8, gpuTime: 6.2, dropped: 0, even: 99))
         #expect(now.transport == .init(state: .playing, at: 83, clock: 5000, length: 252, loops: true))
     }
@@ -133,22 +133,23 @@ import Testing
                 let now = ContinuousClock.now
                 if case .pong(_, let clock, _) = message {
                     if pongs > 0 { #expect(abs(pulse.macClock(at: now) - Double(clock)) < 150) }
-                    // Not before it was seen to play: two changes close together come as one.
-                    if playing != nil { pongs += 1 }
-                    if pongs == 20 { try await mac.type("mac pause") }
+                    pongs += 1
                     open.send(pulse.ping(at: now))
                 }
                 pulse.heard(message, at: now)
                 guard case .state(let change) = message else { continue }
                 state.join(change)
                 guard let transport = ReadOut(state).transport else { continue }
-                if transport.state == .playing { playing = transport }
-                if transport.state == .paused, let playing {
+                guard transport.state == .playing else { continue }
+                // Both while it plays: when paused, the stand-in's "clock" is the moment of sending, not of the pause.
+                if let playing, transport.clock - playing.clock > 1000 {
                     #expect(abs(playing.position(macClock: Double(transport.clock)) - transport.at) < 0.15)
+                    #expect(pongs > 1)
                     return
                 }
+                if playing == nil { playing = transport }
             }
-            Issue.record("It never paused")
+            Issue.record("The position never came again")
         }
     }
 #endif

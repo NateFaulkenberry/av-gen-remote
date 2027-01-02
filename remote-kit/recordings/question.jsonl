@@ -1,5 +1,5 @@
-{"dir":"mac","ms":98,"msg":{"parts":{"conversation":{"question":{"id":"qst_1","options":[{"id":"opt_1","text":"The harbour basin"},{"id":"opt_2","text":"The open sea"},{"id":"opt_3","text":"Both"}],"text":"Which water do you mean: the harbour basin in front, or the open sea behind the quay?","words":true}}},"seq":8,"t":"state"}}
-{"dir":"app","ms":99,"msg":{"args":{"option":"opt_2","question":"qst_1"},"id":"c9","name":"prompt.answer","t":"cmd"}}
-{"dir":"mac","ms":103,"msg":{"id":"c9","seq":9,"t":"done"}}
-{"dir":"app","ms":103,"msg":{"args":{"option":"opt_1","question":"qst_1"},"id":"c10","name":"prompt.answer","t":"cmd"}}
-{"dir":"mac","ms":105,"msg":{"id":"c10","say":"This question was answered.","t":"no","why":"question_over"}}
+{"dir":"mac","ms":96,"msg":{"parts":{"conversation":{"question":{"id":"qst_1","options":[{"id":"opt_1","text":"The harbor basin"},{"id":"opt_2","text":"The open sea"},{"id":"opt_3","text":"Both"}],"text":"Which water do you mean: the harbor basin in front, or the open sea behind the quay?","words":true}}},"seq":8,"t":"state"}}
+{"dir":"app","ms":96,"msg":{"args":{"option":"opt_2","question":"qst_1"},"id":"c9","name":"prompt.answer","t":"cmd"}}
+{"dir":"mac","ms":97,"msg":{"id":"c9","seq":9,"t":"done"}}
+{"dir":"app","ms":97,"msg":{"args":{"option":"opt_1","question":"qst_1"},"id":"c10","name":"prompt.answer","t":"cmd"}}
+{"dir":"mac","ms":97,"msg":{"id":"c10","say":"This question was answered.","t":"no","why":"question_over"}}

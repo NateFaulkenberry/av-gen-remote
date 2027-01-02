@@ -7,7 +7,12 @@ class AppTest: XCTestCase {
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        // A test that failed in the dark never got to turn the light on again.
+        XCUIDevice.shared.appearance = .light
+        XCUIDevice.shared.orientation = .portrait
+    }
 
     /// Whatever kind the system takes it for.
     func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
@@ -33,8 +38,14 @@ class AppTest: XCTestCase {
         XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 20), "\(text) isn't there", line: line)
     }
 
+    /// In a wide window everything is there at once, without tabs.
+    func open(_ page: String) {
+        let tab = app.buttons[page].firstMatch
+        if tab.exists { tab.tap() }
+    }
+
     func picture(_ name: String) {
-        let picture = XCTAttachment(screenshot: app.screenshot())
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
         picture.lifetime = .keepAlways
         add(picture)
@@ -49,6 +60,6 @@ class AppTest: XCTestCase {
 
     func pair(_ mac: StandIn) {
         paste(mac.code)
-        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 60)) // GitHub's machines are slow at times
     }
 }

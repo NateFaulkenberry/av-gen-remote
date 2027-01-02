@@ -101,7 +101,7 @@ do {
     p.cmd("pause"); _ = p.until { $0.parts["transport"]?["state"] == "paused" }; let real = p.look { $0.parts["transport"]!["at"]!.number! }; print("      reckoned \(now), the Mac says \(real)"); check("the phone's reckoned position is right within 0.15 s", abs(p.look { $0.parts["transport"]!["at"]!.number! } - now) < 0.15)
     expect("seek", p.cmd("seek", ["at": 60]), "done"); expect("seek past the end", p.cmd("seek", ["at": 9999]), "bad_value"); expect("seek without at", p.cmd("seek"), "bad_args")
     let before = p.look(\.seq); m.type("mac pause"); _ = p.until { $0.seq > before }; expect("play, decided on an old state", p.cmd("play", seen: before), "changed"); expect("play without seen", p.cmd("play", more: ["seen": "x"]), "bad_args"); expect("play on the new state", p.cmd("play"), "done"); expect("stop", p.cmd("stop"), "done")
-    m.type("minimise on"); _ = p.until { $0.parts["app"]?["window"] == "minimised" }; expect("play while minimised", p.cmd("play"), "minimised"); m.type("minimise off")
+    m.type("minimize on"); _ = p.until { $0.parts["app"]?["window"] == "minimised" }; expect("play while minimized", p.cmd("play"), "minimised"); m.type("minimize off")
     m.type("agent on"); expect("while an agent works", p.cmd("control.set", ["id": "ctl_1", "value": 0]), "agent_working"); check("and app.wait says it", p.until { $0.parts["app"]?["wait"] == "agent_working" }); m.type("agent off")
     m.type("take on"); expect("while a take plays", p.cmd("play"), "take_playing"); m.type("take off"); expect("a command nobody knows", p.cmd("control.wiggle"), "unknown_command")
     let one = p.cmd("seek", ["at": 10], id: "once"); p.cmd("seek", ["at": 20]); let two = p.cmd("seek", ["at": 10], id: "once"); check("the same id again: the first answer, and nothing runs", one == two && p.until { $0.parts["transport"]?["at"] == 20 })
@@ -133,7 +133,7 @@ do {
     let (m, p) = ready(["--on", "show"])
     m.type("unsaved on"); p.startRecord(); var t = p.cmd("show.prepare"); check("the look: ready, and the unsaved project is a warning", t?["data"]?["ready"] == true && t?["data"]?["unsaved"] == true)
     expect("start", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!, "save": true]), "done"); check("it runs, and the project was saved", p.until { $0.parts["show"]?["on"] == true && $0.parts["project"]?["unsaved"] == false }); p.stopRecord("show-start")
-    expect("look while it runs", p.cmd("show.prepare"), "show_on"); m.type("unsaved on"); _ = p.until { $0.parts["project"]?["unsaved"] == true }; expect("a cue with unsaved changes during a show", p.cmd("cue.next"), "unsaved_in_show")
+    expect("look while it runs", p.cmd("show.prepare"), "show_on"); m.type("unsaved on"); _ = p.until { $0.parts["project"]?["unsaved"] == true }; expect("a cue with unsaved changes during a show", p.cmd("cue.next"), "unsaved_in_show"); m.type("unsaved off")
     expect("project it", p.cmd("projection.start"), "done"); expect("stop projecting", p.cmd("projection.stop"), "done"); p.startRecord(); expect("stop the show", p.cmd("show.stop"), "done"); _ = p.until { $0.parts["show"]?["on"] == false }; p.stopRecord("show-stop"); expect("stop it again", p.cmd("show.stop"), "show_off")
     p.startRecord(); expect("project without a show", p.cmd("projection.start"), "done"); _ = p.until { $0.parts["projection"]?["on"] == true }; expect("stop it without a show", p.cmd("projection.stop"), "done"); _ = p.until { $0.parts["projection"]?["on"] == false }; p.stopRecord("projection-without-show")
     p.cmd("projection.start"); p.cmd("show.start", ["ticket": p.cmd("show.prepare")!["data"]!["ticket"]!]); _ = p.until { $0.parts["show"]?["on"] == true }; p.cmd("control.set", ["id": "ctl_1", "value": 0.4]); p.startRecord(); p.cmd("show.stop")
@@ -143,6 +143,27 @@ do {
     t = p.cmd("show.prepare"); m.type("agent on"); expect("something changed after the look", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!]), "changed"); p.startRecord(); t = p.cmd("show.prepare"); p.stopRecord("show-not-ready"); check("not ready, and why", t?["data"]?["ready"] == false); expect("start anyway", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!]), "not_ready"); m.type("agent off")
     t = p.cmd("show.prepare"); p.startRecord(); Thread.sleep(forTimeInterval: 15.2); expect("a ticket after 15 seconds", p.cmd("show.start", ["ticket": t!["data"]!["ticket"]!]), "ticket_over"); p.stopRecord("show-ticket-over")
     p.cmd("show.start", ["ticket": p.cmd("show.prepare")!["data"]!["ticket"]!]); p.link.cut(); Thread.sleep(forTimeInterval: 0.5); p.connect(); p.login(); check("the phone is lost: the show goes on", p.until { $0.parts["show"]?["on"] == true }); m.quit()
+}
+
+heading("Starting with unsaved work")
+do {
+    let (m, p) = ready(["--on", "show"])
+    func look() -> JSON? { p.cmd("show.prepare")?["data"] }
+    func start(_ t: JSON?, _ more: [String: JSON] = [:], seconds: Double = 5) -> JSON? { p.cmd("show.start", .object(["ticket": t?["ticket"] ?? ""].merging(more) { $1 }), more: ["ttl": 5000], seconds: seconds) }
+    func off() -> Bool { Thread.sleep(forTimeInterval: 0.3); return p.look { $0.parts["show"]?["on"] == false } }
+    var t = look(); check("a saved project: nothing to save, and it could be", t?["unsaved"] == false && t?["can_save"] == true); expect("start without save", start(t), "done"); p.cmd("show.stop")
+    m.type("unsaved on"); p.startRecord(); t = look(); check("unsaved, and it can be saved", t?["unsaved"] == true && t?["can_save"] == true); expect("start without a word about the unsaved work", start(t), "unsaved"); check("no show", off())
+    expect("the same ticket again", start(t, ["save": true]), "ticket_over"); t = look(); expect("start unsaved, on purpose", start(t, ["save": false]), "done"); check("it runs, and the work is still unsaved", p.until { $0.parts["show"]?["on"] == true && $0.parts["project"]?["unsaved"] == true }); p.stopRecord("show-unsaved"); p.cmd("show.stop")
+    m.type("save-fails on"); t = look(); p.startRecord(); let f = start(t, ["save": true]); expect("the save fails", f, "failed"); check("the Mac says why", f?["say"] == "The project could not be saved."); check("no show, and still unsaved", off() && p.look { $0.parts["project"]?["unsaved"] == true }); p.stopRecord("show-save-failed"); m.type("save-fails off")
+    m.type("view-fails on"); let g = start(look(), ["save": true]); expect("the view can't change to Full", g, "failed"); check("the Mac says why", g?["say"] == "The view can't change to Full."); check("no show; the save before it stays", off() && p.look { $0.parts["project"]?["unsaved"] == false }); m.type("view-fails off")
+    m.type("never-saved on"); p.startRecord(); t = look(); check("never saved: a warning, no blocker, and it can't be saved from here", t?["ready"] == true && t?["unsaved"] == true && t?["can_save"] == false); expect("save it anyway", start(t, ["save": true]), "failed"); check("no show", off())
+    expect("a cue that wants to save it", p.cmd("cue", ["id": "prj_4", "unsaved": "save"]), "failed"); check("the project stays", p.look { $0.parts["project"]?["id"] == "prj_1" && $0.parts["project"]?["loading"] == nil })
+    expect("start it unsaved", start(look(), ["save": false]), "done"); p.stopRecord("show-never-saved"); p.cmd("show.stop"); m.type("unsaved on"); m.type("never-saved off"); m.type("unsaved on")
+    m.type("savetime 4"); t = look(); Thread.sleep(forTimeInterval: 13.5); p.startRecord(); let began = Date(), id = p.post("show.start", ["ticket": t!["ticket"]!, "save": true], more: ["ttl": 1000])
+    Thread.sleep(forTimeInterval: 0.5); expect("a cue while it is saved", p.cmd("cue.next", ["unsaved": "save"]), "busy"); check("no show before the save is done", off())
+    let z = p.wait(nil, 8) { ($0["t"] == "done" || $0["t"] == "no") && $0["id"]?.string == id }; expect("a slow save: the ticket and the ttl count when the command arrives", z, "done")
+    check("the answer came after the save, when the 15 seconds were over", Date().timeIntervalSince(began) > 3.5); check("it runs, and it was saved", p.until { $0.parts["show"]?["on"] == true && $0.parts["project"]?["unsaved"] == false }); p.stopRecord("show-slow-save"); p.cmd("show.stop")
+    m.type("unsaved on"); m.type("savetime 1"); let h = p.post("show.start", ["ticket": look()!["ticket"]!, "save": true]); Thread.sleep(forTimeInterval: 0.3); m.type("permission show off"); expect("Start and stop the show is turned off while it is saved", p.wait(nil, 5) { $0["id"]?.string == h }, "not_allowed"); check("no show", off()); m.quit()
 }
 
 heading("A lost link")

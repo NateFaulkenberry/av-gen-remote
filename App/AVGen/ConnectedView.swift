@@ -1,38 +1,82 @@
 import RemoteCore
 import SwiftUI
 
-/// An open connection: the header, the pages in their tabs, and the transport above the tabs. The set list comes with section 12, step 6.
+/// An open connection: the header, the pages in their tabs or side by side, and the transport under them.
 struct ConnectedView: View {
+    private enum Page { case show, controls, setList, orchestrator, messages }
+
     let model: MacsModel
+    /// Kept while the window is wide, for when it is narrow again.
+    @State private var page = Page.show
+    @State private var width: CGFloat?
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 0) {
             header
-                .padding(.horizontal, AVGenSpace.section).padding(.top, AVGenSpace.inset)
+                .padding(.horizontal, arrangement?.margin ?? AVGenSpace.section).padding(.top, AVGenSpace.inset)
                 // It is always in view, so it can't grow without end: the page under it needs the room.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            Rectangle().fill(Color.avgen.line).frame(height: 1)
-            TabView {
-                Tab("Show", systemImage: "dot.radiowaves.left.and.right") { page(ShowPage(model: model)) }
-                Tab("Controls", systemImage: "slider.horizontal.3") { page(ControlsPage(model: model)) }
+            Rectangle().fill(model.readOut.isShowOn ? Color.avgen.live : Color.avgen.line).frame(height: model.readOut.isShowOn ? 3 : 1)
+            switch arrangement {
+            case nil: Color.clear
+            case .tabs: tabs
+            case let arrangement?:
+                Group {
+                    switch page {
+                    case .show, .controls, .setList: ColumnsPage(model: model, arrangement: arrangement)
+                    case .orchestrator: PlannedPage(model: model, kind: .orchestrator)
+                    case .messages: PlannedPage(model: model, kind: .messages)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.avgen.panel.ignoresSafeArea())
             }
-            .tint(Color.avgen.accent)
-            // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
-            .environment(\.horizontalSizeClass, .compact)
         }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onChange(of: showsMeters, initial: true) { model.showMeters($1) }
+        .onDisappear { model.showMeters(false) }
+        // Here and not on the cards, so that a sheet stays when the iPad is turned.
+        .sheet(isPresented: Binding { model.showStart != nil } set: { if !$0 { model.closeShowStart() } }) { ShowSheet(model: model) }
+        .sheet(isPresented: Binding { model.unsavedQuestion != nil } set: { if !$0 { model.keepOpen() } }) { UnsavedSheet(model: model) }
+        // The screen stays on while a show runs (section 2).
+        .onChange(of: model.readOut.isShowOn, initial: true) { UIApplication.shared.isIdleTimerDisabled = $1 }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    private func page(_ content: some View) -> some View {
+    /// Nil until the window's width is known.
+    private var arrangement: Arrangement? { width.map { Arrangement(width: $0, hasLargestText: textSize.isAccessibilitySize) } }
+
+    /// Whether the Mac's name stands beside the project's and not under it.
+    private var isBeside: Bool { (width ?? 0) >= 900 && !textSize.isAccessibilitySize }
+    private var isWide: Bool { arrangement != nil && arrangement != .tabs }
+    private var showsMeters: Bool { arrangement != nil && (page == .show || isWide && wide.wrappedValue == 0) }
+
+    /// Show, controls and set list are one page in a wide window.
+    private var wide: Binding<Int> {
+        Binding { page == .orchestrator ? 1 : page == .messages ? 2 : 0 } set: { page = [.show, .orchestrator, .messages][$0] }
+    }
+
+    private var pageSwitch: some View { PageSwitch(names: ["Perform", "Orchestrator", "Messages"], chosen: wide) }
+
+    private var tabs: some View {
+        TabView(selection: $page) {
+            Tab(value: Page.show) { tab(ShowPage(model: model)) } label: { TabLabel(name: "Show", symbol: "dot.radiowaves.left.and.right") }
+            Tab(value: Page.controls) { tab(ControlsPage(model: model)) } label: { TabLabel(name: "Controls", symbol: "slider.horizontal.3") }
+            Tab(value: Page.setList) { tab(SetListPage(model: model)) } label: { TabLabel(name: "Set list", symbol: "music.note.list") }
+            // The transport is only on the first three (section 2).
+            Tab(value: Page.orchestrator) { PlannedPage(model: model, kind: .orchestrator).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Orchestrator", symbol: "sparkles") }
+            Tab(value: Page.messages) { PlannedPage(model: model, kind: .messages).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Messages", symbol: "message") }
+        }
+        .tint(Color.avgen.accent)
+        // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
+        .environment(\.horizontalSizeClass, .compact)
+    }
+
+    private func tab(_ content: some View) -> some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                PositionBar(model: model).background {
-                    // What scrolls under the transport and the tabs fades away.
-                    LinearGradient(stops: [.init(color: Color.avgen.panel.opacity(0), location: 0), .init(color: Color.avgen.panel, location: 0.5)], startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea().allowsHitTesting(false)
-                }
-            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { BottomBar { PositionBar(model: model) } }
             .background(Color.avgen.panel.ignoresSafeArea())
     }
 
@@ -42,31 +86,67 @@ struct ConnectedView: View {
             VStack(alignment: .leading, spacing: 0) {
                 project
                 link
-                macs
+                below
+                if isWide { pageSwitch.padding(.bottom, AVGenSpace.group) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 0) {
+                // Beside the name where there is room, as drawn.
+                let layout = isBeside ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AVGenSpace.inset)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                layout {
                     project
-                    macs
+                    below
                 }
-                Spacer()
-                link.padding(.top, AVGenSpace.grid)
+                .frame(maxWidth: .infinity, minHeight: isBeside ? PageSwitch.height : nil, alignment: .leading)
+                if isWide { pageSwitch.padding(.bottom, AVGenSpace.inset) }
+                link.padding(.top, isWide ? 0 : AVGenSpace.grid).frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? PageSwitch.height : nil, alignment: .trailing)
             }
         }
     }
 
-    private var project: some View { Text(model.readOut.project ?? "No project").font(.avgen.title).lineLimit(2).accessibilityAddTraits(.isHeader) }
+    /// With a dot while it has unsaved changes.
+    private var project: some View {
+        let name = model.readOut.project ?? "No project"
+        return HStack(spacing: AVGenSpace.group) {
+            Text(name).font(.avgen.title).lineLimit(2)
+            if model.readOut.isUnsaved { Circle().fill(Color.avgen.dirty).frame(width: 8, height: 8) }
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(model.readOut.isUnsaved ? "\(name), unsaved changes" : name)
+        .accessibilityAddTraits([.isHeader, .isStaticText])
+    }
     private var link: some View { LinkLabel(link: model.shown?.link, liveness: model.liveness) }
+
+    /// During a show its time stands where the Mac's name was, so there is no way to the list then (section 2.4).
+    @ViewBuilder private var below: some View { if model.readOut.isShowOn { showTime } else { macs } }
+
+    private var showTime: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+            let time = ShowTime.text(model.showTime(at: .now) ?? 0)
+            HStack(spacing: AVGenSpace.group) {
+                Text("SHOW ON").font(.avgen.caption.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, AVGenSpace.group).padding(.vertical, 2).background(Color.avgen.live, in: .rect(cornerRadius: AVGenSpace.grid))
+                Text(time).font(.avgen.value).foregroundStyle(Color.avgen.textMuted).old(model.liveness != .live)
+            }
+            .frame(minHeight: AVGenSpace.touch, alignment: isBeside ? .leading : .topLeading).padding(.top, isBeside ? 0 : AVGenSpace.grid)
+            .accessibilityElement(children: .ignore).accessibilityLabel("Show on").accessibilityValue(time).accessibilityAddTraits(.updatesFrequently)
+        }
+    }
 
     private var macs: some View {
         Button(action: model.showList) {
             Text(mac).font(.avgen.caption).foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.leading)
-                .frame(minWidth: AVGenSpace.touch, minHeight: AVGenSpace.touch, alignment: .topLeading).padding(.top, AVGenSpace.grid).contentShape(.rect)
+                .frame(minWidth: AVGenSpace.touch, minHeight: AVGenSpace.touch, alignment: isBeside ? .leading : .topLeading).padding(.top, isBeside ? 0 : AVGenSpace.grid).contentShape(.rect)
         }
         .accessibilityLabel("\(mac), show all Macs")
     }
 
     private var mac: String { model.shown?.name ?? "" }
+}
+
+/// Outlined as drawn; the system would fill it.
+private struct TabLabel: View {
+    let name: String, symbol: String
+
+    var body: some View { Label(name, systemImage: symbol).environment(\.symbolVariants, .none) }
 }

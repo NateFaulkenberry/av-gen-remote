@@ -1,0 +1,3 @@
+{"dir":"app","ms":0,"msg":{"args":{"save":true,"ticket":"tkt_u4tOvdSn"},"id":"c11","name":"show.start","seen":7,"t":"cmd","ttl":5000}}
+{"dir":"mac","ms":0,"msg":{"id":"c11","say":"The project could not be saved.","t":"no","why":"failed"}}
+{"dir":"mac","ms":98,"msg":{"parts":{"show":{"on":false,"since":null},"transport":{"clock":457}},"seq":8,"t":"state"}}

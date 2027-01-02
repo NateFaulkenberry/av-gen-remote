@@ -1,6 +1,6 @@
 # Style
 
-Written for: the agent that builds the iPhone and iPad app. The screens are settled, approved on 1 January 2027; colours and type come from AV Gen itself.
+Written for: the agent that builds the iPhone and iPad app. The screens are settled, approved on 1 January 2027; colors and type come from AV Gen itself.
 
 - `AVGenColors.swift`, `AVGenType.swift`: put them into the app. `tokens.json`: the same values, with what each is for and the contrast they reach.
 - `examples/`: the parts, dark and light. `../screens/`: whole screens.
@@ -9,15 +9,15 @@ Written for: the agent that builds the iPhone and iPad app. The screens are sett
 
 | iOS wins | AV Gen's look wins |
 |---|---|
-| navigation, sheets, switches, menus, keyboards, Face ID, haptics, the system's colour for deleting | colours, cards, sliders, meters, status, the show screen |
+| navigation, sheets, switches, menus, keyboards, Face ID, haptics, the system's color for deleting | colors, cards, sliders, meters, status, the show screen |
 
-## Colour
+## Color
 
 - Dark and light both, by the phone's setting. Always by name, never a typed value.
 - `panel` is the screen, `card` a card on it, `line` the line round it. No shadows on cards.
 - **`live` is the only red fill, and it means that a show is running.** `danger` is for the button that stops it. `error` is for a mark or an edge, not for a fill.
 - One `primary` button on a screen at most.
-- Green is "connected" and the meters. Colour never stands alone: there is a word or a shape with it.
+- Green is "connected" and the meters. Color never stands alone: there is a word or a shape with it.
 
 ## Type
 
@@ -38,7 +38,7 @@ Sizes are the base for Dynamic Type; they grow with the phone's setting. Values 
 
 ## Parts
 
-- **Slider:** the name on the left, the value on the right, the track under both. The whole 44-point row takes the finger, and a drag moves from where the value is: a touch never makes it jump. Held by somebody else: greyed, with one line, "Held at the Mac" or "Studio iPad is moving this" (the device's name). The pictures in `examples/` still have older words there; the screens are right.
+- **Slider:** the name on the left, the value on the right, the track under both. The whole 44-point row takes the finger, and a drag moves from where the value is: a touch never makes it jump. Held by somebody else: grayed, with one line, "Held at the Mac" or "Studio iPad is moving this" (the device's name).
 - **Meter:** green on `track`, with a thin peak line. Up in 50 ms, down 22 dB a second. Empty when nothing plays.
 - **Hold button:** fills from left to right while it is held, and empties when the finger lifts early. A light tap when it begins, a firm one when it is done.
 - **Notice:** one line with a mark, edge in `warning` or `error`. At most one on a screen. First "Reconnecting", then "busy", then what the page itself has to say, such as "Keep the values? Answer at the Mac."
