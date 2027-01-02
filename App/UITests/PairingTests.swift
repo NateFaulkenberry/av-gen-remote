@@ -165,7 +165,7 @@ final class PairingTests: AppTest {
         try await mac.stop()
     }
 
-    func testTheCameraIsRefused() {
+    private func refuseTheCamera() {
         app.resetAuthorizationStatus(for: .camera)
         launch()
         app.buttons["Scan the code"].tap()
@@ -176,39 +176,41 @@ final class PairingTests: AppTest {
         XCTAssertTrue(refuse.waitForExistence(timeout: 10))
         refuse.tap()
         see("AV Gen may not use the camera")
+    }
+
+    func testTheCameraIsRefused() {
+        refuseTheCamera()
         XCTAssertTrue(app.buttons["Open Settings"].exists && app.buttons["Paste the code"].exists)
         picture("Camera refused")
     }
 
     /// Inter and JetBrains Mono ask for it. The app itself has no page for it.
-    func testTheFontLicensesInSettings() {
-        launch()
+    func testTheFontLicensesInSettings() throws {
+        // "Open Settings" leads straight to the app's own page.
+        refuseTheCamera()
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.terminate()
         defer { settings.terminate() }
-        func found(_ name: String) -> XCUIElement? {
-            let row = settings.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
-            for _ in 0 ..< 3 {
-                if row.waitForExistence(timeout: 3), row.isHittable { return row }
-                settings.swipeUp()
+        func row(_ name: String) -> XCUIElement { settings.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch }
+        // Right after an install, Settings may open the page before it knows the app's entries.
+        var knowsTheApp = false, isThere = false
+        for again in 1 ... 5 where !isThere && (again <= 2 || knowsTheApp) {
+            app.activate()
+            app.buttons["Open Settings"].tap()
+            isThere = row("Licenses").waitForExistence(timeout: 10)
+            knowsTheApp = knowsTheApp || settings.navigationBars["AV Gen"].exists
+            if !isThere {
+                print("No licenses yet, \(again)")
+                settings.terminate()
             }
-            return nil
         }
-        /// Right after an install, Settings may not know the app yet, or show no apps at all.
-        func openLicenses() -> Bool {
-            settings.terminate()
-            settings.launch()
-            for name in ["Apps", "AV Gen", "Licenses"] {
-                guard let row = found(name) else {
-                    print("Settings has no \(name) yet")
-                    return false
-                }
-                row.tap()
-            }
-            return true
-        }
-        XCTAssertTrue((1 ... 6).contains { _ in openLicenses() }, "Settings has no licenses of AV Gen")
+        // For minutes after a simulator has started, Settings knows no app at all and shows its first page. That says nothing about ours.
+        try XCTSkipIf(!isThere && !knowsTheApp, "Settings doesn't know AV Gen yet. scripts/check-app-contents.sh has checked the files.")
+        XCTAssertTrue(isThere, "Settings has no licenses of AV Gen")
+        row("Licenses").tap()
         for (font, text) in [("Inter", "The Inter Project Authors"), ("JetBrains Mono", "The JetBrains Mono Project Authors")] {
-            found(font)?.tap()
+            XCTAssertTrue(row(font).waitForExistence(timeout: 10))
+            row(font).tap()
             XCTAssertTrue(settings.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 10), "\(font) has no license")
             picture("License of \(font)")
             settings.navigationBars.buttons["Licenses"].firstMatch.tap()
