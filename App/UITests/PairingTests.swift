@@ -197,8 +197,11 @@ final class PairingTests: AppTest {
         for again in 1 ... 5 where !isThere && (again <= 2 || knowsTheApp) {
             app.activate()
             app.buttons["Open Settings"].tap()
-            isThere = row("Licenses").waitForExistence(timeout: 10)
-            knowsTheApp = knowsTheApp || settings.navigationBars["AV Gen"].exists
+            // Once closed, Settings doesn't always come up again, and to look at it then counts as a failure.
+            let isOpen = settings.wait(for: .runningForeground, timeout: 20)
+            XCTAssertTrue(isOpen || again > 1, "Open Settings doesn't open it")
+            isThere = isOpen && row("Licenses").waitForExistence(timeout: 10)
+            knowsTheApp = knowsTheApp || isOpen && settings.navigationBars["AV Gen"].exists
             if !isThere {
                 print("No licenses yet, \(again)")
                 settings.terminate()
