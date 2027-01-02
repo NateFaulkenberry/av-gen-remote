@@ -71,7 +71,6 @@ import Testing
             #expect(open.welcome.permissions == [.watch, .control])
             #expect(open.welcome.deviceName == "Ana's iPhone")
             #expect(open.mac.id == code.mac && open.mac.fingerprint == code.fingerprint && open.mac.name == "Studio Mac")
-            #expect(open.mac.faceKey != nil)
             open.close()
         }
 
@@ -80,6 +79,18 @@ import Testing
             let kept = String(decoding: try JSONEncoder().encode(open.mac), as: UTF8.self)
             #expect(!kept.contains(code.secret.base64url) && !kept.contains(code.secret.base64EncodedString()))
             open.close()
+        }
+
+        /// Until version 0.1 a Face ID key was kept as well.
+        @Test func aMacThatAnOlderVersionKept() async throws {
+            let mac = try StandIn("--allow"), first = try await pair(try await mac.code())
+            first.close()
+            var kept = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(first.mac)) as? [String: Any])
+            #expect(kept["faceKey"] == nil)
+            kept["faceKey"] = Data(count: 32).base64EncodedString()
+            let read = try JSONDecoder().decode(PairedMac.self, from: JSONSerialization.data(withJSONObject: kept))
+            #expect(read == first.mac)
+            try await handshake.connect(to: read, resume: nil).close()
         }
 
         @Test func comesBackWithTheKeptKey() async throws {

@@ -20,7 +20,7 @@ public enum ConnectFailure: Error, Equatable, Sendable {
 public struct OpenMac: Sendable {
     public let mac: PairedMac
     public let welcome: MacMessage.Welcome
-    /// Needed again for the signatures of Face ID.
+    /// What this connection is known by.
     public let values: ConnectionValues
     /// Everything after `welcome`, in order. For one reader.
     public let events: AsyncStream<MacConnection.Event>
@@ -76,15 +76,14 @@ public final class Handshake: Sendable {
         let line = try await open(code.hosts.map { Place(host: $0, port: code.port) }, fingerprint: code.fingerprint, patience: patience, step: step)
         return try await line.closingOnFailure { () async throws(ConnectFailure) in
             let hello = try await line.hello()
-            let login = try made { try self.keys.loginKey() }, face = try made { try self.keys.faceKey() }
+            let login = try made { try self.keys.loginKey() }
             let proof = pairingProof(secret: code.secret, pairingBytes(
-                line.values, nonce: hello.nonce, key: login.publicKey, faceKey: face?.publicKey, name: name, kind: kind.rawValue
+                line.values, nonce: hello.nonce, key: login.publicKey, faceKey: nil, name: name, kind: kind.rawValue
             ))
-            var message: [String: JSON] = [
+            let message: [String: JSON] = [
                 "t": "pair", "v": .number(Double(Self.version)), "name": .string(name), "kind": .string(kind.rawValue),
                 "key": .string(login.publicKey.base64url), "proof": .string(proof.base64url),
             ]
-            if let face { message["face_key"] = .string(face.publicKey.base64url) }
             line.connection.send(.object(message))
 
             var answer = try await line.next(within: Self.answerLimit)
@@ -95,7 +94,7 @@ public final class Handshake: Sendable {
             guard case .paired(let paired) = answer else { throw .fault("\(answer.kind) instead of paired") }
             let mac = PairedMac(
                 id: code.mac, name: paired.macName, device: paired.device, fingerprint: code.fingerprint, hosts: code.hosts, port: code.port,
-                loginKey: login.stored, faceKey: face?.stored
+                loginKey: login.stored
             )
             do { try await store(mac) } catch { throw .fault("\(error)") }
             return try await self.login(line, mac, key: login, nonce: paired.nonce, resume: nil)

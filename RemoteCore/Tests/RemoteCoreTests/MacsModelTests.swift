@@ -752,7 +752,7 @@ import Testing
 
 extension PairedMac {
     static func test(_ id: String, _ name: String) -> PairedMac {
-        PairedMac(id: id, name: name, device: "d_1", fingerprint: Data(count: 32), hosts: [], port: 1, loginKey: Data(), faceKey: nil)
+        PairedMac(id: id, name: name, device: "d_1", fingerprint: Data(count: 32), hosts: [], port: 1, loginKey: Data())
     }
 }
 

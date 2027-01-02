@@ -26,7 +26,7 @@ Found from the architecture. **None is needed for the first version, and none is
 | Secure Enclave and Keychain, this app only | no. Keychain sharing would be for several apps | nothing |
 | Camera, for the pairing code | no | `NSCameraUsageDescription`: comes with pairing |
 | The name of the device | no. The person types it; we don't ask for Apple's device name entitlement (K2) | nothing |
-| Face ID (planned) | no | `NSFaceIDUsageDescription`, with that step |
+| Face ID | not used: the owner decided against it (K47) | nothing |
 | Bluetooth while the app is open (planned) | no. No background mode | `NSBluetoothAlwaysUsageDescription`, with that step |
 
 If a step turns out to need one, it is written here and agreed first.
@@ -46,9 +46,9 @@ The version is the tag. The build number is the time in UTC, so it always grows,
 | Step | State |
 |---|---|
 | Register the App ID and the app in App Store Connect | done by the owner; Apple is processing it |
-| Create an App Store Connect API key and store `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` as secrets of the GitHub environment `release` | open. Automatic signing in CI makes certificates in Apple's cloud, for which the key may need the Admin role: to be confirmed with the first upload |
-| Answer the encryption question, or decide on `ITSAppUsesNonExemptEncryption` | open. The app uses only Apple's own encryption (TLS, CryptoKit) |
-| Add internal testers in TestFlight | open |
+| Create an App Store Connect API key and store `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` as secrets of the GitHub environment `release` | done by the owner, 2 January 2027; not used yet. Automatic signing in CI makes certificates in Apple's cloud, for which the key may need the Admin role: to be confirmed with the first upload |
+| Answer the encryption question | **answered by the owner, 2 January 2027:** nothing that needs an export document. The app uses only Apple's own encryption (TLS, CryptoKit). `ITSAppUsesNonExemptEncryption` is false in `App/Info.plist`, and CI checks it |
+| Add internal testers in TestFlight | open: the owner only, for now |
 | Privacy answers: no data collected, no tracking | open; the app's privacy manifest says the same |
 
 ## Proved and not proved
