@@ -10,10 +10,8 @@ public protocol DeviceKey: Sendable {
     func sign(_ bytes: Data) throws -> Data
 }
 
-/// Makes the two keys of handoff section 4.2, new ones for every pairing.
+/// Makes the login key of handoff section 4.2, a new one for every pairing. The Face ID key isn't used (kit issue K47).
 public protocol KeyMaker: Sendable {
     func loginKey() throws -> any DeviceKey
-    /// Nil on a device without Face ID.
-    func faceKey() throws -> (any DeviceKey)?
     func loginKey(from stored: Data) throws -> any DeviceKey
 }

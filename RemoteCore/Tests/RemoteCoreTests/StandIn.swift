@@ -56,7 +56,6 @@
 
     struct SoftwareKeys: KeyMaker {
         func loginKey() throws -> any DeviceKey { SoftwareKey(signer: .init()) }
-        func faceKey() throws -> (any DeviceKey)? { SoftwareKey(signer: .init()) }
         func loginKey(from stored: Data) throws -> any DeviceKey { SoftwareKey(signer: try .init(rawRepresentation: stored)) }
     }
 #endif

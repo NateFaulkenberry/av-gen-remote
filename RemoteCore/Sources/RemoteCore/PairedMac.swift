@@ -9,6 +9,6 @@ public struct PairedMac: Codable, Equatable, Identifiable, Sendable {
     public let device: String
     public let fingerprint: Data
     public var hosts: [String], port: UInt16
-    public let loginKey: Data, faceKey: Data?
+    public let loginKey: Data
     public var lastUsed: Date?
 }

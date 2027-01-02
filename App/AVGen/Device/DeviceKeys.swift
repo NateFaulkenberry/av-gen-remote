@@ -1,5 +1,5 @@
 import CryptoKit
-import LocalAuthentication
+import Foundation
 import RemoteCore
 import Security
 
@@ -14,7 +14,6 @@ import Security
         }
 
         func loginKey() throws -> any DeviceKey { Key(signer: .init()) }
-        func faceKey() throws -> (any DeviceKey)? { Key(signer: .init()) }
         func loginKey(from stored: Data) throws -> any DeviceKey { Key(signer: try .init(rawRepresentation: stored)) }
     }
 #else
@@ -29,13 +28,6 @@ import Security
 
         /// Usable while the device is unlocked. Nobody is asked.
         func loginKey() throws -> any DeviceKey { try make(kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .privateKeyUsage) }
-
-        /// Every signature asks for Face ID. It stops working when the faces on the device change.
-        func faceKey() throws -> (any DeviceKey)? {
-            let context = LAContext()
-            guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil), context.biometryType == .faceID else { return nil }
-            return try make(kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, [.privateKeyUsage, .biometryCurrentSet])
-        }
 
         func loginKey(from stored: Data) throws -> any DeviceKey { Key(signer: try .init(dataRepresentation: stored)) }
 
