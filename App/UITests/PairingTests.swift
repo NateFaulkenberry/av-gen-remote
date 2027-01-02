@@ -218,8 +218,7 @@ final class PairingTests: AppTest {
     }
 
     func testScanningInTheDark() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         app.resetAuthorizationStatus(for: .camera)
         launch()
         picture("No Mac yet, dark")

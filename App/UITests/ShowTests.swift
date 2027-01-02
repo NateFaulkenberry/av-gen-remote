@@ -42,8 +42,7 @@ final class ShowTests: AppTest {
     }
 
     func testNotReadyAndUnsaved() async throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         let mac = try await StandIn("--allow", "--on", "show")
         pair(mac)
         for command in ["unsaved on", "display off", "agent on"] { try await mac.type(command) }

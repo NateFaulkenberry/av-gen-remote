@@ -50,8 +50,7 @@ final class PermissionTests: AppTest {
     }
 
     func testThePlannedPagesWithTheLargestTextInTheDark() async throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         let mac = try await StandIn("--allow")
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         defer { app.launchArguments = [] }

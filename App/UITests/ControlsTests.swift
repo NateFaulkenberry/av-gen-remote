@@ -46,8 +46,7 @@ final class ControlsTests: AppTest {
     }
 
     func testWhyTheControlsAreGray() async throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         let mac = try await StandIn("--allow")
         openControls(mac)
         try await mac.type("hold ctl_2")

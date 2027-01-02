@@ -4,11 +4,15 @@ import XCTest
 @MainActor
 class AppTest: XCTestCase {
     let app = XCUIApplication()
+    /// The app alone. In the dark the whole simulator makes its wallpapers anew, and GitHub's small machines stand still meanwhile.
+    var isDark = false
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
     override func setUp() async throws {
         continueAfterFailure = false
+        // First, because on the iPad Apple's tab bar sometimes never comes to rest after a turn, and the tool would wait for it.
+        app.terminate()
         // A test that failed in the dark never got to turn the light on again.
         XCUIDevice.shared.appearance = .light
         XCUIDevice.shared.orientation = .portrait
@@ -30,6 +34,7 @@ class AppTest: XCTestCase {
     func launch(clipboard: String = "") {
         app.terminate()
         app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard]
+        if isDark { app.launchEnvironment["AVGEN_DARK"] = "1" }
         app.launch()
         see("No Mac yet")
     }

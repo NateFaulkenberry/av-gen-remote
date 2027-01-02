@@ -28,6 +28,10 @@ struct AVGenApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
+            #if DEBUG
+                // For UI tests: dark without the rest of the simulator.
+                .preferredColorScheme(ProcessInfo.processInfo.environment["AVGEN_DARK"] == nil ? nil : .dark)
+            #endif
                 .onChange(of: phase, initial: true) { _, new in
                     switch new {
                     case .active: model.becameActive()
