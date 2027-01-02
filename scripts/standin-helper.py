@@ -2,7 +2,7 @@
 """Starts stand-ins for the UI tests, because a test in the simulator can't start a Mac program.
 
 Test equipment, never part of the app. It listens on 127.0.0.1 only and runs nothing but the kit's stand-in.
-POST /start {"args": [...]}            -> {"id": 1, "code": "avgen-remote:..."}
+POST /start {"args": [...]}            -> {"id": 1, "code": "avgen-remote:..."}, or 404 when it doesn't start in 50 seconds
 POST /type  {"id": 1, "text": "allow"}
 POST /wait  {"id": 1, "start": "ASK "} -> {"line": "..."}, or 404 when it doesn't come in 15 seconds
 POST /stop  {"id": 1}
@@ -54,7 +54,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/start":
             one = StandIn([str(a) for a in asked.get("args", [])])
             running[one.process.pid] = one
-            answer = {"id": one.process.pid, "code": (one.wait("CODE ") or "")[5:]}
+            line = one.wait("CODE ", 50)  # GitHub's machines are slow at times
+            answer = None if line is None else {"id": one.process.pid, "code": line[5:]}
         elif (one := running.get(asked.get("id"))) is None:
             answer = None
         elif self.path == "/type":
