@@ -59,4 +59,20 @@
         func faceKey() throws -> (any DeviceKey)? { SoftwareKey(signer: .init()) }
         func loginKey(from stored: Data) throws -> any DeviceKey { SoftwareKey(signer: try .init(rawRepresentation: stored)) }
     }
+
+    /// A face that says yes, unless a test wants something else.
+    final class SoftwareFace: FaceSigner {
+        enum Mood: Sendable { case yes, no, changed, wrongKey }
+        let mood = Mutex(Mood.yes)
+        func sign(_ bytes: Data, with stored: Data) async throws(FaceFault) -> Data {
+            switch mood.withLock({ $0 }) {
+            case .no: throw .canceled
+            case .changed: throw .keyIsGone
+            case .wrongKey: return (try? P256.Signing.PrivateKey().signature(for: bytes).derRepresentation) ?? Data()
+            case .yes:
+                guard let key = try? P256.Signing.PrivateKey(rawRepresentation: stored), let signature = try? key.signature(for: bytes) else { throw .keyIsGone }
+                return signature.derRepresentation
+            }
+        }
+    }
 #endif

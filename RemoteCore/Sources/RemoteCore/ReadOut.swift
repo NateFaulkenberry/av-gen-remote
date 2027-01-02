@@ -45,6 +45,12 @@ public struct ReadOut: Equatable, Sendable {
     public private(set) var controls: [Control] = []
     public private(set) var states: [Named] = []
     public private(set) var presets: [Named] = []
+    /// Only while writing is open.
+    public private(set) var conversation: Conversation?
+    /// The Mac's clock when writing locks itself, in milliseconds.
+    public private(set) var writingEnds: Int?
+    /// How many messages wait for a yes. The screen shows a dot and never the number.
+    public private(set) var messagesWaiting = 0
 
     /// Why nothing can be moved for now.
     public enum Wait: String, Sendable { case agentWorking = "agent_working", takePlaying = "take_playing" }
@@ -101,6 +107,9 @@ public struct ReadOut: Equatable, Sendable {
         states = Named.all(parts["project"]?["states"])
         presets = Named.all(parts["project"]?["presets"])
         transport = parts["transport"].flatMap(Transport.init)
+        conversation = parts["conversation"].map(Conversation.init)
+        writingEnds = parts["access"]?["prompt_open_until"]?.int
+        messagesWaiting = parts["messages"]?["waiting"]?.int ?? 0
     }
 }
 
