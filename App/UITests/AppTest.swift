@@ -1,3 +1,4 @@
+import Synchronization
 import XCTest
 
 /// What the tests of every page do.
@@ -92,14 +93,21 @@ class AppTest: XCTestCase {
         let open = app.buttons["Studio Mac, show all Macs"]
         if open.waitForExistence(timeout: 40) { return }
         // On GitHub the stand-in sometimes says nothing for a minute. What it is doing meanwhile goes with the result.
-        let look = Task.detached { try await mac.look() }
-        addTeardownBlock { @MainActor in
-            let seen = XCTAttachment(string: await (try? look.value) ?? "The helper didn't answer")
-            seen.name = "The stand-in while pairing"
-            seen.lifetime = .keepAlways
-            self.add(seen)
+        let seen = Mutex<String?>(nil)
+        Task.detached {
+            let text = await (try? mac.look()) ?? "The helper didn't answer"
+            seen.withLock { $0 = text }
         }
         // The app itself gives up after 70 seconds.
-        XCTAssertTrue(open.waitForExistence(timeout: 40), "No connection")
+        if open.waitForExistence(timeout: 40) { return }
+        picture("No connection")
+        // Here and not in a teardown block: XCTest waits for that one for ever when the test was ended by a failure.
+        let end = ContinuousClock.now + .seconds(70)
+        while seen.withLock({ $0 }) == nil, ContinuousClock.now < end { RunLoop.current.run(until: .now + 0.25) }
+        let text = XCTAttachment(string: seen.withLock { $0 } ?? "The helper didn't answer in time")
+        text.name = "The stand-in while pairing"
+        text.lifetime = .keepAlways
+        add(text)
+        XCTFail("No connection")
     }
 }
