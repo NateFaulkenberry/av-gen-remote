@@ -55,8 +55,8 @@ final class ShowTests: AppTest {
         await see("Projection", is: "Studio Display not found")
         XCTAssertFalse(app.buttons["Hold to start projection"].isEnabled)
         app.buttons["Start show…"].tap()
-        XCTAssertTrue(element("Orchestrator").waitForExistence(timeout: 10))
-        await see("Orchestrator", is: "Working, not ready")
+        // One of the pages has the same name.
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Orchestrator' AND value == 'Working, not ready'")).firstMatch.waitForExistence(timeout: 10))
         // The page behind the sheet has the same name in its header.
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Night Harbor' AND value == 'Unsaved, warning'")).firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.switches["Save Night Harbor first"].exists)
@@ -107,14 +107,28 @@ final class ShowTests: AppTest {
         finger.press(forDuration: 0.05, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .fast, thenHoldForDuration: 1.5)
         await see("Projection", is: "Off")
         app.swipeDown()
-        finger.press(forDuration: 0.4, thenDragTo: finger.withOffset(CGVector(dx: 4, dy: -16)), withVelocity: .slow, thenHoldForDuration: 1.5)
+        let before = element("Projection").frame.minY
+        finger.press(forDuration: 0.4, thenDragTo: finger.withOffset(CGVector(dx: 4, dy: -40)), withVelocity: .slow, thenHoldForDuration: 1.5)
         await see("Projection", is: "Studio Display")
+        XCTAssertEqual(element("Projection").frame.minY, before, accuracy: 1, "The page moved during the hold")
         // The button it held is gone. The page moves again all the same. On the iPad all of it fits.
         if this == "iPhone" {
-            let before = element("Projection").frame.minY
             app.swipeUp()
             XCTAssertLessThan(element("Projection").frame.minY, before - 20, "The page is stuck")
         }
+        try await mac.stop()
+    }
+
+    /// Whoever changes their mind slides off the button.
+    func testAFingerThatLeavesTheButton() async throws {
+        let mac = try await StandIn("--allow", "--on", "show")
+        pair(mac)
+        let button = app.buttons["Hold to start projection"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        let finger = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        finger.press(forDuration: 0.4, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: 120)), withVelocity: .fast, thenHoldForDuration: 1.5)
+        XCTAssertFalse(app.buttons["Hold to stop projection"].waitForExistence(timeout: 2))
+        await see("Projection", is: "Off")
         try await mac.stop()
     }
 

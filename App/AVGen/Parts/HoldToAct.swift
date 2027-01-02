@@ -9,8 +9,11 @@ struct HoldToAct: View {
     let question: String, yes: String
     var look = Look.plain
     let seconds: Double
+    /// The finger is down or up again.
+    var held: (Bool) -> Void = { _ in }
     let action: () -> Void
 
+    @State private var size = CGSize.zero
     @State private var isDown = false
     @State private var isFull = false
     @State private var hold: Task<Void, Never>?
@@ -47,7 +50,8 @@ struct HoldToAct: View {
             }
             .overlay { if look == .plain { shape.stroke(Color.avgen.border) } }
             .contentShape(shape)
-            .gesture(HoldTouch(isOn: isEnabled, stillsThePage: true, down: begin, up: stop))
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            .gesture(HoldTouch(isOn: isEnabled, stillsThePage: true, size: size, down: begin, up: stop))
             .old(!isEnabled)
             .sensoryFeedback(.impact(weight: .light), trigger: starts)
             .sensoryFeedback(.impact(weight: .heavy), trigger: ends)
@@ -62,14 +66,15 @@ struct HoldToAct: View {
 
     private func begin() {
         isDown = true
+        held(true)
         starts += 1
         withAnimation(.linear(duration: seconds)) { isFull = true }
         hold = Task {
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             ends += 1
-            stop()
             action()
+            stop()
         }
     }
 
@@ -78,6 +83,7 @@ struct HoldToAct: View {
         hold = nil
         guard isDown else { return }
         isDown = false
+        held(false)
         withAnimation(.easeOut(duration: 0.15)) { isFull = false }
     }
 }

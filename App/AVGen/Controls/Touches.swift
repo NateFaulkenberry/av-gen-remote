@@ -47,16 +47,28 @@ struct HoldTouch: UIGestureRecognizerRepresentable {
     let isOn: Bool
     /// The page stands still once the finger has rested for a moment, because no finger stays on one point.
     var stillsThePage = false
+    /// Of the button. A finger that leaves it lets go.
+    var size = CGSize.zero
     let down: () -> Void, up: () -> Void
 
     @MainActor final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         private var still: Task<Void, Never>?
         private var stopped: [UIScrollView] = []
+        /// Under the finger when it touched.
+        private var pages: [UIScrollView] = []
         /// In the window, because the page may move under the finger.
         private var start = CGPoint.zero
         private var rests = false
 
-        func hold(_ pages: [UIScrollView], from point: CGPoint) {
+        var isScrolling: Bool { pages.contains(where: \.isDragging) }
+
+        /// SwiftUI puts the recognizer on the whole screen, so the pages aren't above its view. They are above what was touched.
+        func findPages(_ press: UIGestureRecognizer) {
+            let touched = press.view?.hitTest(press.location(in: press.view), with: nil)
+            pages = sequence(first: touched, next: { $0?.superview }).compactMap { $0 as? UIScrollView }
+        }
+
+        func hold(from point: CGPoint) {
             start = point
             rests = false
             still = Task {
@@ -98,11 +110,12 @@ struct HoldTouch: UIGestureRecognizerRepresentable {
     func handleUIGestureRecognizerAction(_ press: UILongPressGestureRecognizer, context: Context) {
         switch press.state {
         case .began:
-            if stillsThePage { context.coordinator.hold(pages(around: press.view), from: press.location(in: nil)) }
+            context.coordinator.findPages(press)
+            if stillsThePage { context.coordinator.hold(from: press.location(in: nil)) }
             down()
         case .changed:
-            let left = stillsThePage && (context.coordinator.swiped(to: press.location(in: nil)) || !isOver(press))
-            if left || pages(around: press.view).contains(where: \.isDragging) {
+            let left = stillsThePage && (context.coordinator.swiped(to: press.location(in: nil)) || !isOver(context.converter.localLocation))
+            if left || context.coordinator.isScrolling {
                 context.coordinator.letGo()
                 up()
             }
@@ -114,11 +127,7 @@ struct HoldTouch: UIGestureRecognizerRepresentable {
     }
 
     /// Over the button, or next to it: a finger is broad.
-    private func isOver(_ press: UIGestureRecognizer) -> Bool {
-        press.view?.bounds.insetBy(dx: -24, dy: -24).contains(press.location(in: press.view)) ?? false
-    }
-
-    private func pages(around view: UIView?) -> [UIScrollView] {
-        sequence(first: view, next: { $0?.superview }).compactMap { $0 as? UIScrollView }
+    private func isOver(_ point: CGPoint) -> Bool {
+        CGRect(origin: .zero, size: size).insetBy(dx: -24, dy: -24).contains(point)
     }
 }
