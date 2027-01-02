@@ -192,9 +192,9 @@ final class PairingTests: AppTest {
         settings.terminate()
         defer { settings.terminate() }
         func row(_ name: String) -> XCUIElement { settings.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch }
-        // Right after an install, Settings may open the page before it knows the app's entries.
+        // Right after an install, Settings may open the app's page before it knows its entries. Without that page there is no use in trying again.
         var knowsTheApp = false, isThere = false
-        for again in 1 ... 5 where !isThere && (again <= 2 || knowsTheApp) {
+        for again in 1 ... 5 where !isThere && (again == 1 || knowsTheApp) {
             app.activate()
             app.buttons["Open Settings"].tap()
             // Once closed, Settings doesn't always come up again, and to look at it then counts as a failure.
