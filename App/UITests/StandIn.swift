@@ -18,6 +18,12 @@ struct StandIn {
     func wait(_ start: String) async throws { _ = try await Self.ask("wait", ["id": id, "start": start]) }
     func stop() async throws { _ = try await Self.ask("stop", ["id": id]) }
 
+    /// What it is doing, for when it doesn't answer.
+    func look() async throws -> String {
+        struct Seen: Decodable { let text: String }
+        return try await JSONDecoder().decode(Seen.self, from: Self.ask("look", ["id": id])).text
+    }
+
     private static func ask(_ what: String, _ body: [String: Any]) async throws -> Data {
         guard let port = ProcessInfo.processInfo.environment["STANDIN_PORT"], let url = URL(string: "http://127.0.0.1:\(port)/\(what)") else {
             throw Failure(what: "Run the tests with scripts/test-app.sh, which starts the helper for the stand-in.")
