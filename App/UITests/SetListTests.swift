@@ -38,8 +38,7 @@ final class SetListTests: AppTest {
     }
 
     func testUnsavedChanges() async throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         let mac = try await StandIn("--allow")
         openSetList(mac)
         try await mac.type("unsaved on")

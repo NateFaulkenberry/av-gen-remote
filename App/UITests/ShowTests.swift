@@ -15,7 +15,7 @@ final class ShowTests: AppTest {
         XCTAssertEqual(element("Display").value as? String, "Studio Display, ready")
         picture("Everything is ready")
         tap("Start")
-        XCTAssertTrue(element("Show on").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Show on"))
         XCTAssertFalse(app.buttons["Studio Mac, show all Macs"].exists)
 
         await see("Projection", is: "Off")
@@ -42,8 +42,7 @@ final class ShowTests: AppTest {
     }
 
     func testNotReadyAndUnsaved() async throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         let mac = try await StandIn("--allow", "--on", "show")
         pair(mac)
         for command in ["unsaved on", "display off", "agent on"] { try await mac.type(command) }
@@ -51,9 +50,9 @@ final class ShowTests: AppTest {
         XCTAssertFalse(app.buttons["Start projection"].isEnabled)
         app.buttons["Start show…"].tap()
         // One of the pages has the same name.
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Orchestrator' AND value == 'Working, not ready'")).firstMatch.waitForExistence(timeout: 10))
+        await see("Orchestrator", is: "Working, not ready")
         // The page behind the sheet has the same name in its header.
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Night Harbor' AND value == 'Unsaved, warning'")).firstMatch.waitForExistence(timeout: 10))
+        await see("Night Harbor", is: "Unsaved, warning")
         XCTAssertTrue(app.switches["Save Night Harbor first"].exists)
         XCTAssertFalse(app.buttons["Start"].isEnabled)
         picture("Not ready, dark")
@@ -71,7 +70,7 @@ final class ShowTests: AppTest {
         tap("Start")
         XCTAssertTrue(app.buttons["Saving"].waitForExistence(timeout: 3))
         picture("Saving, dark")
-        XCTAssertTrue(element("Show on").waitForExistence(timeout: 15))
+        XCTAssertTrue(isThere("Show on"))
         picture("The show is on, dark")
         try await mac.type("unsaved on")
         open("Set list")
@@ -121,7 +120,7 @@ final class ShowTests: AppTest {
         for _ in 0 ..< 6 where !begin.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(begin.isHittable)
         begin.tap()
-        XCTAssertTrue(element("Show on").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Show on"))
         picture("The show is on, largest text")
         try await mac.stop()
     }

@@ -6,7 +6,7 @@ final class ControlsTests: AppTest {
     private func openControls(_ mac: StandIn) {
         pair(mac)
         open("Controls")
-        XCTAssertTrue(element("Glow").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Glow"))
     }
 
     private func drag(_ name: String, from start: Double, by part: Double) {
@@ -46,8 +46,7 @@ final class ControlsTests: AppTest {
     }
 
     func testWhyTheControlsAreGray() async throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         let mac = try await StandIn("--allow")
         openControls(mac)
         try await mac.type("hold ctl_2")
@@ -75,7 +74,7 @@ final class ControlsTests: AppTest {
         XCTAssertFalse(element("Position").exists)
         picture("Control is off, dark")
         try await mac.type("permission control on")
-        XCTAssertTrue(element("Glow").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Glow"))
         try await mac.type("mac next")
         see("No controls in this project")
         picture("No controls, dark")

@@ -5,6 +5,7 @@ Test equipment, never part of the app. It listens on 127.0.0.1 only and runs not
 POST /start {"args": [...]}            -> {"id": 1, "code": "avgen-remote:..."}, or 404 when it doesn't start in 50 seconds
 POST /type  {"id": 1, "text": "allow"}
 POST /wait  {"id": 1, "start": "ASK "} -> {"line": "..."}, or 404 when it doesn't come in 15 seconds
+POST /look  {"id": 1}                 -> {"text": "..."}: what it is doing, and what the computer is busy with
 POST /stop  {"id": 1}
 """
 import json
@@ -35,6 +36,15 @@ class StandIn:
         self.process.stdin.write(text + "\n")
         self.process.stdin.flush()
 
+    def look(self):
+        def ask(*command):
+            try:
+                return subprocess.run(command, capture_output=True, text=True, timeout=40).stdout
+            except (OSError, subprocess.TimeoutExpired) as error:
+                return f"{command[0]}: {error}\n"
+        busiest = "\n".join(ask("ps", "-Aro", "pid,pcpu,stat,etime,comm").splitlines()[:16])
+        return f"ended: {self.process.poll()}\n{busiest}\n{ask('sample', str(self.process.pid), '2', '-mayDie')}"
+
     def wait(self, start, seconds=15):
         end = time.monotonic() + seconds
         while (left := end - time.monotonic()) > 0:
@@ -63,6 +73,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/wait":
             line = one.wait(asked["start"])
             answer = None if line is None else {"line": line}
+        elif self.path == "/look":
+            answer = {"text": one.look()}
         elif self.path == "/stop":
             running.pop(asked["id"]).process.terminate()
         else:

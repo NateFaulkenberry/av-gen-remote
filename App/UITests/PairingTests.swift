@@ -192,13 +192,16 @@ final class PairingTests: AppTest {
         settings.terminate()
         defer { settings.terminate() }
         func row(_ name: String) -> XCUIElement { settings.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch }
-        // Right after an install, Settings may open the page before it knows the app's entries.
+        // Right after an install, Settings may open the app's page before it knows its entries. Without that page there is no use in trying again.
         var knowsTheApp = false, isThere = false
-        for again in 1 ... 5 where !isThere && (again <= 2 || knowsTheApp) {
+        for again in 1 ... 5 where !isThere && (again == 1 || knowsTheApp) {
             app.activate()
             app.buttons["Open Settings"].tap()
-            isThere = row("Licenses").waitForExistence(timeout: 10)
-            knowsTheApp = knowsTheApp || settings.navigationBars["AV Gen"].exists
+            // Once closed, Settings doesn't always come up again, and to look at it then counts as a failure.
+            let isOpen = settings.wait(for: .runningForeground, timeout: 20)
+            XCTAssertTrue(isOpen || again > 1, "Open Settings doesn't open it")
+            isThere = isOpen && row("Licenses").waitForExistence(timeout: 10)
+            knowsTheApp = knowsTheApp || isOpen && settings.navigationBars["AV Gen"].exists
             if !isThere {
                 print("No licenses yet, \(again)")
                 settings.terminate()
@@ -218,8 +221,7 @@ final class PairingTests: AppTest {
     }
 
     func testScanningInTheDark() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        isDark = true
         app.resetAuthorizationStatus(for: .camera)
         launch()
         picture("No Mac yet, dark")

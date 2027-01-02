@@ -4,11 +4,15 @@ import XCTest
 @MainActor
 class AppTest: XCTestCase {
     let app = XCUIApplication()
+    /// The app alone. In the dark the whole simulator makes its wallpapers anew, and GitHub's small machines stand still meanwhile.
+    var isDark = false
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     var this: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
     override func setUp() async throws {
         continueAfterFailure = false
+        // First, because on the iPad Apple's tab bar sometimes never comes to rest after a turn, and the tool would wait for it.
+        app.terminate()
         // A test that failed in the dark never got to turn the light on again.
         XCUIDevice.shared.appearance = .light
         XCUIDevice.shared.orientation = .portrait
@@ -17,11 +21,35 @@ class AppTest: XCTestCase {
     /// Whatever kind the system takes it for.
     func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
 
-    /// Until its value is so. On GitHub's machines one look at the page can take half a minute.
+    /// Until a part with this name has this value. The page is fetched whole and searched here: to look for a name among parts of any kind,
+    /// the tool asks the app about each part by itself, thousands of times, and GitHub's machines are too slow for that.
     func see(_ name: String, is value: String, _ line: UInt = #line) async {
-        let element = element(name)
-        let result = await XCTWaiter().fulfillment(of: [expectation(for: NSPredicate { _, _ in element.exists && element.value as? String == value }, evaluatedWith: nil)], timeout: 60)
-        XCTAssertEqual(result, .completed, "\(name) is \(element.exists ? element.value ?? "nothing" : "not there"), not \(value)", line: line)
+        var found: [String] = []
+        let isSo = soon {
+            found = self.parts(name).map { $0.value as? String ?? "nothing" }
+            return found.contains(value)
+        }
+        XCTAssertTrue(isSo, "\(name) is \(found.isEmpty ? "not there" : found.joined(separator: " and ")), not \(value)", line: line)
+    }
+
+    /// Whether a part of any kind with this name comes.
+    func isThere(_ name: String) -> Bool { soon { !self.parts(name).isEmpty } }
+
+    private func soon(_ isSo: () -> Bool) -> Bool {
+        let end = ContinuousClock.now + .seconds(60)
+        repeat {
+            if isSo() { return true }
+            RunLoop.current.run(until: .now + 0.25)
+        } while ContinuousClock.now < end
+        return false
+    }
+
+    private func parts(_ name: String) -> [any XCUIElementSnapshot] { parts().filter { $0.label == name || $0.identifier == name } }
+
+    /// Everything on the page, in the order of the page. Empty while the app doesn't answer.
+    private func parts() -> [any XCUIElementSnapshot] {
+        func all(_ part: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] { [part] + part.children.flatMap(all) }
+        return (try? app.snapshot()).map(all) ?? []
     }
 
     // MARK: Steps
@@ -30,12 +58,13 @@ class AppTest: XCTestCase {
     func launch(clipboard: String = "") {
         app.terminate()
         app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard]
+        if isDark { app.launchEnvironment["AVGEN_DARK"] = "1" }
         app.launch()
         see("No Mac yet")
     }
 
     func see(_ text: String, _ line: UInt = #line) {
-        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 20), "\(text) isn't there", line: line)
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 60), "\(text) isn't there", line: line)
     }
 
     /// In a wide window everything is there at once, without tabs.
@@ -60,6 +89,17 @@ class AppTest: XCTestCase {
 
     func pair(_ mac: StandIn) {
         paste(mac.code)
-        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 60)) // GitHub's machines are slow at times
+        let open = app.buttons["Studio Mac, show all Macs"]
+        if open.waitForExistence(timeout: 40) { return }
+        // On GitHub the stand-in sometimes says nothing for a minute. What it is doing meanwhile goes with the result.
+        let look = Task.detached { try await mac.look() }
+        addTeardownBlock { @MainActor in
+            let seen = XCTAttachment(string: await (try? look.value) ?? "The helper didn't answer")
+            seen.name = "The stand-in while pairing"
+            seen.lifetime = .keepAlways
+            self.add(seen)
+        }
+        // The app itself gives up after 70 seconds.
+        XCTAssertTrue(open.waitForExistence(timeout: 40), "No connection")
     }
 }
