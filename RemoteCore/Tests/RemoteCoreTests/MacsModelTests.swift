@@ -615,12 +615,26 @@ import Testing
     @Test func theMacLooksAgainBeforeTheTicketIsOver() async {
         let model = await withShowStart()
         answerTheLook("one")
-        await until { model.showStart?.check?.ticket == "one" && sleeper.last.withLock { $0 } == .milliseconds(13500) && sleeper.sleeps }
+        await until { model.showStart?.check?.ticket == "one" && sleeper.last.withLock { $0 } == .milliseconds(12500) && sleeper.sleeps }
         sleeper.wake()
         await until { commands().count == 2 }
         answerTheLook("two")
         await until { model.showStart?.check?.ticket == "two" }
         #expect(commands().map { $0["name"]?.string } == ["show.prepare", "show.prepare"])
+    }
+
+    /// A new ticket needs a hold of its own, so it doesn't come while a finger is down.
+    @Test(arguments: [true, false]) func itDoesntLookAgainDuringAHold(_ isHeldToTheEnd: Bool) async {
+        let model = await withShowStart()
+        answerTheLook("one")
+        await until { model.showStart?.check?.ticket == "one" && sleeper.last.withLock { $0 } == .milliseconds(12500) && sleeper.sleeps }
+        model.holdShowStart(true)
+        sleeper.wake()
+        await until { model.lookWaits }
+        #expect(commands().count == 1 && model.showStart?.check?.ticket == "one")
+        if isHeldToTheEnd { model.startShow() }
+        model.holdShowStart(false)
+        #expect(commands().last?["name"] == (isHeldToTheEnd ? "show.start" : "show.prepare") && commands().count == 2)
     }
 
     @Test func aTicketThatRanOut() async {

@@ -103,7 +103,7 @@ struct ShowSheet: View {
                 Button(start.isSaving ? "Saving" : "Starting") {}.buttonStyle(AVGenButton(isPrimary: true, height: 54)).disabled(true)
             } else {
                 // Each answer needs a hold of its own.
-                HoldToAct(title: "Hold to start", question: "Start the show?", yes: "Start show", look: .primary, seconds: 1, action: model.startShow)
+                HoldToAct(title: "Hold to start", question: "Start the show?", yes: "Start show", look: .primary, seconds: 1, held: model.holdShowStart, action: model.startShow)
                     .id(check.ticket).disabled(!check.isReady || !model.canOpenShowStart)
             }
         } else if start.why != nil {

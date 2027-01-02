@@ -68,14 +68,24 @@ struct PermissionOff: View {
     let name: String, symbol: String, kind: DeviceKind
 
     var body: some View {
+        WordsPage(symbol: symbol, title: "\"\(name)\" is off", text: "Turn it on for this \(kind.name(typed: "")) at the Mac, in Settings, Remote access.")
+    }
+}
+
+/// A page with nothing but its words, in the middle.
+struct WordsPage: View {
+    let symbol: String, title: String, text: String
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
         CenteredPage {
             Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(Color.avgen.textMuted).accessibilityHidden(true)
             VStack(spacing: AVGenSpace.card) {
-                PageTitle("\"\(name)\" is off")
-                Text("Turn it on for this \(kind.name(typed: "")) at the Mac, in Settings, Remote access.")
-                    .foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                PageTitle(title)
+                // At the largest sizes the words need all the room there is, or they break.
+                Text(text).foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: textSize.isAccessibilitySize ? nil : 300)
             }
-            .frame(maxWidth: 300)
         }
     }
 }

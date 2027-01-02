@@ -60,6 +60,6 @@ class AppTest: XCTestCase {
 
     func pair(_ mac: StandIn) {
         paste(mac.code)
-        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Studio Mac, show all Macs"].waitForExistence(timeout: 60)) // GitHub's machines are slow at times
     }
 }

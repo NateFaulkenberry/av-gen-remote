@@ -3,7 +3,7 @@ import SwiftUI
 
 /// An open connection: the header, the pages in their tabs or side by side, and the transport under them.
 struct ConnectedView: View {
-    private enum Page { case show, controls, setList }
+    private enum Page { case show, controls, setList, orchestrator, messages }
 
     let model: MacsModel
     /// Kept while the window is wide, for when it is narrow again.
@@ -21,12 +21,20 @@ struct ConnectedView: View {
             switch arrangement {
             case nil: Color.clear
             case .tabs: tabs
-            case let arrangement?: ColumnsPage(model: model, arrangement: arrangement).background(Color.avgen.panel.ignoresSafeArea())
+            case let arrangement?:
+                Group {
+                    switch page {
+                    case .show, .controls, .setList: ColumnsPage(model: model, arrangement: arrangement)
+                    case .orchestrator: PlannedPage(model: model, kind: .orchestrator)
+                    case .messages: PlannedPage(model: model, kind: .messages)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.avgen.panel.ignoresSafeArea())
             }
         }
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onChange(of: arrangement != nil && (arrangement != .tabs || page == .show), initial: true) { model.showMeters($1) }
+        .onChange(of: showsMeters, initial: true) { model.showMeters($1) }
         .onDisappear { model.showMeters(false) }
         // Here and not on the cards, so that a sheet stays when the iPad is turned.
         .sheet(isPresented: Binding { model.showStart != nil } set: { if !$0 { model.closeShowStart() } }) { ShowSheet(model: model) }
@@ -39,11 +47,26 @@ struct ConnectedView: View {
     /// Nil until the window's width is known.
     private var arrangement: Arrangement? { width.map { Arrangement(width: $0, hasLargestText: textSize.isAccessibilitySize) } }
 
+    /// Whether the Mac's name stands beside the project's and not under it.
+    private var isBeside: Bool { (width ?? 0) >= 900 && !textSize.isAccessibilitySize }
+    private var isWide: Bool { arrangement != nil && arrangement != .tabs }
+    private var showsMeters: Bool { arrangement != nil && (page == .show || isWide && wide.wrappedValue == 0) }
+
+    /// Show, controls and set list are one page in a wide window.
+    private var wide: Binding<Int> {
+        Binding { page == .orchestrator ? 1 : page == .messages ? 2 : 0 } set: { page = [.show, .orchestrator, .messages][$0] }
+    }
+
+    private var pageSwitch: some View { PageSwitch(names: ["Perform", "Orchestrator", "Messages"], chosen: wide) }
+
     private var tabs: some View {
         TabView(selection: $page) {
-            Tab("Show", systemImage: "dot.radiowaves.left.and.right", value: .show) { tab(ShowPage(model: model)) }
-            Tab("Controls", systemImage: "slider.horizontal.3", value: .controls) { tab(ControlsPage(model: model)) }
-            Tab("Set list", systemImage: "music.note.list", value: .setList) { tab(SetListPage(model: model)) }
+            Tab(value: Page.show) { tab(ShowPage(model: model)) } label: { TabLabel(name: "Show", symbol: "dot.radiowaves.left.and.right") }
+            Tab(value: Page.controls) { tab(ControlsPage(model: model)) } label: { TabLabel(name: "Controls", symbol: "slider.horizontal.3") }
+            Tab(value: Page.setList) { tab(SetListPage(model: model)) } label: { TabLabel(name: "Set list", symbol: "music.note.list") }
+            // The transport is only on the first three (section 2).
+            Tab(value: Page.orchestrator) { PlannedPage(model: model, kind: .orchestrator).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Orchestrator", symbol: "sparkles") }
+            Tab(value: Page.messages) { PlannedPage(model: model, kind: .messages).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Messages", symbol: "message") }
         }
         .tint(Color.avgen.accent)
         // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
@@ -64,18 +87,20 @@ struct ConnectedView: View {
                 project
                 link
                 below
+                if isWide { pageSwitch.padding(.bottom, AVGenSpace.group) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(alignment: .top) {
                 // Beside the name where there is room, as drawn.
-                let layout = (width ?? 0) >= 900 ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AVGenSpace.inset)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                let layout = isBeside ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AVGenSpace.inset)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                 layout {
                     project
                     below
                 }
-                Spacer()
-                link.padding(.top, AVGenSpace.grid)
+                .frame(maxWidth: .infinity, minHeight: isBeside ? PageSwitch.height : nil, alignment: .leading)
+                if isWide { pageSwitch.padding(.bottom, AVGenSpace.inset) }
+                link.padding(.top, isWide ? 0 : AVGenSpace.grid).frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? PageSwitch.height : nil, alignment: .trailing)
             }
         }
     }
@@ -103,7 +128,7 @@ struct ConnectedView: View {
                     .padding(.horizontal, AVGenSpace.group).padding(.vertical, 2).background(Color.avgen.live, in: .rect(cornerRadius: AVGenSpace.grid))
                 Text(time).font(.avgen.value).foregroundStyle(Color.avgen.textMuted).old(model.liveness != .live)
             }
-            .frame(minHeight: AVGenSpace.touch, alignment: .topLeading).padding(.top, AVGenSpace.grid)
+            .frame(minHeight: AVGenSpace.touch, alignment: isBeside ? .leading : .topLeading).padding(.top, isBeside ? 0 : AVGenSpace.grid)
             .accessibilityElement(children: .ignore).accessibilityLabel("Show on").accessibilityValue(time).accessibilityAddTraits(.updatesFrequently)
         }
     }
@@ -111,10 +136,17 @@ struct ConnectedView: View {
     private var macs: some View {
         Button(action: model.showList) {
             Text(mac).font(.avgen.caption).foregroundStyle(Color.avgen.textMuted).multilineTextAlignment(.leading)
-                .frame(minWidth: AVGenSpace.touch, minHeight: AVGenSpace.touch, alignment: .topLeading).padding(.top, AVGenSpace.grid).contentShape(.rect)
+                .frame(minWidth: AVGenSpace.touch, minHeight: AVGenSpace.touch, alignment: isBeside ? .leading : .topLeading).padding(.top, isBeside ? 0 : AVGenSpace.grid).contentShape(.rect)
         }
         .accessibilityLabel("\(mac), show all Macs")
     }
 
     private var mac: String { model.shown?.name ?? "" }
+}
+
+/// Outlined as drawn; the system would fill it.
+private struct TabLabel: View {
+    let name: String, symbol: String
+
+    var body: some View { Label(name, systemImage: symbol).environment(\.symbolVariants, .none) }
 }
