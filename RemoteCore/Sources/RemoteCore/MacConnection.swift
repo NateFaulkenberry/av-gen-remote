@@ -19,7 +19,11 @@ public final class MacConnection: Sendable {
         case ended(End)
     }
 
-    public enum End: Error, Equatable, Sendable { case notTheMac, localNetworkDenied, refused(String), closed }
+    public enum End: Error, Equatable, Sendable {
+        case notTheMac, localNetworkDenied, refused(String), closed
+        /// Somebody was there, but the line was cut before it was open. The next try may go well.
+        case cut
+    }
 
     private struct State {
         var open = false, ended = false, wrongMac = false
@@ -91,7 +95,7 @@ public final class MacConnection: Sendable {
         switch new {
         case .ready: opened(fingerprint)
         case .waiting(let error): if wrongMac { finish(.notTheMac) } else { wait(error, reason) }
-        case .failed(let error): finish(wrongMac ? .notTheMac : .refused("\(error)"))
+        case .failed(let error): finish(wrongMac ? .notTheMac : Self.isCut(error) ? .cut : .refused("\(error)"))
         case .cancelled: finish(.closed)
         case .setup, .preparing: break
         @unknown default: break
@@ -116,6 +120,7 @@ public final class MacConnection: Sendable {
     /// has answered the Local Network question, and goes on by itself afterward.
     private func wait(_ error: NWError, _ reason: NWPath.UnsatisfiedReason?) {
         let localNetwork = reason == .localNetworkDenied
+        if !localNetwork, Self.isCut(error) { finish(.cut); return }
         if !localNetwork, Self.isRefusal(error) { finish(.refused("\(error)")); return }
         state.withLock {
             $0.waitingFor = localNetwork ? .localNetworkDenied : .refused("\(error)")
@@ -141,9 +146,17 @@ public final class MacConnection: Sendable {
         }
     }
 
+    /// The Mac gives up on a handshake that takes too long, as on a weak network.
+    private static func isCut(_ error: NWError) -> Bool {
+        switch error {
+        case .posix(.ECONNRESET), .posix(.ECONNABORTED), .tls(errSSLClosedGraceful), .tls(errSSLClosedAbort), .tls(errSSLClosedNoNotify): true
+        default: false
+        }
+    }
+
     private static func isRefusal(_ error: NWError) -> Bool {
         switch error {
-        case .tls, .posix(.ECONNREFUSED), .posix(.ECONNRESET), .posix(.ECONNABORTED): true
+        case .tls, .posix(.ECONNREFUSED): true
         default: false
         }
     }
@@ -188,8 +201,8 @@ public final class MacConnection: Sendable {
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         // The certificate's name, dates and issuer say nothing here. Only the fingerprint from the pairing code counts.
-        sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { _, trust, done in
-            let right = publicKey(of: sec_trust_copy_ref(trust).takeRetainedValue()).flatMap(RemoteContract.fingerprint(publicKey:)) == fingerprint
+        sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { metadata, _, done in
+            let right = publicKey(from: metadata).flatMap(RemoteContract.fingerprint(publicKey:)) == fingerprint
             if !right { wrongMac.set() }
             done(right)
         }, queue)
@@ -205,8 +218,13 @@ public final class MacConnection: Sendable {
         return parameters
     }
 
-    private static func publicKey(of trust: SecTrust) -> Data? {
-        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let leaf = chain.first, let key = SecCertificateCopyKey(leaf) else { return nil }
+    /// From the Mac's own certificate, the first that it sent. TLS has the Mac prove that it holds the key to it.
+    /// Not from the trust object: to ask that for its chain makes the system judge the certificate, which means nothing here,
+    /// goes through a service of the system, and may hold up the handshake until the Mac gives up.
+    private static func publicKey(from metadata: sec_protocol_metadata_t) -> Data? {
+        var leaf: SecCertificate?
+        let isThere = sec_protocol_metadata_access_peer_certificate_chain(metadata) { if leaf == nil { leaf = sec_certificate_copy_ref($0).takeRetainedValue() } }
+        guard isThere, let leaf, let key = SecCertificateCopyKey(leaf) else { return nil }
         return SecKeyCopyExternalRepresentation(key, nil) as Data?
     }
 
@@ -225,6 +243,7 @@ private extension MacConnection.End {
         case .localNetworkDenied: "local network denied"
         case .refused: "refused"
         case .closed: "closed"
+        case .cut: "cut before it was open"
         }
     }
 }

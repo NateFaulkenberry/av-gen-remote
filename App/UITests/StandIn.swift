@@ -30,6 +30,8 @@ struct StandIn {
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        // To look takes the helper up to 80 seconds on a busy machine.
+        request.timeoutInterval = what == "look" ? 100 : 60
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure(what: "\(what) \(body)") }
