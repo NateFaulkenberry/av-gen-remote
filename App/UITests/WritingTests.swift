@@ -140,8 +140,16 @@ final class WritingTests: AppTest {
         }
         await wait(for: "Approve", enabled: true)
         picture("Messages, largest text, at the end")
+        open("Orchestrator")
+        tap("Unlock with Face ID")
+        XCTAssertTrue(element("Open for").waitForExistence(timeout: 10))
+        try await mac.type("question")
+        see("The orchestrator asks")
+        picture("Orchestrator, largest text")
         // Turned, the iPad has columns instead of tabs. The page that takes the place of the other one still hears of news.
+        // Last, because Apple's tab bar sometimes never says that it has come to rest after a turn, and then the tool waits a minute at every step.
         if this == "iPad" {
+            open("Messages")
             XCUIDevice.shared.orientation = .landscapeLeft
             XCTAssertTrue(app.buttons["Perform"].waitForExistence(timeout: 10))
             try await mac.type("message unknown")
@@ -152,13 +160,8 @@ final class WritingTests: AppTest {
             see("1 of 2")
             try await mac.type("message unknown")
             see("1 of 3")
+            app.terminate()
         }
-        open("Orchestrator")
-        tap("Unlock with Face ID")
-        XCTAssertTrue(element("Open for").waitForExistence(timeout: 10))
-        try await mac.type("question")
-        see("The orchestrator asks")
-        picture("Orchestrator, largest text")
         try await mac.stop()
     }
 
