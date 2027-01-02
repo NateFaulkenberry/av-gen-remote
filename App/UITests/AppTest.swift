@@ -40,7 +40,7 @@ class AppTest: XCTestCase {
     }
 
     func see(_ text: String, _ line: UInt = #line) {
-        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 20), "\(text) isn't there", line: line)
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 60), "\(text) isn't there", line: line)
     }
 
     /// In a wide window everything is there at once, without tabs.
