@@ -43,7 +43,7 @@ class StandIn:
             except (OSError, subprocess.TimeoutExpired) as error:
                 return f"{command[0]}: {error}\n"
         busiest = "\n".join(ask("ps", "-Aro", "pid,pcpu,stat,etime,comm").splitlines()[:16])
-        return f"ended: {self.process.poll()}\n{busiest}\n{ask('sample', str(self.process.pid), '2', '-mayDie')}"
+        return f"ended: {self.process.poll()}\nunread: {list(self.lines.queue)}\n{busiest}\n{ask('sample', str(self.process.pid), '2', '-mayDie')}"
 
     def wait(self, start, seconds=15):
         end = time.monotonic() + seconds

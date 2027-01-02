@@ -19,7 +19,11 @@ public final class MacConnection: Sendable {
         case ended(End)
     }
 
-    public enum End: Error, Equatable, Sendable { case notTheMac, localNetworkDenied, refused(String), closed }
+    public enum End: Error, Equatable, Sendable {
+        case notTheMac, localNetworkDenied, refused(String), closed
+        /// Somebody was there, but the line was cut before it was open. The next try may go well.
+        case cut
+    }
 
     private struct State {
         var open = false, ended = false, wrongMac = false
@@ -91,7 +95,7 @@ public final class MacConnection: Sendable {
         switch new {
         case .ready: opened(fingerprint)
         case .waiting(let error): if wrongMac { finish(.notTheMac) } else { wait(error, reason) }
-        case .failed(let error): finish(wrongMac ? .notTheMac : .refused("\(error)"))
+        case .failed(let error): finish(wrongMac ? .notTheMac : Self.isCut(error) ? .cut : .refused("\(error)"))
         case .cancelled: finish(.closed)
         case .setup, .preparing: break
         @unknown default: break
@@ -116,6 +120,7 @@ public final class MacConnection: Sendable {
     /// has answered the Local Network question, and goes on by itself afterward.
     private func wait(_ error: NWError, _ reason: NWPath.UnsatisfiedReason?) {
         let localNetwork = reason == .localNetworkDenied
+        if !localNetwork, Self.isCut(error) { finish(.cut); return }
         if !localNetwork, Self.isRefusal(error) { finish(.refused("\(error)")); return }
         state.withLock {
             $0.waitingFor = localNetwork ? .localNetworkDenied : .refused("\(error)")
@@ -141,9 +146,17 @@ public final class MacConnection: Sendable {
         }
     }
 
+    /// The Mac gives up on a handshake that takes too long, as on a weak network.
+    private static func isCut(_ error: NWError) -> Bool {
+        switch error {
+        case .posix(.ECONNRESET), .posix(.ECONNABORTED), .tls(errSSLClosedGraceful), .tls(errSSLClosedAbort), .tls(errSSLClosedNoNotify): true
+        default: false
+        }
+    }
+
     private static func isRefusal(_ error: NWError) -> Bool {
         switch error {
-        case .tls, .posix(.ECONNREFUSED), .posix(.ECONNRESET), .posix(.ECONNABORTED): true
+        case .tls, .posix(.ECONNREFUSED): true
         default: false
         }
     }
@@ -225,6 +238,7 @@ private extension MacConnection.End {
         case .localNetworkDenied: "local network denied"
         case .refused: "refused"
         case .closed: "closed"
+        case .cut: "cut before it was open"
         }
     }
 }

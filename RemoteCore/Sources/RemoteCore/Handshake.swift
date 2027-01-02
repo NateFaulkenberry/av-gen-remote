@@ -128,7 +128,7 @@ public final class Handshake: Sendable {
         return OpenMac(mac: mac, welcome: welcome, values: line.values, events: line.events, send: { line.connection.send($0) }, close: { line.connection.close() })
     }
 
-    private enum News: Sendable { case event(Int, MacConnection.Event), found(Place), searchIsOver, timeIsUp }
+    private enum News: Sendable { case event(Int, MacConnection.Event), found(Place), again(Int), searchIsOver, timeIsUp }
 
     /// All addresses at the same time; the first with the right fingerprint wins (section 4.3). A paired Mac is looked for with
     /// Bonjour meanwhile, because its address and its port may be new.
@@ -150,10 +150,13 @@ public final class Handshake: Sendable {
 
         func start(_ place: Place, isAnnounced: Bool) {
             guard tries.count < 16, !tries.contains(where: { $0.place == place }) else { return }
-            let one = Try(place, number: tries.count, isAnnounced: isAnnounced, fingerprint: fingerprint, patience: patience) { news.yield(.event($0, $1)) }
-            tries.append(one)
+            tries.append(connect(place, number: tries.count, isAnnounced: isAnnounced))
+        }
+        func connect(_ place: Place, number: Int, isAnnounced: Bool, cuts: Int = 0) -> Try {
+            let one = Try(place, number: number, isAnnounced: isAnnounced, cuts: cuts, fingerprint: fingerprint, patience: patience) { news.yield(.event($0, $1)) }
             opening.withLock { $0.append(one.connection) }
             one.connection.start()
+            return one
         }
         for place in known { start(place, isAnnounced: false) }
 
@@ -164,6 +167,10 @@ public final class Handshake: Sendable {
                     winner = index
                     return Line(connection: tries[index].connection, values: values, events: tries[index].events, place: tries[index].place)
                 case .event(_, .waiting(let localNetwork)): step(.waiting(localNetwork: localNetwork))
+                case .event(let index, .ended(.cut)) where tries[index].cuts < 3:
+                    opening.withLock { $0.removeAll { $0 === tries[index].connection } }
+                    tasks.append(Self.tell(news, .again(index), after: .milliseconds(500)))
+                case .again(let index): tries[index] = connect(tries[index].place, number: index, isAnnounced: tries[index].isAnnounced, cuts: tries[index].cuts + 1)
                 case .event(let index, .ended(let end)):
                     // Anybody can announce the Mac's id. That says nothing about the Mac.
                     let impostor = end == .notTheMac && tries[index].isAnnounced
@@ -200,12 +207,13 @@ public final class Handshake: Sendable {
 
 /// One address in the race.
 private struct Try {
-    let place: Place, isAnnounced: Bool, connection: MacConnection, events: AsyncStream<MacConnection.Event>
+    let place: Place, isAnnounced: Bool, cuts: Int, connection: MacConnection, events: AsyncStream<MacConnection.Event>
 
-    init(_ place: Place, number: Int, isAnnounced: Bool, fingerprint: Data, patience: Duration, news: @escaping @Sendable (Int, MacConnection.Event) -> Void) {
+    init(_ place: Place, number: Int, isAnnounced: Bool, cuts: Int, fingerprint: Data, patience: Duration, news: @escaping @Sendable (Int, MacConnection.Event) -> Void) {
         let (events, feed) = AsyncStream.makeStream(of: MacConnection.Event.self)
         self.place = place
         self.isAnnounced = isAnnounced
+        self.cuts = cuts
         self.events = events
         connection = MacConnection(host: place.host, port: place.port, fingerprint: fingerprint, patience: patience) { event in
             switch event {
