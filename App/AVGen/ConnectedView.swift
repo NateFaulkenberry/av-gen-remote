@@ -25,8 +25,8 @@ struct ConnectedView: View {
                 Group {
                     switch page {
                     case .show, .controls, .setList: ColumnsPage(model: model, arrangement: arrangement)
-                    case .orchestrator: PlannedPage(model: model, kind: .orchestrator)
-                    case .messages: PlannedPage(model: model, kind: .messages)
+                    case .orchestrator: OrchestratorPage(model: model)
+                    case .messages: MessagesPage(model: model, arrangement: arrangement)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.avgen.panel.ignoresSafeArea())
@@ -36,6 +36,9 @@ struct ConnectedView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: showsMeters, initial: true) { model.showMeters($1) }
         .onDisappear { model.showMeters(false) }
+        // Here and not on the page: when the window gets wider, another one takes its place before it goes.
+        .onChange(of: showsMessages, initial: true) { _, shows in Task { await model.door.show(shows) } }
+        .onDisappear { Task { await model.door.show(false) } }
         // Here and not on the cards, so that a sheet stays when the iPad is turned.
         .sheet(isPresented: Binding { model.showStart != nil } set: { if !$0 { model.closeShowStart() } }) { ShowSheet(model: model) }
         .sheet(isPresented: Binding { model.unsavedQuestion != nil } set: { if !$0 { model.keepOpen() } }) { UnsavedSheet(model: model) }
@@ -43,6 +46,9 @@ struct ConnectedView: View {
         .onChange(of: model.readOut.isShowOn, initial: true) { UIApplication.shared.isIdleTimerDisabled = $1 }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
+
+    private var showsMessages: Bool { page == .messages && model.readOut.can?.contains(.approve) == true }
+    private var somethingWaits: Bool { model.readOut.messagesWaiting > 0 }
 
     /// Nil until the window's width is known.
     private var arrangement: Arrangement? { width.map { Arrangement(width: $0, hasLargestText: textSize.isAccessibilitySize) } }
@@ -57,7 +63,7 @@ struct ConnectedView: View {
         Binding { page == .orchestrator ? 1 : page == .messages ? 2 : 0 } set: { page = [.show, .orchestrator, .messages][$0] }
     }
 
-    private var pageSwitch: some View { PageSwitch(names: ["Perform", "Orchestrator", "Messages"], chosen: wide) }
+    private var pageSwitch: some View { PageSwitch(names: ["Perform", "Orchestrator", "Messages"], chosen: wide, dotted: somethingWaits ? 2 : nil) }
 
     private var tabs: some View {
         TabView(selection: $page) {
@@ -65,8 +71,9 @@ struct ConnectedView: View {
             Tab(value: Page.controls) { tab(ControlsPage(model: model)) } label: { TabLabel(name: "Controls", symbol: "slider.horizontal.3") }
             Tab(value: Page.setList) { tab(SetListPage(model: model)) } label: { TabLabel(name: "Set list", symbol: "music.note.list") }
             // The transport is only on the first three (section 2).
-            Tab(value: Page.orchestrator) { PlannedPage(model: model, kind: .orchestrator).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Orchestrator", symbol: "sparkles") }
-            Tab(value: Page.messages) { PlannedPage(model: model, kind: .messages).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Messages", symbol: "message") }
+            Tab(value: Page.orchestrator) { OrchestratorPage(model: model).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Orchestrator", symbol: "sparkles") }
+            Tab(value: Page.messages) { MessagesPage(model: model, arrangement: .tabs).background(Color.avgen.panel.ignoresSafeArea()) } label: { TabLabel(name: "Messages", symbol: "message", dotted: somethingWaits ? (page == .messages ? .avgen.accent : .primary) : nil) }
+                .accessibilityValue(somethingWaits ? "Something waits" : "")
         }
         .tint(Color.avgen.accent)
         // The tabs are at the bottom on the iPad as well, as on the phone (section 2.6).
@@ -147,6 +154,24 @@ struct ConnectedView: View {
 /// Outlined as drawn; the system would fill it.
 private struct TabLabel: View {
     let name: String, symbol: String
+    /// The color of the mark under its dot. Nil: no dot.
+    var dotted: Color?
+    @Environment(\.self) private var surroundings
 
-    var body: some View { Label(name, systemImage: symbol).environment(\.symbolVariants, .none) }
+    var body: some View {
+        if let dotted, let image = picture(dotted) {
+            Label { Text(name) } icon: { Image(uiImage: image) }
+        } else {
+            Label(name, systemImage: symbol).environment(\.symbolVariants, .none)
+        }
+    }
+
+    /// The tab bar paints a symbol in one color, so the one with the dot is a finished picture.
+    /// Its size is fixed, because the tab bar's own pictures don't grow with the text either.
+    private func picture(_ color: Color) -> UIImage? {
+        let colors = [Color.avgen.accent, color].map { UIColor(cgColor: $0.resolve(in: surroundings).cgColor) }
+        let look = UIImage.SymbolConfiguration(pointSize: 17, weight: .regular, scale: .large).applying(UIImage.SymbolConfiguration(paletteColors: colors))
+        guard let symbol = UIImage(systemName: "\(symbol).badge", withConfiguration: look) else { return nil }
+        return UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }.withRenderingMode(.alwaysOriginal)
+    }
 }

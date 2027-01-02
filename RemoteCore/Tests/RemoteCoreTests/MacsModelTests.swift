@@ -11,7 +11,7 @@ import Testing
 
     private func model(_ kind: DeviceKind = .iphone, paste: String? = nil) -> MacsModel {
         let sleeper = sleeper, time = time
-        return MacsModel(kind: kind, opener: opener, vault: vault, camera: camera, clipboard: { paste }, sleep: { try await sleeper.sleep($0) },
+        return MacsModel(kind: kind, opener: opener, vault: vault, camera: camera, face: SoftwareFace(), clipboard: { paste }, sleep: { try await sleeper.sleep($0) },
                          moment: { time.now.withLock { $0 } })
     }
 

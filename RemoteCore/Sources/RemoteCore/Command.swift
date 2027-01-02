@@ -1,6 +1,7 @@
+import Foundation
 import RemoteContract
 
-/// The commands of the first version (handoff section 7.2). The planned ones are added with their step.
+/// The commands of handoff section 7.2. Small pictures of the conversation are not asked for yet.
 public enum Command: Hashable, Sendable {
     public enum Sound: String, Sendable { case song, input }
 
@@ -12,6 +13,10 @@ public enum Command: Hashable, Sendable {
     case cue(project: String, saving: Bool = false), cueNext(saving: Bool = false), cuePrevious(saving: Bool = false), cancelOpening
     case prepareShow(sound: Sound? = nil), startShow(ticket: String, save: Bool? = nil), stopShow
     case startProjection, stopProjection
+    case faceChallenge
+    case unlockWriting(signature: Data), lockWriting, write(String), stopOrchestrator
+    case answer(question: String, option: String?, text: String?)
+    case listMessages, readMessage(String), approve(message: String, hash: Data, signature: Data), decline(message: String), block(message: String)
 
     public var name: String {
         switch self {
@@ -33,6 +38,17 @@ public enum Command: Hashable, Sendable {
         case .stopShow: "show.stop"
         case .startProjection: "projection.start"
         case .stopProjection: "projection.stop"
+        case .faceChallenge: "face.challenge"
+        case .unlockWriting: "prompt.unlock"
+        case .lockWriting: "prompt.lock"
+        case .write: "prompt.send"
+        case .stopOrchestrator: "prompt.stop"
+        case .answer: "prompt.answer"
+        case .listMessages: "door.list"
+        case .readMessage: "door.read"
+        case .approve: "door.approve"
+        case .decline: "door.decline"
+        case .block: "door.block"
         }
     }
 
@@ -46,7 +62,13 @@ public enum Command: Hashable, Sendable {
         case .prepareShow(let sound): sound.map { ["sound": .string($0.rawValue)] } ?? [:]
         // Left out only when nothing is unsaved: the Mac never starts with unsaved work unless it was told to (section 7.5).
         case .startShow(let ticket, let save): ["ticket": .string(ticket)].merging(save.map { ["save": .bool($0)] } ?? [:]) { $1 }
-        case .play, .pause, .stop, .cancelOpening, .stopShow, .startProjection, .stopProjection: [:]
+        case .unlockWriting(let signature): ["sig": .string(signature.base64url)]
+        case .write(let text): ["text": .string(text)]
+        case .answer(let question, let option, let text):
+            ["question": .string(question)].merging(option.map { ["option": .string($0)] } ?? [:]) { $1 }.merging(text.map { ["text": .string($0)] } ?? [:]) { $1 }
+        case .readMessage(let id), .decline(let id), .block(let id): ["id": .string(id)]
+        case .approve(let id, let hash, let signature): ["id": .string(id), "hash": .string(hash.base64url), "sig": .string(signature.base64url)]
+        case .play, .pause, .stop, .cancelOpening, .stopShow, .startProjection, .stopProjection, .faceChallenge, .lockWriting, .stopOrchestrator, .listMessages: [:]
         }
     }
 
@@ -59,6 +81,8 @@ public enum Command: Hashable, Sendable {
     public var mayBeSentAgain: Bool {
         switch self {
         case .set, .press: false
+        // A challenge and its signature belong to one connection. What waits is asked for anew.
+        case .faceChallenge, .unlockWriting, .approve, .listMessages, .readMessage: false
         default: true
         }
     }

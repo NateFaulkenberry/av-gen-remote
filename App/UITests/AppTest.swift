@@ -5,6 +5,8 @@ import XCTest
 @MainActor
 class AppTest: XCTestCase {
     let app = XCUIApplication()
+    /// What the next start is told besides.
+    var environment: [String: String] = [:]
     /// The app alone. In the dark the whole simulator makes its wallpapers anew, and GitHub's small machines stand still meanwhile.
     var isDark = false
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -35,6 +37,7 @@ class AppTest: XCTestCase {
 
     /// Whether a part of any kind with this name comes.
     func isThere(_ name: String) -> Bool { soon { !self.parts(name).isEmpty } }
+    func isThere(containing words: String) -> Bool { soon { self.parts().contains { $0.label.contains(words) } } }
 
     private func soon(_ isSo: () -> Bool) -> Bool {
         let end = ContinuousClock.now + .seconds(60)
@@ -58,7 +61,7 @@ class AppTest: XCTestCase {
     /// As on the first day, with this on the clipboard.
     func launch(clipboard: String = "") {
         app.terminate()
-        app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard]
+        app.launchEnvironment = ["AVGEN_FORGET_ALL": "1", "AVGEN_CLIPBOARD": clipboard].merging(environment) { $1 }
         if isDark { app.launchEnvironment["AVGEN_DARK"] = "1" }
         app.launch()
         see("No Mac yet")

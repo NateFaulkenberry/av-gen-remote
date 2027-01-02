@@ -14,11 +14,11 @@ Follows handoff §12, edition 5. Each step is a branch and a pull request; `main
 | 7 | Coming back | **Done on the simulators, 1 January 2027:** `cut`, `busy`, `quit`, `remove`, restart with `--keep`. Tries again after 0.5, 1, 2, 4 and then every 5 s, from one try to the next, as long as the app is on the screen; resumes; sends commands without an answer again with the same id. Tried on the iPhone 11 | 4 |
 | 8 | Show and projection | **Done on the simulators, 1 January 2027:** a tap starts and stops the projection and the show (K36, first built as a hold); not ready; saving first, a save that fails and a slow one; the time in the header; the question at the Mac; "Start and stop" turned off in the middle; lost during a show; unsaved changes during a show. An old ticket is proved by core tests. Tried on the iPhone 11 and the iPad | 7 |
 | 9 | iPad | **Done, 1 January 2027, on the simulator and the owner's iPad:** three columns from 1,100 points, two from 700 as in the approved drawing (K8), below that the phone's layout. Each column scrolls by itself. With the largest text sizes one column fewer, so that no word is broken. An open sheet stays when the iPad is turned. The owner tried it on the iPad and had the speed tiles moved (K34). A window narrower than 700 points isn't covered by a test | 8 |
-| 10 | Each permission off | **Done on the simulators, 1 January 2027:** all four that can be off, each page with its words; the pages Orchestrator and Messages, and on a wide iPad the switch to them. If one of those two is on, the page says "Not in this version yet" (K35) | 9 |
+| 10 | Each permission off | **Done on the simulators, 1 January 2027:** all four that can be off, each page with its words; the pages Orchestrator and Messages, and on a wide iPad the switch to them | 9 |
 | – | First version: TestFlight, device tests | the owner's iPhone and iPad | App Store Connect; an iOS 26 simulator |
-| 11 | Writing and approving (planned) | as §12 | all above |
+| 11 | Writing and approving (planned) | **Built, and tested on the simulators with a software key. Waits for the owner's yes to the words of K38 (b) and (c)**, and for a try with a real Face ID key and a real Touch ID key. The Mac app can't do this yet (read in its code by its session, 2 January 2027), so the try is against the stand-in | all above |
 | 12 | Bluetooth (planned) | `--slow`, then a device | Bluetooth needs a service id from a later edition (§3) |
 
-Until step 11, the Orchestrator and Messages tabs are there and show their "is off" page, as §2 requires.
+The Orchestrator and Messages tabs show their "is off" page as long as their permission is off, as §2 requires.
 
 Every step also needs: VoiceOver names, largest text, reduced motion, dark and light.

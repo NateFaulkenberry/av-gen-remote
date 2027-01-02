@@ -185,7 +185,7 @@ import Testing
 
         private func connected(_ mac: StandIn) async throws -> MacsModel {
             let text = try await mac.code().text
-            let model = MacsModel(kind: .iphone, opener: Handshake(keys: SoftwareKeys(), patience: .seconds(5)), vault: MemoryVault(), camera: FakeCamera(), clipboard: { text })
+            let model = MacsModel(kind: .iphone, opener: Handshake(keys: SoftwareKeys(), patience: .seconds(5)), vault: MemoryVault(), camera: FakeCamera(), face: SoftwareFace(), clipboard: { text })
             model.add(by: .clipboard)
             model.nameGiven()
             try await until { model.isUsable }

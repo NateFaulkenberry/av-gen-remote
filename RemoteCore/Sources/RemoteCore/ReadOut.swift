@@ -45,6 +45,12 @@ public struct ReadOut: Equatable, Sendable {
     public private(set) var controls: [Control] = []
     public private(set) var states: [Named] = []
     public private(set) var presets: [Named] = []
+    /// Only while writing is open.
+    public private(set) var conversation: Conversation?
+    /// The Mac's clock when writing locks itself, in milliseconds.
+    public private(set) var writingEnds: Int?
+    /// How many messages wait for a yes. The screen shows a dot and never the number.
+    public private(set) var messagesWaiting = 0
 
     /// Why nothing can be moved for now.
     public enum Wait: String, Sendable { case agentWorking = "agent_working", takePlaying = "take_playing" }
@@ -101,6 +107,9 @@ public struct ReadOut: Equatable, Sendable {
         states = Named.all(parts["project"]?["states"])
         presets = Named.all(parts["project"]?["presets"])
         transport = parts["transport"].flatMap(Transport.init)
+        conversation = parts["conversation"].map(Conversation.init)
+        writingEnds = parts["access"]?["prompt_open_until"]?.int
+        messagesWaiting = parts["messages"]?["waiting"]?.int ?? 0
     }
 }
 
@@ -145,6 +154,19 @@ public enum ShowTime {
     public static func text(_ seconds: Double) -> String {
         let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999)) : 0
         return String(format: "%d:%02d:%02d", all / 3600, all / 60 % 60, all % 60)
+    }
+
+    /// 9:12, and 0:05 in the last minute.
+    public static func left(_ seconds: Double) -> String {
+        let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999).rounded(.up)) : 0
+        return String(format: "%d:%02d", all / 60, all % 60)
+    }
+
+    /// How old a message is: Now, 2 min, 3 h, 1 d. The space doesn't break.
+    public static func age(_ seconds: Double) -> String {
+        let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999_999)) : 0
+        if all < 60 { return "Now" }
+        return all < 3600 ? "\(all / 60)\u{a0}min" : all < 86400 ? "\(all / 3600)\u{a0}h" : "\(all / 86400)\u{a0}d"
     }
 
     /// 17s, 1m 5s, 1h 2m. The space doesn't break.

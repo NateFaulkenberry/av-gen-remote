@@ -107,10 +107,17 @@ public protocol Camera: Sendable {
     public var showStart: ShowStart?
     private var refresh: Task<Void, Never>?
     private var desk = Desk()
+    /// Who waits for the answer to a command, by its id.
+    private var askers: [String: CheckedContinuation<Answer, Never>] = [:]
+
+    /// Writing to the orchestrator, and the messages of other programs.
+    @ObservationIgnored public private(set) lazy var writing = Writing(self, sleep: sleep)
+    @ObservationIgnored public private(set) lazy var door = Door(self)
 
     private let opener: any Opener
     private let vault: any Vault
     private let camera: any Camera
+    private let face: any FaceSigner
     private let clipboard: @MainActor () -> String?
     private let sleep: @Sendable (Duration) async throws -> Void
     private let now: @Sendable () -> Date
@@ -131,6 +138,8 @@ public protocol Camera: Sendable {
     /// False after a login until the whole state is there. Until then the screen shows old values.
     private var hasState = false
     private var wantsMeters = false
+    /// The app was left. What was written isn't shown again before the Mac has opened it anew.
+    private var hidesWriting = false
     private var lastMeters: Pulse.Moment?
     private var hasRetried = false
     /// How often the lost Mac has been tried since it was last heard, and when the last time was.
@@ -147,7 +156,7 @@ public protocol Camera: Sendable {
     private var unasked: Task<Void, Never>?
 
     public init(
-        kind: DeviceKind, opener: any Opener, vault: any Vault, camera: any Camera, clipboard: @escaping @MainActor () -> String?,
+        kind: DeviceKind, opener: any Opener, vault: any Vault, camera: any Camera, face: any FaceSigner, clipboard: @escaping @MainActor () -> String?,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }, now: @escaping @Sendable () -> Date = { Date() },
         moment: @escaping @Sendable () -> Pulse.Moment = { .now }
     ) {
@@ -155,6 +164,7 @@ public protocol Camera: Sendable {
         self.opener = opener
         self.vault = vault
         self.camera = camera
+        self.face = face
         self.clipboard = clipboard
         self.sleep = sleep
         self.now = now
@@ -490,6 +500,26 @@ public protocol Camera: Sendable {
         }
     }
 
+    // MARK: Writing and approving (sections 7.6 and 7.7)
+
+    public var canLook: Bool { face.isAvailable }
+    public var biometry: Biometry { face.biometry }
+
+    /// Seconds until writing locks itself. Nil while it is locked.
+    public func writingTimeLeft(at now: Pulse.Moment) -> Double? {
+        guard let pulse, !hidesWriting, readOut.conversation != nil, let end = readOut.writingEnds else { return nil }
+        let left = (Double(end) - pulse.macClock(at: now)) / 1000
+        return left > 0 ? left : nil
+    }
+
+    /// Since a moment on the Mac's clock, in seconds.
+    public func age(of time: Int, at now: Pulse.Moment) -> Double? { pulse.map { max(0, ($0.macClock(at: now) - Double(time)) / 1000) } }
+
+    /// Commands that won't get an answer any more.
+    private func settle() {
+        for id in askers.keys where desk.command(id) == nil { askers.removeValue(forKey: id)?.resume(returning: .lost) }
+    }
+
     // MARK: What the app does
 
     /// Also while a question of the system is on the screen.
@@ -526,6 +556,8 @@ public protocol Camera: Sendable {
 
     /// The connection is closed in the background and opened again after it (section 9).
     public func wentToBackground() {
+        // Writing is open only as long as the app is on the screen (section 7.6).
+        hideWriting()
         if let current { target = .mac(current.mac) } else if page != .open, !isReturning { return }
         returnsWhenActive = page == .open
         letGo()
@@ -547,6 +579,9 @@ public protocol Camera: Sendable {
         if !stays {
             tries = 0
             desk = Desk()
+            settle()
+            writing.forget()
+            door.forget()
             readOut = ReadOut()
             shown = nil
             liveness = .live
@@ -649,6 +684,7 @@ public protocol Camera: Sendable {
         if page != .list { page = .open }
         if wantsMeters { choose(meters: true) }
         for message in desk.again(at: moment()) { open.send(message) }
+        settle()
         if open.welcome.resumed, open.welcome.seq == state.seq { complete() }
         // At once as well: the clock of `welcome` has no way to tell how long it was under way.
         sendPing()
@@ -696,15 +732,18 @@ public protocol Camera: Sendable {
         pulse?.heard(message, at: moment())
         if hasState { liveness = pulse?.isBusy == true ? .busy : .live }
         if !isUsable { desk.dropAll() }
+        if case .pong? = message { Task { await door.goOn() } }
     }
 
     private func done(_ done: MacMessage.Done) {
         switch desk.command(done.id) {
         case .prepareShow: looked(ShowCheck(done.data))
         case .startShow: closeShowStart()
+        case .unlockWriting: hidesWriting = false
         default: break
         }
         desk.done(done, joined: state.seq)
+        askers.removeValue(forKey: done.id)?.resume(returning: .done(done.data))
     }
 
     private func refused(_ no: MacMessage.Refusal) {
@@ -712,6 +751,10 @@ public protocol Camera: Sendable {
         if let reason = no.reason, [.badArguments, .idReused, .wrongKind, .badValue, .tooFast].contains(reason) { Self.log.fault("refused: \(reason.rawValue, privacy: .public)") }
         if no.reason == .unsaved, let cue = desk.command(no.id) { ask(about: cue) }
         let command = desk.command(no.id), sentence = desk.no(no)
+        // It waited too long on a dead connection.
+        if case .lockWriting = command, no.reason == .expired { return lockHiddenWriting() }
+        // Whoever asked says it where it belongs.
+        if let asker = askers.removeValue(forKey: no.id) { return asker.resume(returning: .no(no)) }
         switch command {
         case .prepareShow, .startShow:
             // Without the sheet, because the connection was lost in between, it is said on the page.
@@ -721,9 +764,12 @@ public protocol Camera: Sendable {
     }
 
     private func join(_ change: JSON) {
+        // One may have gone while another came: then the count is the same.
+        let isAboutMessages = !hasState || change["parts"]?["messages"] != nil
         state.join(change)
         // The first state may come in several messages, and half of one is no state.
         if change["more"]?.bool != true { complete() }
+        Task { if isAboutMessages { await door.changed() } else { await door.goOn() } }
     }
 
     /// The whole state is there.
@@ -738,6 +784,14 @@ public protocol Camera: Sendable {
         if let question = unsavedQuestion, question.project != readOut.openEntry || !isUsable { unsavedQuestion = nil }
         if !isUsable { desk.dropAll() }
         if readOut.isShowOn || readOut.can?.contains(.show) != true { closeShowStart() }
+        if readOut.conversation == nil, readOut.writingEnds == nil { hidesWriting = false }
+        lockHiddenWriting()
+    }
+
+    /// Until the Mac has locked it. It stays open there when the connection is lost, and for ten minutes.
+    private func lockHiddenWriting() {
+        guard hidesWriting, current != nil, readOut.conversation != nil || readOut.writingEnds != nil, !desk.isWaiting(for: .lockWriting) else { return }
+        send(.lockWriting)
     }
 
     private func move(_ new: MacMessage.Meters) {
@@ -760,7 +814,7 @@ public protocol Camera: Sendable {
 
     private static let log = Logger(subsystem: "com.avgen.app", category: "commands")
     private static let parts = [
-        "app", "access", "project", "show", "projection", "set_list", "transport", "controls", "audio", "midi", "camera", "performance", "devices",
+        "app", "access", "project", "show", "projection", "set_list", "transport", "controls", "audio", "midi", "camera", "performance", "devices", "conversation", "messages",
     ]
 
     /// The open connection is over. The page stays with its old values while the Mac is being reached again.
@@ -814,6 +868,8 @@ public protocol Camera: Sendable {
         closeShowStart()
         desk.lose()
         current = nil
+        settle()
+        door.lost()
     }
 
     // MARK: What is kept
@@ -844,6 +900,47 @@ private extension ConnectFailure {
         switch self {
         case .goodbye(.tooSlow, _), .goodbye(.linkSlow, _), .goodbye(.quiet, _): true
         default: false
+        }
+    }
+}
+
+extension MacsModel: MacLine {
+    var isLive: Bool { current != nil && liveness == .live }
+
+    func ask(_ command: Command) async -> Answer {
+        guard let current else { return .lost }
+        let message = desk.request(command, seen: state.seq, at: moment())
+        guard let id = message["id"]?.string else { return .lost }
+        return await withCheckedContinuation { next in
+            askers[id] = next
+            current.send(message)
+        }
+    }
+
+    func hideWriting() {
+        hidesWriting = true
+        lockHiddenWriting()
+    }
+
+    func askForFace(_ bytes: @escaping (ConnectionValues, Data, String) -> Data) async -> FaceAnswer {
+        guard let open = current else { return .lost }
+        guard let key = open.mac.faceKey else { return .needsPairing }
+        switch await ask(.faceChallenge) {
+        case .lost: return .lost
+        case .no(let no): return no.reason == .noFaceKey ? .needsPairing : .no(no)
+        case .done(let data):
+            guard let challenge = data?["challenge"]?.string.flatMap(Data.init(base64url:)), challenge.count == 32 else { return .lost }
+            do throws(FaceFault) {
+                let signature = try await face.sign(bytes(open.values, challenge, open.mac.device), with: key)
+                // A signature is good for the connection that it was made for, and no other.
+                return current?.values.session == open.values.session ? .signed(signature) : .lost
+            } catch {
+                switch error {
+                case .canceled: return .canceled
+                case .isLockedOut: return .lockedOut(face.biometry)
+                case .keyIsGone: return .needsPairing
+                }
+            }
         }
     }
 }
