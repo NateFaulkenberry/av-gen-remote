@@ -106,9 +106,6 @@ public protocol Camera: Sendable {
 
     public var showStart: ShowStart?
     private var refresh: Task<Void, Never>?
-    /// A finger is on "Hold to start". It is time to look again, which waits until it lifts.
-    private var holdsShowStart = false
-    private(set) var lookWaits = false
     private var desk = Desk()
 
     private let opener: any Opener
@@ -412,25 +409,16 @@ public protocol Camera: Sendable {
 
     public func closeShowStart() {
         refresh?.cancel()
-        lookWaits = false
         showStart = nil
     }
 
-    /// Asks the Mac what is ready. Each answer has a ticket of its own, and needs a hold of its own.
+    /// Asks the Mac what is ready. Each answer has a ticket of its own.
     public func look() {
         refresh?.cancel()
-        lookWaits = false
         guard let start = showStart, !start.isStarting, current != nil else { return }
         send(.prepareShow(sound: start.usesSong ? .song : nil))
     }
 
-    /// The finger went down on "Hold to start", or up again. After a whole hold `startShow` comes first.
-    public func holdShowStart(_ isHeld: Bool) {
-        holdsShowStart = isHeld
-        if !isHeld, lookWaits { look() }
-    }
-
-    /// After the hold.
     public func startShow() {
         guard let start = showStart, let check = start.check, check.isReady, !start.isStarting, canOpenShowStart else { return }
         refresh?.cancel()
@@ -447,7 +435,7 @@ public protocol Camera: Sendable {
         refresh = Task { [weak self, sleep] in
             try? await sleep(max(.seconds(1), check.goodFor - .milliseconds(2500)))
             guard !Task.isCancelled, let self else { return }
-            if holdsShowStart { lookWaits = true } else { look() }
+            look()
         }
     }
 

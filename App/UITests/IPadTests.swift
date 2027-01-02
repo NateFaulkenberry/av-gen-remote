@@ -30,11 +30,11 @@ final class IPadTests: AppTest {
 
         // The sheet stays when the iPad is turned.
         app.buttons["Start show…"].tap()
-        XCTAssertTrue(app.buttons["Hold to start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         await turn(.landscapeLeft)
-        XCTAssertTrue(app.buttons["Hold to start"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         picture("Start show, turned")
-        app.buttons["Hold to start"].press(forDuration: 1.4)
+        app.buttons["Start"].tap()
         XCTAssertTrue(element("Show on").waitForExistence(timeout: 10))
         // Show and read-out, controls, set list.
         XCTAssertEqual(left("Show"), left("Now"), accuracy: 1)

@@ -4,7 +4,7 @@ Test first: a failing test, the least code that passes, tidy, all tests again, c
 
 | Kind | Runs on | Covers |
 |---|---|---|
-| Unit | Mac and simulator | every file in `vectors/`, the wrong cases too; typed state; waits; hold times; position; the table of refusals |
+| Unit | Mac and simulator | every file in `vectors/`, the wrong cases too; typed state; waits; position; the table of refusals |
 | Integration | Mac, against a real stand-in started by the test | pairing, login, resume, commands, every refusal the stand-in can give |
 | UI | iPhone and iPad simulator, against a stand-in | the acceptance column of handoff §12, each permission off, VoiceOver names, largest text |
 | Device | the owner's iPhone and iPad | Secure Enclave, camera, Local Network alert, Bonjour, Wi-Fi, cable |
@@ -58,3 +58,5 @@ The stand-in can't be made to send `busy`, `failed`, `link_slow` or a draft othe
 | 1 January 2027 | **The iPad's columns on the iPad (10th generation), by the owner:** three columns; the speed tiles were partly behind the transport. They were moved, and the new layout was approved | works |
 | 1 January 2027 | **Two protections of the hold buttons never worked:** the page wasn't held still during a hold, and sliding off the button didn't cancel it. SwiftUI puts the touch on the whole screen, so the page wasn't found and the button was measured as the whole screen. Two UI tests failed for it, then both were fixed. The projection tries by the owner were before this fix | pass |
 | 1 January 2027 | Step 10: `RemoteCore`, 162 tests; UI tests, 26 on the iPhone 18 Pro simulator and 28 on the iPad Pro 11-inch simulator | pass |
+| 1 January 2027 | **The holds after their fix, and the pages Orchestrator and Messages, on a device, by the owner:** sliding off starts nothing, a hold that drifts starts the projection and the page stands still | works; the holds were then replaced by ordinary buttons (K36) |
+| 1 January 2027 | Ordinary buttons for the projection and the show (K36): `RemoteCore`, 161 tests; UI tests, 25 on the iPhone 18 Pro simulator and 27 on the iPad Pro 11-inch simulator | pass |

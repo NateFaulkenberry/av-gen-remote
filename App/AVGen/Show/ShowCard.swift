@@ -46,12 +46,12 @@ struct ShowCard: View {
     private var buttons: some View {
         VStack(spacing: AVGenSpace.inset) {
             if readOut.projection?.isOn == true {
-                HoldToAct(title: "Hold to stop projection", question: "Stop the projection?", yes: "Stop projection", seconds: 2, action: model.stopProjection).disabled(!model.canStopProjection)
+                Button("Stop projection", action: model.stopProjection).buttonStyle(.avgen).disabled(!model.canStopProjection)
             } else if readOut.projection != nil {
-                HoldToAct(title: "Hold to start projection", question: "Start the projection?", yes: "Start projection", seconds: 1, action: model.startProjection).disabled(!model.canStartProjection)
+                Button("Start projection", action: model.startProjection).buttonStyle(.avgen).disabled(!model.canStartProjection)
             }
             if readOut.isShowOn {
-                HoldToAct(title: "Hold to stop show", question: "Stop the show?", yes: "Stop show", look: .danger, seconds: 2, action: model.stopShow).disabled(!model.canStopShow)
+                Button("Stop show", action: model.stopShow).buttonStyle(.avgenDanger).disabled(!model.canStopShow)
             } else {
                 Button("Start show…", action: model.openShowStart).buttonStyle(.avgenPrimary).disabled(!model.canOpenShowStart)
             }
@@ -59,7 +59,7 @@ struct ShowCard: View {
     }
 }
 
-/// What is ready and what isn't, and the hold that starts the show.
+/// What is ready and what isn't, and the button that starts the show.
 struct ShowSheet: View {
     let model: MacsModel
     @State private var height = 460.0
@@ -100,11 +100,9 @@ struct ShowSheet: View {
             }
             if check.offersSong { Button("Use the song", action: model.useTheSong).buttonStyle(.avgen).disabled(start.isStarting) }
             if start.isStarting {
-                Button(start.isSaving ? "Saving" : "Starting") {}.buttonStyle(AVGenButton(isPrimary: true, height: 54)).disabled(true)
+                Button(start.isSaving ? "Saving" : "Starting") {}.buttonStyle(.avgenPrimary).disabled(true)
             } else {
-                // Each answer needs a hold of its own.
-                HoldToAct(title: "Hold to start", question: "Start the show?", yes: "Start show", look: .primary, seconds: 1, held: model.holdShowStart, action: model.startShow)
-                    .id(check.ticket).disabled(!check.isReady || !model.canOpenShowStart)
+                Button("Start", action: model.startShow).buttonStyle(.avgenPrimary).disabled(!check.isReady || !model.canOpenShowStart)
             }
         } else if start.why != nil {
             Button("Try again", action: model.look).buttonStyle(.avgen)
