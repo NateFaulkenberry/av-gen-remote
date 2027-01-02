@@ -45,7 +45,7 @@ final class PermissionTests: AppTest {
         see("\"Approve messages\" is off")
         try await mac.type("permission control on")
         openFirst("Controls")
-        XCTAssertTrue(element("Glow").waitForExistence(timeout: 10) && app.buttons["Play"].exists)
+        XCTAssertTrue(isThere("Glow") && app.buttons["Play"].exists)
         try await mac.stop()
     }
 

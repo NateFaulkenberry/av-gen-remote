@@ -4,8 +4,7 @@ import XCTest
 @MainActor
 final class WritingTests: AppTest {
     private func text(containing words: String) -> XCUIElement { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
-    private func see(containing words: String, _ line: UInt = #line) { XCTAssertTrue(element(containing: words).waitForExistence(timeout: 15), "\(words) isn't there", line: line) }
-    private func element(containing words: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
+    private func see(containing words: String, _ line: UInt = #line) { XCTAssertTrue(isThere(containing: words), "\(words) isn't there", line: line) }
 
     private func tap(_ name: String, _ line: UInt = #line) {
         let button = app.buttons[name].firstMatch
@@ -26,7 +25,7 @@ final class WritingTests: AppTest {
         see("Locked")
         picture("Orchestrator, locked")
         tap("Unlock with Face ID")
-        XCTAssertTrue(element("Open for").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Open for"))
         see(containing: "Spread it, and let the fog breathe")
         XCTAssertFalse(app.buttons["Send"].isEnabled, "There is nothing to send")
         picture("Orchestrator, open")
@@ -58,7 +57,7 @@ final class WritingTests: AppTest {
         tap("Lock")
         see("Locked")
         tap("Unlock with Face ID")
-        XCTAssertTrue(element("Open for").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Open for"))
         // Whoever leaves the app locks it.
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
@@ -142,7 +141,7 @@ final class WritingTests: AppTest {
         picture("Messages, largest text, at the end")
         open("Orchestrator")
         tap("Unlock with Face ID")
-        XCTAssertTrue(element("Open for").waitForExistence(timeout: 10))
+        XCTAssertTrue(isThere("Open for"))
         try await mac.type("question")
         see("The orchestrator asks")
         picture("Orchestrator, largest text")
