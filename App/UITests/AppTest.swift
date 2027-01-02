@@ -19,10 +19,10 @@ class AppTest: XCTestCase {
     /// Whatever kind the system takes it for.
     func element(_ name: String) -> XCUIElement { app.descendants(matching: .any)[name].firstMatch }
 
-    /// Until its value is so.
+    /// Until its value is so. On GitHub's machines one look at the page can take half a minute.
     func see(_ name: String, is value: String, _ line: UInt = #line) async {
         let element = element(name)
-        let result = await XCTWaiter().fulfillment(of: [expectation(for: NSPredicate { _, _ in element.exists && element.value as? String == value }, evaluatedWith: nil)], timeout: 10)
+        let result = await XCTWaiter().fulfillment(of: [expectation(for: NSPredicate { _, _ in element.exists && element.value as? String == value }, evaluatedWith: nil)], timeout: 60)
         XCTAssertEqual(result, .completed, "\(name) is \(element.exists ? element.value ?? "nothing" : "not there"), not \(value)", line: line)
     }
 
