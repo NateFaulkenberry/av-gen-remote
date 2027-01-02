@@ -180,6 +180,34 @@ final class PairingTests: AppTest {
         picture("Camera refused")
     }
 
+    /// Inter and JetBrains Mono ask for it. The app itself has no page for it.
+    func testTheFontLicensesInSettings() {
+        launch()
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        defer { settings.terminate() }
+        func tap(_ name: String) {
+            let row = settings.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
+            for _ in 0 ..< 5 where !(row.waitForExistence(timeout: 3) && row.isHittable) { settings.swipeUp() }
+            row.tap()
+        }
+        for page in ["Apps", "AV Gen"] { tap(page) }
+        // Right after an install, Settings may open the page before it knows the app's entries.
+        for again in 1 ... 5 where !settings.buttons["Licenses"].firstMatch.waitForExistence(timeout: 3) {
+            print("No licenses yet, \(again)")
+            settings.terminate()
+            settings.launch()
+            for page in ["Apps", "AV Gen"] { tap(page) }
+        }
+        tap("Licenses")
+        for (font, text) in [("Inter", "The Inter Project Authors"), ("JetBrains Mono", "The JetBrains Mono Project Authors")] {
+            tap(font)
+            XCTAssertTrue(settings.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 10), "\(font) has no license")
+            picture("License of \(font)")
+            settings.navigationBars.buttons["Licenses"].firstMatch.tap()
+        }
+    }
+
     func testScanningInTheDark() {
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }

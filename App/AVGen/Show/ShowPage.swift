@@ -151,7 +151,7 @@ struct PageNotice: View {
         switch model.liveness {
         case .lost:
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(max(0, Int(model.silence(at: .now) / .seconds(1)))) s ago.\(model.readOut.isShowOn ? " The show goes on." : "")")
+                Notice(symbol: "arrow.triangle.2.circlepath", text: "Reconnecting. Last seen \(ShowTime.short(model.silence(at: .now) / .seconds(1))) ago.\(model.readOut.isShowOn ? " The show goes on." : "")")
             }
         case .busy: Notice(symbol: "hourglass", text: "\(model.shown?.name ?? "The Mac") is busy")
         case .live:

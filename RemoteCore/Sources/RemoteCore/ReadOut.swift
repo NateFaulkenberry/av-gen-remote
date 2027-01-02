@@ -146,4 +146,11 @@ public enum ShowTime {
         let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999)) : 0
         return String(format: "%d:%02d:%02d", all / 3600, all / 60 % 60, all % 60)
     }
+
+    /// 17s, 1m 5s, 1h 2m. The space doesn't break.
+    public static func short(_ seconds: Double) -> String {
+        let all = seconds.isFinite ? Int(min(max(0, seconds), 3_599_999)) : 0
+        if all < 60 { return "\(all)s" }
+        return all < 3600 ? "\(all / 60)m\u{a0}\(all % 60)s" : "\(all / 3600)h\u{a0}\(all / 60 % 60)m"
+    }
 }
